@@ -1,5 +1,17 @@
 // Cloudflare Worker: proxies /api/* to the Express backend and serves the React build for everything else.
 // /api/auth/me  →  ${BACKEND_URL}/auth/me
+const FORWARDED_HEADERS = [
+    'accept',
+    'accept-language',
+    'authorization',
+    'content-type',
+    'cookie',
+    'origin',
+    'referer',
+    'user-agent',
+    'x-paystack-signature',
+];
+
 async function proxyToBackend(request, env) {
     if (!env.BACKEND_URL) {
         return Response.json({ status: 'error', message: 'BACKEND_URL is not configured.' }, { status: 500 });
@@ -10,12 +22,15 @@ async function proxyToBackend(request, env) {
     target.pathname = target.pathname.replace(/\/$/, '') + incoming.pathname.replace(/^\/api/, '');
     target.search = incoming.search;
 
-    const headers = new Headers(request.headers);
-    headers.delete('host');
+    // Forward only what the backend needs. Copying every incoming header (cf-*, x-forwarded-host, ...)
+    // makes Render's edge reject the request with a 502 (x-render-routing: no-deploy).
+    const headers = new Headers();
+    for (const name of FORWARDED_HEADERS) {
+        const value = request.headers.get(name);
+        if (value) headers.set(name, value);
+    }
     const clientIp = request.headers.get('cf-connecting-ip');
-    if (clientIp) headers.set('x-forwarded-for', clientIp);
-    headers.set('x-forwarded-host', incoming.host);
-    headers.set('x-forwarded-proto', 'https');
+    if (clientIp) headers.set('x-client-ip', clientIp);
 
     const hasBody = !['GET', 'HEAD'].includes(request.method);
 
