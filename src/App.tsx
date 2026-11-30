@@ -14,6 +14,7 @@ import ExperiencePreview from './pages/dashboard/ExperiencePreview';
 import SharedExperiencePage from './pages/share/SharedExperience';
 import PaymentCallback from './pages/payment/PaymentCallback';
 import { ContactPage, PricingPage } from './pages/marketing/MarketingPages';
+import RouteSeo from './components/seo/RouteSeo';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import axios from 'axios';
 import { getCurrentUser } from './services/auth.service';
@@ -67,6 +68,7 @@ function Applive() {
   return (
     <QueryClientProvider client={queryClient}>
     <BrowserRouter>
+      <RouteSeo />
       <div className="App">
         {/* The Loader handles initial page mount presentation */}
         {loading && <LoadingPage isExiting={transitioning} />}

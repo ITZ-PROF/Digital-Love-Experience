@@ -94,7 +94,7 @@ function HeroSection() {
         <p className="tagline-text">For Every Special Moment</p>
       </div>
       <div className="hero-content">
-        <p className="hero-title">Every Meaningful Moment <br />Deserves Its Own Page</p>
+        <h1 className="hero-title">Every Meaningful Moment <br />Deserves Its Own Page</h1>
         <p className="hero-description">Turn your memories, your journey, and your unspoken feelings into a beautiful digital experience made just for them.</p>
       </div>
 
