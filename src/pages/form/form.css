@@ -239,6 +239,66 @@
   margin-bottom: 48px;
 }
 
+.workspace-header-tools {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin: 0 0 28px;
+  text-align: left;
+}
+
+.form-persistence-status {
+  margin: 0;
+  color: #68605e;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.form-persistence-status.is-error {
+  color: #a32125;
+}
+
+.form-quick-navigation {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 8px;
+}
+
+.form-quick-navigation button {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 8px;
+  border: 1px solid #e8dada;
+  border-radius: 50%;
+  background: #fffdfc;
+  color: #7d0b11;
+  cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+.form-quick-navigation button:hover {
+  background: #7d0b11;
+  color: #ffffff;
+}
+
+.form-quick-navigation button:focus-visible {
+  outline: 2px solid #7d0b11;
+  outline-offset: 3px;
+}
+
+.form-quick-navigation svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
 .workspace-header-heading h1 {
   font-size: clamp(1.25rem, 4.5vw, 1.85rem);
   font-weight: 600;
@@ -1412,6 +1472,10 @@
 
   .workspace-header-heading {
     margin-bottom: 28px;
+  }
+
+  .workspace-header-tools {
+    margin-bottom: 22px;
   }
 
   .workspace-form-body-panel {

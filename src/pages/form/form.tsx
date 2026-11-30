@@ -72,21 +72,89 @@ interface PaymentReturnLocationState {
   };
 }
 
+interface PersistedFormDraft {
+  activeStep: number;
+  creatorName: string;
+  paymentProvider: string;
+  occasion: string;
+  recipientName: string;
+  recipientRelationship: string;
+  heartfeltMessage: string;
+  quoteText: string;
+  templateKey: string;
+  selectedColor: string;
+  themeMode: string;
+  savedExperienceId: string;
+}
+
+const getFormDraftStorageKey = (creatorId: string) => `dle.experienceFormDraft.${creatorId}`;
+
+function readFormDraft(creatorId: string): PersistedFormDraft | null {
+  try {
+    const storedDraft = window.localStorage.getItem(getFormDraftStorageKey(creatorId));
+    if (!storedDraft) return null;
+
+    const parsed: unknown = JSON.parse(storedDraft);
+    if (typeof parsed !== 'object' || parsed === null) return null;
+
+    const draft = parsed as Record<string, unknown>;
+    if (
+      typeof draft.activeStep !== 'number'
+      || !Number.isInteger(draft.activeStep)
+      || draft.activeStep < 1
+      || draft.activeStep > STEPS.length
+      || typeof draft.creatorName !== 'string'
+      || typeof draft.paymentProvider !== 'string'
+      || typeof draft.occasion !== 'string'
+      || typeof draft.recipientName !== 'string'
+      || typeof draft.recipientRelationship !== 'string'
+      || typeof draft.heartfeltMessage !== 'string'
+      || typeof draft.quoteText !== 'string'
+      || typeof draft.templateKey !== 'string'
+      || typeof draft.selectedColor !== 'string'
+      || typeof draft.themeMode !== 'string'
+      || typeof draft.savedExperienceId !== 'string'
+    ) {
+      return null;
+    }
+
+    return {
+      activeStep: draft.activeStep,
+      creatorName: draft.creatorName,
+      paymentProvider: draft.paymentProvider,
+      occasion: draft.occasion,
+      recipientName: draft.recipientName,
+      recipientRelationship: draft.recipientRelationship,
+      heartfeltMessage: draft.heartfeltMessage,
+      quoteText: draft.quoteText,
+      templateKey: draft.templateKey,
+      selectedColor: draft.selectedColor,
+      themeMode: draft.themeMode,
+      savedExperienceId: draft.savedExperienceId,
+    };
+  } catch (error) {
+    console.error('Unable to restore the saved experience form:', error);
+    return null;
+  }
+}
+
 export default function Form() {
   const location = useLocation();
   const paymentReturn = (location.state as PaymentReturnLocationState | null)?.paymentReturn;
-  const [activeStep, setActiveStep] = useState<number>(paymentReturn ? 4 : 1);
-  const [creatorName, setCreatorName] = useState(paymentReturn?.experience.creatorName ?? '');
-  const [paymentProvider, setPaymentProvider] = useState(paymentReturn?.experience.paymentProvider ?? '');
-  const [occasion, setOccasion] = useState<string>(paymentReturn?.experience.occasion ?? '');
-  const [recipientName, setRecipientName] = useState(paymentReturn?.experience.recipientName ?? '');
-  const [recipientWhatsapp, setRecipientWhatsapp] = useState(paymentReturn?.experience.recipientRelationship ?? '');
-  const [heartfeltMessage, setHeartfeltMessage] = useState(paymentReturn?.experience.heartfeltMessage ?? '');
-  const [songLink, setSongLink] = useState(paymentReturn?.experience.quoteText ?? '');
-  const [templateKey, setTemplateKey] = useState(paymentReturn?.experience.templateKey ?? '');
+  const creatorId = useAuth((state) => state.user?.id);
+  const [restoredDraft] = useState(() => creatorId && !paymentReturn ? readFormDraft(creatorId) : null);
+  const [activeStep, setActiveStep] = useState<number>(paymentReturn ? 4 : restoredDraft?.activeStep ?? 1);
+  const [creatorName, setCreatorName] = useState(paymentReturn?.experience.creatorName ?? restoredDraft?.creatorName ?? '');
+  const [paymentProvider, setPaymentProvider] = useState(paymentReturn?.experience.paymentProvider ?? restoredDraft?.paymentProvider ?? '');
+  const [occasion, setOccasion] = useState<string>(paymentReturn?.experience.occasion ?? restoredDraft?.occasion ?? '');
+  const [recipientName, setRecipientName] = useState(paymentReturn?.experience.recipientName ?? restoredDraft?.recipientName ?? '');
+  const [recipientWhatsapp, setRecipientWhatsapp] = useState(paymentReturn?.experience.recipientRelationship ?? restoredDraft?.recipientRelationship ?? '');
+  const [heartfeltMessage, setHeartfeltMessage] = useState(paymentReturn?.experience.heartfeltMessage ?? restoredDraft?.heartfeltMessage ?? '');
+  const [songLink, setSongLink] = useState(paymentReturn?.experience.quoteText ?? restoredDraft?.quoteText ?? '');
+  const [templateKey, setTemplateKey] = useState(paymentReturn?.experience.templateKey ?? restoredDraft?.templateKey ?? '');
   const [templateBeingPreviewed, setTemplateBeingPreviewed] = useState('');
-  const [selectedColor, setSelectedColor] = useState(paymentReturn?.experience.selectedColor ?? 'purple');
-  const [themeMode, setThemeMode] = useState(paymentReturn?.experience.themeMode ?? 'dark');
+  const [selectedColor, setSelectedColor] = useState(paymentReturn?.experience.selectedColor ?? restoredDraft?.selectedColor ?? 'purple');
+  const [themeMode, setThemeMode] = useState(paymentReturn?.experience.themeMode ?? restoredDraft?.themeMode ?? 'dark');
   const [heroImageFile, setHeroImageFile] = useState<File | null>(null);
   const [heroImagePreviewUrl, setHeroImagePreviewUrl] = useState(paymentReturn?.experience.heroImageUrl ?? '');
   const [fieldErrors, setFieldErrors] = useState<ExperienceFormErrors>({});
@@ -98,16 +166,16 @@ export default function Form() {
   const [shareUrl, setShareUrl] = useState(paymentReturn?.shareUrl ?? '');
   const [shareToken, setShareToken] = useState(paymentReturn?.experience.shareToken ?? '');
   const [previewUrl, setPreviewUrl] = useState('');
-  const [savedExperienceId, setSavedExperienceId] = useState(paymentReturn?.experience.id ?? '');
+  const [savedExperienceId, setSavedExperienceId] = useState(paymentReturn?.experience.id ?? restoredDraft?.savedExperienceId ?? '');
   const [linkCopied, setLinkCopied] = useState(false);
   const [copyError, setCopyError] = useState('');
   const [submitError, setSubmitError] = useState('');
+  const [persistenceError, setPersistenceError] = useState('');
   const navigate = useNavigate();
   const templatePreviewRef = useRef<HTMLDialogElement>(null);
   const experiencePreviewRef = useRef<HTMLDialogElement>(null);
   const heroImageInputRef = useRef<HTMLInputElement>(null);
   const queryClient = useQueryClient();
-  const creatorId = useAuth((state) => state.user?.id);
   const formValues: ExperienceFormValues = {
     creatorName,
     paymentProvider,
@@ -124,6 +192,54 @@ export default function Form() {
   const availableTemplates = occasion === 'birthday' ? TEMPLATES_BY_OCCASION.birthday : [];
   const previewedTemplate = availableTemplates.find((template) => template.id === templateBeingPreviewed);
   const PreviewTemplate = previewedTemplate?.component ?? BirthdayTemplate1;
+
+  useEffect(() => {
+    if (!creatorId) return;
+
+    const storageKey = getFormDraftStorageKey(creatorId);
+    try {
+      if (paymentReturn) {
+        window.localStorage.removeItem(storageKey);
+        setPersistenceError('');
+        return;
+      }
+
+      const draft: PersistedFormDraft = {
+        activeStep,
+        creatorName,
+        paymentProvider,
+        occasion,
+        recipientName,
+        recipientRelationship: recipientWhatsapp,
+        heartfeltMessage,
+        quoteText: songLink,
+        templateKey,
+        selectedColor,
+        themeMode,
+        savedExperienceId,
+      };
+      window.localStorage.setItem(storageKey, JSON.stringify(draft));
+      setPersistenceError('');
+    } catch (error) {
+      console.error('Unable to save the experience form progress:', error);
+      setPersistenceError('Your progress could not be saved on this device. Please keep this page open.');
+    }
+  }, [
+    activeStep,
+    creatorId,
+    creatorName,
+    heartfeltMessage,
+    occasion,
+    paymentProvider,
+    paymentReturn,
+    recipientName,
+    recipientWhatsapp,
+    savedExperienceId,
+    selectedColor,
+    songLink,
+    templateKey,
+    themeMode,
+  ]);
 
   useEffect(() => {
     if (!heroImagePreviewUrl) return;
@@ -446,6 +562,25 @@ export default function Form() {
           <div className="workspace-inner-card">
             
             <header className="workspace-header-heading">
+              <div className="workspace-header-tools">
+                <p className={`form-persistence-status ${persistenceError ? 'is-error' : ''}`} role={persistenceError ? 'alert' : 'status'}>
+                  {persistenceError || 'Your progress saves automatically'}
+                </p>
+                <nav className="form-quick-navigation" aria-label="Form navigation">
+                  <button type="button" aria-label="Go to home page" onClick={() => navigate('/')}>
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                      <path d="m3 10 9-7 9 7" />
+                      <path d="M5 9v12h14V9M9 21v-7h6v7" />
+                    </svg>
+                  </button>
+                  <button type="button" aria-label="Go to dashboard" onClick={() => navigate('/dashboard')}>
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                      <circle cx="12" cy="8" r="4" />
+                      <path d="M4 21a8 8 0 0 1 16 0" />
+                    </svg>
+                  </button>
+                </nav>
+              </div>
               <h1>Everything You Need for Any Special Moment</h1>
               <h2>{STEPS[activeStep - 1].title}</h2>
             </header>

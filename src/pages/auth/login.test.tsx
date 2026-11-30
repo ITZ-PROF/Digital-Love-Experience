@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { useLocation } from 'react-router-dom';
 import Login from './login';
 import { useAuth } from '../../stores/authstore';
@@ -45,4 +45,18 @@ test('preserves the form destination when authentication was required to create 
     renderLogin({ from: { pathname: '/form' } });
 
     expect(screen.getByTestId('redirect-destination')).toHaveTextContent('/form');
+});
+
+test('allows the password to be shown and hidden', () => {
+    useAuth.getState().setUnauthenticated();
+    renderLogin();
+
+    const passwordInput = screen.getByLabelText('Password');
+    expect(passwordInput).toHaveAttribute('type', 'password');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Show password' }));
+    expect(passwordInput).toHaveAttribute('type', 'text');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Hide password' }));
+    expect(passwordInput).toHaveAttribute('type', 'password');
 });

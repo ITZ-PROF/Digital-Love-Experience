@@ -18,6 +18,45 @@
   transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
+.custom-field.password-field {
+  padding-right: 44px;
+}
+
+.custom-field.password-field:focus {
+  padding-right: 43px;
+}
+
+.input-container.has-password-toggle .password-visibility-toggle {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 6px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #5a1216;
+  cursor: pointer;
+}
+
+.password-visibility-toggle svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.password-visibility-toggle:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
 /* Adjust top padding for textarea to make room for floating label */
 textarea.custom-field {
   display: block;

@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import Form from './form';
+import { useAuth } from '../../stores/authstore';
 
 const mockNavigate = jest.fn();
 let mockLocationState: unknown = null;
@@ -16,6 +17,13 @@ const originalClose = HTMLDialogElement.prototype.close;
 beforeEach(() => {
   mockNavigate.mockClear();
   mockLocationState = null;
+  window.localStorage.clear();
+  useAuth.getState().setAuthenticated({
+    id: 'creator-id',
+    fullName: 'Alex Creator',
+    email: 'alex@example.com',
+    emailVerifiedAt: '2026-01-01T00:00:00.000Z',
+  });
   URL.createObjectURL = jest.fn(() => 'blob:experience-photo');
   URL.revokeObjectURL = jest.fn();
   HTMLDialogElement.prototype.showModal = function showModal() {
@@ -37,6 +45,54 @@ afterAll(() => {
   } else {
     delete (HTMLDialogElement.prototype as Partial<HTMLDialogElement>).close;
   }
+});
+
+test('restores the saved form step and values after the form is reopened', () => {
+  const firstQueryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+  const firstRender = render(
+    <QueryClientProvider client={firstQueryClient}>
+      <Form />
+    </QueryClientProvider>
+  );
+
+  fireEvent.change(screen.getByLabelText('Full Name'), { target: { value: 'Alex Creator' } });
+  fireEvent.change(screen.getByRole('combobox'), { target: { value: 'birthday' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+  expect(screen.getByRole('heading', { name: 'Recipient Info' })).toBeInTheDocument();
+
+  firstRender.unmount();
+
+  const nextQueryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+  render(
+    <QueryClientProvider client={nextQueryClient}>
+      <Form />
+    </QueryClientProvider>
+  );
+
+  expect(screen.getByRole('heading', { name: 'Recipient Info' })).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Go to step 1: Basic Info' }));
+  expect(screen.getByLabelText('Full Name')).toHaveValue('Alex Creator');
+});
+
+test('provides direct navigation to home and the dashboard', () => {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+  render(
+    <QueryClientProvider client={queryClient}>
+      <Form />
+    </QueryClientProvider>
+  );
+
+  fireEvent.click(screen.getByRole('button', { name: 'Go to home page' }));
+  expect(mockNavigate).toHaveBeenLastCalledWith('/');
+
+  fireEvent.click(screen.getByRole('button', { name: 'Go to dashboard' }));
+  expect(mockNavigate).toHaveBeenLastCalledWith('/dashboard');
 });
 
 test('previews the filled birthday experience before showing payment details', () => {

@@ -32,6 +32,7 @@ const InputField = ({
   const errorId = `${fieldId}-error`;
   const [isFocused, setIsFocused] = useState(false);
   const [internalValue, setInternalValue] = useState('');
+  const [isPasswordVisible, setIsPasswordVisible] = useState(false);
 
   const handleFocus = () => setIsFocused(true);
   const handleBlur = () => setIsFocused(false);
@@ -45,7 +46,7 @@ const InputField = ({
   const isFloating = isFocused || currentValue.length > 0;
 
   return (
-    <div className={`input-container ${multiline ? 'multiline' : ''} ${error ? 'has-error' : ''}`}>
+    <div className={`input-container ${multiline ? 'multiline' : ''} ${error ? 'has-error' : ''} ${type === 'password' ? 'has-password-toggle' : ''}`}>
       {multiline ? (
         <textarea
           id={fieldId}
@@ -63,8 +64,8 @@ const InputField = ({
       ) : (
         <input
           id={fieldId}
-          type={type}
-          className="custom-field"
+          type={type === 'password' && isPasswordVisible ? 'text' : type}
+          className={`custom-field ${type === 'password' ? 'password-field' : ''}`}
           value={currentValue}
           required={required}
           maxLength={maxLength}
@@ -75,6 +76,31 @@ const InputField = ({
           onBlur={handleBlur}
           autoComplete={autoComplete}
         />
+      )}
+      {!multiline && type === 'password' && (
+        <button
+          type="button"
+          className="password-visibility-toggle"
+          onClick={() => setIsPasswordVisible((visible) => !visible)}
+          aria-label={isPasswordVisible ? 'Hide password' : 'Show password'}
+          aria-pressed={isPasswordVisible}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            {isPasswordVisible ? (
+              <>
+                <path d="M3 3l18 18" />
+                <path d="M10.6 10.6a2 2 0 0 0 2.8 2.8" />
+                <path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c5.2 0 8.7 4.7 9.5 6-.3.5-1.2 1.8-2.8 3.2" />
+                <path d="M6.2 6.2C3.9 7.7 2.6 9.7 2.5 11c.2.4 3.7 8 9.5 8 1.2 0 2.3-.3 3.3-.8" />
+              </>
+            ) : (
+              <>
+                <path d="M2.5 12s3.5-7 9.5-7 9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7Z" />
+                <circle cx="12" cy="12" r="3" />
+              </>
+            )}
+          </svg>
+        </button>
       )}
       
       <label htmlFor={fieldId} className={`custom-label ${isFloating ? 'floating' : ''}`}>

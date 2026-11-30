@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useNavigate } from 'react-router-dom';
 import LoadingPage from '../../components/loadingpage/loader';
+import logo from '../../assets/logo.svg';
 import {
   Experience,
   initializeExperiencePayment,
@@ -43,38 +44,57 @@ function ExperienceCard({ experience }: { experience: Experience }) {
     <article
       className={`experience-card experience-card-${experience.selectedColor} experience-card-${experience.themeMode}`}
     >
-      <div className="experience-card-cover" aria-hidden="true">
-        <span className="experience-card-heart">♥</span>
-        <span className="experience-card-cover-label">{occasion}</span>
+      <div className="experience-card-cover">
+        {experience.heroImageUrl ? (
+          <img
+            src={experience.heroImageUrl}
+            alt={`${occasion} experience for ${experience.recipientName || 'someone special'}`}
+          />
+        ) : (
+          <div className="experience-card-cover-placeholder" aria-hidden="true">
+            <span className="experience-card-heart">♥</span>
+            <span className="experience-card-cover-label">{occasion}</span>
+          </div>
+        )}
       </div>
       <div className="experience-card-content">
-        <p className="experience-card-recipient">
-          For {experience.recipientName || 'Someone special'}
-        </p>
+        <div className="experience-card-meta">
+          <span className={`experience-card-status experience-card-status-${experience.status.toLowerCase()}`}>
+            {experience.status === 'ACTIVE'
+              ? 'Published'
+              : experience.status === 'PENDING_PAYMENT'
+                ? 'Pending payment'
+                : experience.status === 'EXPIRED' ? 'Expired' : 'Draft'}
+          </span>
+          <time className="experience-card-date" dateTime={experience.createdAt}>
+            Created {new Date(experience.createdAt).toLocaleDateString(undefined, {
+              month: 'short',
+              day: 'numeric',
+              year: 'numeric',
+            })}
+          </time>
+        </div>
+        <h2 className="experience-card-title">{occasion}</h2>
+        <p className="experience-card-recipient">For {experience.recipientName || 'Someone special'}</p>
         <p className="experience-card-message">
           {experience.heartfeltMessage || 'A personal message, made with love.'}
         </p>
-        <time className="experience-card-date" dateTime={experience.createdAt}>
-          {new Date(experience.createdAt).toLocaleDateString(undefined, {
-            month: 'short',
-            day: 'numeric',
-            year: 'numeric',
-          })}
-        </time>
+      </div>
+      <div className="experience-card-actions">
         {experience.status === 'ACTIVE' ? (
           experience.isPaymentSimulated ? (
-            <span className="experience-card-preview">Awaiting real payment</span>
+            <span className="experience-card-action-note">Awaiting real payment</span>
           ) : experience.shareToken ? (
             <Link className="experience-card-preview" to={`/share/${encodeURIComponent(experience.shareToken)}`}>
-              Open share page
+              Open experience
             </Link>
           ) : (
-            <span className="experience-card-preview">Published experience</span>
+            <span className="experience-card-action-note">Published experience</span>
           )
         ) : ['DRAFT', 'PENDING_PAYMENT'].includes(experience.status) ? (
           <>
             <Link className="experience-card-preview" to={`/experiences/${encodeURIComponent(experience.id)}/preview`}>
-              {experience.status === 'PENDING_PAYMENT' ? 'Preview experience' : 'Preview draft'}
+              Preview
             </Link>
             <button
               type="button"
@@ -89,7 +109,7 @@ function ExperienceCard({ experience }: { experience: Experience }) {
             {paymentError && <p className="experience-card-payment-error" role="alert">{paymentError}</p>}
           </>
         ) : (
-          <span className="experience-card-preview">This experience has expired</span>
+          <span className="experience-card-action-note">This experience has expired</span>
         )}
       </div>
     </article>
@@ -129,32 +149,40 @@ export default function Dashboard() {
 
   return (
     <div className="dashboard-page">
-      <main className="dashboard-main">
-        <header className="dashboard-header">
-          <div className="dashboard-actions">
+      <header className="dashboard-topbar">
+        <div className="dashboard-topbar-inner">
+          <Link to="/" className="dashboard-brand" aria-label="Digital Love Experience home">
+            <img src={logo} alt="" />
+            <span>DLE</span>
+          </Link>
+          <nav className="dashboard-nav" aria-label="Dashboard navigation">
+            <span className="dashboard-nav-current" aria-current="page">Dashboard</span>
             <button
               type="button"
-              className="dashboard-back"
-              onClick={() => navigate('/')}
-            >
-              <span aria-hidden="true">←</span> Back
-            </button>
-            <button
-              type="button"
-              className="dashboard-logout button-primary"
+              className="dashboard-logout"
               onClick={handleLogout}
               disabled={isLoggingOut}
             >
               {isLoggingOut ? 'Logging out...' : 'Log out'}
             </button>
-          </div>
+          </nav>
+        </div>
+      </header>
+      <main className="dashboard-main">
+        <header className="dashboard-header">
           <div className="dashboard-heading">
-            <p className="dashboard-eyebrow">YOUR SPACE</p>
-            <h1>Your experiences</h1>
+            <h1>My Experiences</h1>
             <p className="dashboard-intro">
-              All the moments you’ve created, together in one place.
+              Manage and preview all the moments you’ve created.
             </p>
           </div>
+          <button
+            type="button"
+            className="dashboard-create button-primary"
+            onClick={() => navigate('/form')}
+          >
+            Create New Experience
+          </button>
         </header>
 
         {logoutError && <p role="alert">{logoutError}</p>}
@@ -169,10 +197,6 @@ export default function Dashboard() {
           </section>
         ) : experiences.length > 0 ? (
           <section aria-label="Your created experiences">
-            <div className="dashboard-gallery-heading">
-              <h2>Your saved experiences</h2>
-              <span>{experiences.length}</span>
-            </div>
             <div className="dashboard-gallery">
               {experiences.map((experience) => (
                 <ExperienceCard key={experience.id} experience={experience} />
