@@ -1,0 +1,21 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "digital-love-experience",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-11-27",
+  "observability": {
+    "enabled": true
+  },
+  "vars": {
+    // Express backend that /api/* is proxied to (no trailing slash).
+    "BACKEND_URL": "https://backend-ik78.onrender.com"
+  },
+  "assets": {
+    "directory": "build",
+    "binding": "ASSETS",
+    // Serve index.html for client-side routes like /form and /dashboard.
+    "not_found_handling": "single-page-application",
+    // Send /api/* to the Worker instead of the static assets.
+    "run_worker_first": ["/api/*"]
+  }
+}

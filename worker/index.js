@@ -1,18 +1,13 @@
-// Cloudflare Pages Function: proxies https://<site>/api/* to the Express backend.
-// Set BACKEND_URL in Pages → Settings → Variables and Secrets (e.g. https://your-api.onrender.com).
+// Cloudflare Worker: proxies /api/* to the Express backend and serves the React build for everything else.
 // /api/auth/me  →  ${BACKEND_URL}/auth/me
-export async function onRequest({ request, env }) {
+async function proxyToBackend(request, env) {
     if (!env.BACKEND_URL) {
-        return new Response(JSON.stringify({ status: 'error', message: 'BACKEND_URL is not configured.' }), {
-            status: 500,
-            headers: { 'Content-Type': 'application/json' },
-        });
+        return Response.json({ status: 'error', message: 'BACKEND_URL is not configured.' }, { status: 500 });
     }
 
     const incoming = new URL(request.url);
     const target = new URL(env.BACKEND_URL);
-    const basePath = target.pathname.replace(/\/$/, '');
-    target.pathname = basePath + incoming.pathname.replace(/^\/api/, '');
+    target.pathname = target.pathname.replace(/\/$/, '') + incoming.pathname.replace(/^\/api/, '');
     target.search = incoming.search;
 
     const headers = new Headers(request.headers);
@@ -31,3 +26,13 @@ export async function onRequest({ request, env }) {
         redirect: 'manual',
     });
 }
+
+export default {
+    async fetch(request, env) {
+        const { pathname } = new URL(request.url);
+        if (pathname === '/api' || pathname.startsWith('/api/')) {
+            return proxyToBackend(request, env);
+        }
+        return env.ASSETS.fetch(request);
+    },
+};
