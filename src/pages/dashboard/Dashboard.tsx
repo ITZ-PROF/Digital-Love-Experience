@@ -3,13 +3,12 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useNavigate } from 'react-router-dom';
 import LoadingPage from '../../components/loadingpage/loader';
-import Navbar from '../../components/navbar/Navbar';
+import logo from '../../assets/logo.svg';
 import {
   deleteExperience,
   Experience,
   initializeExperiencePayment,
   listExperienceDrafts,
-  moveExperienceToExpired,
   savePendingPaystackContext,
 } from '../../services/experience.service';
 import { useAuth } from '../../stores/authstore';
@@ -55,10 +54,17 @@ function formatExpiryLabel(experience: Experience, expiresAt: Date | null): stri
     : 'Lasts 15 days after payment';
 }
 
+function getCreatorInitials(fullName?: string): string {
+  if (!fullName) return 'DL';
+  const parts = fullName.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return 'DL';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
+
 function ExperienceCard({ experience, onExperienceChanged }: ExperienceCardProps) {
   const [actionError, setActionError] = useState('');
   const [isStartingPayment, setIsStartingPayment] = useState(false);
-  const [isMovingToExpired, setIsMovingToExpired] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [cardMessage, setCardMessage] = useState('');
   const [shareFallbackUrl, setShareFallbackUrl] = useState('');
@@ -69,7 +75,7 @@ function ExperienceCard({ experience, onExperienceChanged }: ExperienceCardProps
   const expiryLabel = formatExpiryLabel(experience, expiresAt);
   const isExpiredDisplay = experience.status === 'EXPIRED'
     || Boolean(expiresAt && expiresAt.getTime() <= Date.now());
-  const isBusy = isStartingPayment || isMovingToExpired || isDeleting;
+  const isBusy = isStartingPayment || isDeleting;
 
   const handleStartPayment = async () => {
     if (!experience.paymentProvider) {
@@ -124,25 +130,6 @@ function ExperienceCard({ experience, onExperienceChanged }: ExperienceCardProps
 
     setCardMessage('Copy this link to share the experience:');
     setShareFallbackUrl(url);
-  };
-
-  const handleMoveToExpired = async () => {
-    const shouldMove = window.confirm(
-      'Move this experience to Expired? Its content and payment history will be kept, and you can pay to revive it later.'
-    );
-    if (!shouldMove) return;
-
-    setActionError('');
-    setCardMessage('');
-    setIsMovingToExpired(true);
-    try {
-      await moveExperienceToExpired(experience.id);
-      await onExperienceChanged();
-    } catch (error) {
-      setActionError(getLoadError(error));
-    } finally {
-      setIsMovingToExpired(false);
-    }
   };
 
   const handleDelete = async () => {
@@ -212,86 +199,83 @@ function ExperienceCard({ experience, onExperienceChanged }: ExperienceCardProps
         </p>
       </div>
       <div className="experience-card-actions">
-        {experience.status === 'ACTIVE' ? (
-          <>
-            {experience.isPaymentSimulated ? (
+        <div className="experience-card-primary-actions">
+          {experience.status === 'ACTIVE' ? (
+            experience.isPaymentSimulated ? (
               <span className="experience-card-action-note">Awaiting real payment</span>
             ) : experience.shareToken ? (
-              <>
-                <Link className="dashboard-action-button button-primary" to={`/share/${encodeURIComponent(experience.shareToken)}`}>
-                  Open experience
-                </Link>
-                <button
-                  type="button"
-                  className="experience-card-secondary-action"
-                  onClick={() => void handleShare()}
-                  disabled={isBusy}
-                >
-                  Share experience
-                </button>
-              </>
+              <Link className="dashboard-action-button button-primary" to={`/share/${encodeURIComponent(experience.shareToken)}`}>
+                Open experience
+              </Link>
             ) : (
               <span className="experience-card-action-note">Published experience</span>
-            )}
-            <button
-              type="button"
-              className="experience-card-secondary-action"
-              onClick={() => void handleMoveToExpired()}
-              disabled={isBusy}
-            >
-              {isMovingToExpired ? 'Moving...' : 'Move to Expired'}
-            </button>
-          </>
-        ) : ['DRAFT', 'PENDING_PAYMENT'].includes(experience.status) ? (
-          <>
-            <Link className="experience-card-preview" to={`/experiences/${encodeURIComponent(experience.id)}/preview`}>
-              Preview
-            </Link>
-            <button
-              type="button"
-              className="experience-card-preview experience-card-pay"
-              onClick={() => void handleStartPayment()}
-              disabled={isBusy}
-            >
-              {isStartingPayment
-                ? 'Starting checkout...'
-                : experience.status === 'PENDING_PAYMENT' ? 'Continue checkout' : 'Pay with Paystack'}
-            </button>
-            {experience.status === 'DRAFT' && (
+            )
+          ) : ['DRAFT', 'PENDING_PAYMENT'].includes(experience.status) ? (
+            <>
+              <Link className="experience-card-preview" to={`/experiences/${encodeURIComponent(experience.id)}/preview`}>
+                Preview
+              </Link>
               <button
                 type="button"
-                className="experience-card-secondary-action"
-                onClick={() => void handleMoveToExpired()}
+                className="experience-card-preview experience-card-pay"
+                onClick={() => void handleStartPayment()}
                 disabled={isBusy}
               >
-                {isMovingToExpired ? 'Moving...' : 'Move to Expired'}
+                {isStartingPayment
+                  ? 'Starting checkout...'
+                  : experience.status === 'PENDING_PAYMENT' ? 'Continue checkout' : 'Pay with Paystack'}
               </button>
-            )}
-          </>
-        ) : (
-          <>
-            <Link className="experience-card-preview" to={`/experiences/${encodeURIComponent(experience.id)}/preview`}>
-              Preview
-            </Link>
+            </>
+          ) : (
+            <>
+              <Link className="experience-card-preview" to={`/experiences/${encodeURIComponent(experience.id)}/preview`}>
+                Preview
+              </Link>
+              <button
+                type="button"
+                className="experience-card-preview experience-card-pay"
+                onClick={() => void handleStartPayment()}
+                disabled={isBusy}
+              >
+                {isStartingPayment ? 'Starting checkout...' : 'Pay to revive'}
+              </button>
+            </>
+          )}
+        </div>
+        <div className="experience-card-icon-group">
+          {experience.status === 'ACTIVE' && !experience.isPaymentSimulated && experience.shareToken && (
             <button
               type="button"
-              className="experience-card-preview experience-card-pay"
-              onClick={() => void handleStartPayment()}
+              className="experience-card-icon-action experience-card-share-action"
+              onClick={() => void handleShare()}
               disabled={isBusy}
+              aria-label="Share experience"
+              title="Share experience"
             >
-              {isStartingPayment ? 'Starting checkout...' : 'Pay to revive'}
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <circle cx="18" cy="5" r="3" />
+                <circle cx="6" cy="12" r="3" />
+                <circle cx="18" cy="19" r="3" />
+                <path d="M8.59 13.51 15.42 17.49M15.41 6.51 8.59 10.49" />
+              </svg>
             </button>
-          </>
-        )}
-        <button
-          type="button"
-          className="experience-card-delete-action"
-          onClick={() => void handleDelete()}
-          disabled={isBusy}
-          aria-label={`Delete ${occasion} experience for ${experience.recipientName || 'someone special'}`}
-        >
-          {isDeleting ? 'Deleting...' : 'Delete'}
-        </button>
+          )}
+          <button
+            type="button"
+            className="experience-card-icon-action experience-card-delete-action"
+            onClick={() => void handleDelete()}
+            disabled={isBusy}
+            aria-label={`Delete ${occasion} experience for ${experience.recipientName || 'someone special'}`}
+            title="Delete experience"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M3 6h18" />
+              <path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2" />
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
+              <path d="M10 11v6M14 11v6" />
+            </svg>
+          </button>
+        </div>
         {actionError && (
           <p className="experience-card-payment-error" role="alert">
             {actionError}
@@ -348,43 +332,119 @@ export default function Dashboard() {
     }
   };
 
-  const handleBack = () => navigate(-1);
-
   if (isPending) return <LoadingPage />;
 
   return (
     <div className="dashboard-page">
-      <Navbar
-        isDashboard
-        onBack={handleBack}
-        onLogout={handleLogout}
-        isLoggingOut={isLoggingOut}
-      />
+      <header className="dashboard-topbar">
+        <Link to="/" className="dashboard-topbar-logo" aria-label="Digital Love Experience home">
+          <img src={logo} alt="" />
+          <span>DLE</span>
+        </Link>
+      </header>
       <main className="dashboard-main">
-        <aside className="dashboard-sidebar">
-          <nav aria-label="Experience categories">
+        <aside className="dashboard-sidebar" aria-label="Dashboard sidebar">
+          <div className="dashboard-sidebar-section">
+            <p className="dashboard-sidebar-heading">Experiences</p>
+            <nav aria-label="Experience categories">
+              <button
+                type="button"
+                className={`dashboard-sidebar-link ${experienceView === 'active' ? 'is-selected' : ''}`}
+                aria-current={experienceView === 'active' ? 'page' : undefined}
+                onClick={() => setExperienceView('active')}
+              >
+                <span className="dashboard-sidebar-link-main">
+                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="M12 21s-7-4.35-9.33-9A5.4 5.4 0 0 1 12 6.09 5.4 5.4 0 0 1 21.33 12C19 16.65 12 21 12 21Z" />
+                  </svg>
+                  <span>Active Experiences</span>
+                </span>
+                <span className="dashboard-sidebar-count">{activeExperiences.length}</span>
+              </button>
+              <button
+                type="button"
+                className={`dashboard-sidebar-link ${experienceView === 'expired' ? 'is-selected' : ''}`}
+                aria-current={experienceView === 'expired' ? 'page' : undefined}
+                onClick={() => setExperienceView('expired')}
+              >
+                <span className="dashboard-sidebar-link-main">
+                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="M12 7v5l3 2" />
+                  </svg>
+                  <span>Expired Experiences</span>
+                </span>
+                <span className="dashboard-sidebar-count">{expiredExperiences.length}</span>
+              </button>
+            </nav>
+          </div>
+
+          <div className="dashboard-sidebar-divider" aria-hidden="true" />
+
+          <div className="dashboard-sidebar-section">
+            <p className="dashboard-sidebar-heading">Workspace</p>
+            <nav aria-label="Workspace actions">
+              <button
+                type="button"
+                className="dashboard-sidebar-link dashboard-sidebar-create"
+                onClick={() => navigate('/form')}
+              >
+                <span className="dashboard-sidebar-link-main">
+                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="M12 5v14M5 12h14" />
+                  </svg>
+                  <span>Create Experience</span>
+                </span>
+              </button>
+              <Link to="/birthday" className="dashboard-sidebar-link">
+                <span className="dashboard-sidebar-link-main">
+                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <rect x="3" y="4" width="18" height="16" rx="2" />
+                    <path d="M7 9h10M7 13h6" />
+                  </svg>
+                  <span>Sample Template</span>
+                </span>
+              </Link>
+              <Link to="/" className="dashboard-sidebar-link">
+                <span className="dashboard-sidebar-link-main">
+                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="m3 10 9-7 9 7" />
+                    <path d="M5 9v12h14V9M9 21v-7h6v7" />
+                  </svg>
+                  <span>Home</span>
+                </span>
+              </Link>
+            </nav>
+          </div>
+
+          <div className="dashboard-sidebar-footer">
+            {user && (
+              <div className="dashboard-sidebar-account">
+                <span className="dashboard-sidebar-avatar" aria-hidden="true">
+                  {getCreatorInitials(user.fullName)}
+                </span>
+                <div className="dashboard-sidebar-account-meta">
+                  <span className="dashboard-sidebar-account-name">{user.fullName}</span>
+                  <span className="dashboard-sidebar-account-email">{user.email}</span>
+                </div>
+              </div>
+            )}
             <button
               type="button"
-              className={`dashboard-sidebar-link ${experienceView === 'active' ? 'is-selected' : ''}`}
-              aria-current={experienceView === 'active' ? 'page' : undefined}
-              onClick={() => setExperienceView('active')}
+              className="dashboard-sidebar-logout"
+              onClick={handleLogout}
+              disabled={isLoggingOut}
             >
-              <span>Active Experiences</span>
-              <span className="dashboard-sidebar-count">{activeExperiences.length}</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                <path d="M16 17l5-5-5-5M21 12H9" />
+              </svg>
+              <span>{isLoggingOut ? 'Logging out...' : 'Log out'}</span>
             </button>
-            <button
-              type="button"
-              className={`dashboard-sidebar-link ${experienceView === 'expired' ? 'is-selected' : ''}`}
-              aria-current={experienceView === 'expired' ? 'page' : undefined}
-              onClick={() => setExperienceView('expired')}
-            >
-              <span>Expired Experiences</span>
-              <span className="dashboard-sidebar-count">{expiredExperiences.length}</span>
-            </button>
-          </nav>
+          </div>
         </aside>
         <section className="dashboard-content">
-          <header className="dashboard-header">
+          <div className="dashboard-header">
             <div className="dashboard-heading">
               <h1>{experienceView === 'active' ? 'Active Experiences' : 'Expired Experiences'}</h1>
               <p className="dashboard-intro">
@@ -393,7 +453,7 @@ export default function Dashboard() {
                   : 'Revive an expired experience with a new payment.'}
               </p>
             </div>
-          </header>
+          </div>
 
           {logoutError && <p role="alert">{logoutError}</p>}
 

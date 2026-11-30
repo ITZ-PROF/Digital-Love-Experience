@@ -3,17 +3,18 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import Dashboard from './Dashboard';
 import { useAuth } from '../../stores/authstore';
 import * as experienceService from '../../services/experience.service';
+import * as authService from '../../services/auth.service';
 
 const mockNavigate = jest.fn();
 
 jest.mock('react-router-dom', () => ({
-  Link: ({ to, children, ...props }: { to: string; children: React.ReactNode; [key: string]: unknown }) =>
+  Link: ({ to, children, ...props }: { to: string; children: React.ReactNode;[key: string]: unknown }) =>
     require('react').createElement('a', { href: to, ...props }, children),
   useNavigate: () => mockNavigate,
 }));
 
 jest.mock('../../services/auth.service', () => ({
-  logoutUser: jest.fn().mockResolvedValue({ status: 'success', message: 'Signed out' }),
+  logout: jest.fn().mockResolvedValue({ status: 'success', message: 'Signed out' }),
 }));
 
 function renderDashboard() {
@@ -81,24 +82,30 @@ beforeEach(() => {
   });
 });
 
-test('places Create Experience on the main navbar like the landing page', async () => {
+test('renders only the logo in the top navbar and puts Create Experience and Log out in the side nav', async () => {
   jest.spyOn(experienceService, 'listExperienceDrafts').mockResolvedValue([]);
 
   renderDashboard();
 
-  const nav = await screen.findByRole('navigation', { name: 'Main navigation' });
-  expect(within(nav).getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/');
-  expect(within(nav).getByRole('link', { name: 'Samples' })).toHaveAttribute('href', '/birthday');
-  expect(within(nav).getByRole('link', { name: 'Pricing' })).toHaveAttribute('href', '/pricing');
-  expect(within(nav).getByRole('link', { name: 'Contact Us' })).toHaveAttribute('href', '/contact');
+  const topbar = await screen.findByRole('banner');
+  expect(within(topbar).getByRole('link', { name: 'Digital Love Experience home' })).toHaveAttribute('href', '/');
+  expect(within(topbar).queryByRole('button')).not.toBeInTheDocument();
+  expect(within(topbar).getAllByRole('link')).toHaveLength(1);
 
-  const createBtn = within(nav).getByRole('button', { name: 'Create Experience' });
-  expect(createBtn).toHaveClass('btn-primary');
-  fireEvent.click(createBtn);
+  const sidebar = screen.getByRole('complementary', { name: 'Dashboard sidebar' });
+  expect(within(sidebar).getByText('Alex Creator')).toBeInTheDocument();
+  expect(within(sidebar).getByText('alex@example.com')).toBeInTheDocument();
+
+  fireEvent.click(within(sidebar).getByRole('button', { name: 'Create Experience' }));
   expect(mockNavigate).toHaveBeenCalledWith('/form');
+
+  fireEvent.click(within(sidebar).getByRole('button', { name: 'Log out' }));
+  await waitFor(() => {
+    expect(authService.logout).toHaveBeenCalled();
+  });
 });
 
-test('shows expiry details, shares active experiences, and deletes experiences', async () => {
+test('shows automatic 15-day expiry, icon-only share and delete actions, and no manual Move to Expired button', async () => {
   const listSpy = jest.spyOn(experienceService, 'listExperienceDrafts')
     .mockResolvedValueOnce([activeExperience, draftExperience, expiredExperience])
     .mockResolvedValueOnce([draftExperience, expiredExperience]);
@@ -116,14 +123,21 @@ test('shows expiry details, shares active experiences, and deletes experiences',
 
   expect(await screen.findByText(/15 days remaining/i)).toBeInTheDocument();
   expect(screen.getByText('Lasts 15 days after payment')).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: /Move to Expired/i })).not.toBeInTheDocument();
 
-  fireEvent.click(screen.getByRole('button', { name: 'Share experience' }));
+  const shareBtn = screen.getByRole('button', { name: 'Share experience' });
+  expect(shareBtn).toHaveClass('experience-card-share-action');
+  expect(shareBtn.textContent).toBe('');
+  fireEvent.click(shareBtn);
   await waitFor(() => {
     expect(writeText).toHaveBeenCalledWith(`${window.location.origin}/share/share-token-123`);
   });
   expect(await screen.findByText('Share link copied.')).toBeInTheDocument();
 
-  fireEvent.click(screen.getByRole('button', { name: 'Delete Birthday experience for Sam' }));
+  const deleteBtn = screen.getByRole('button', { name: 'Delete Birthday experience for Sam' });
+  expect(deleteBtn).toHaveClass('experience-card-delete-action');
+  expect(deleteBtn.textContent).toBe('');
+  fireEvent.click(deleteBtn);
   await waitFor(() => {
     expect(deleteSpy).toHaveBeenCalledWith('exp-active');
   });

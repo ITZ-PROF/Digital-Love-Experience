@@ -3,7 +3,7 @@
    ========================================================================== */
 .navbar {
     display: flex;
-    justify-content: space-between;
+    justify-content: space-between; 
     align-items: center;
     padding-left: 124px;
     padding-right: 124px;
@@ -14,41 +14,7 @@
     left: 0;
     z-index: 1000;
     background-color: #ffffff;
-    box-sizing: border-box;
-}
-
-.navbar-dashboard {
-    border-bottom: 1px solid #e8e9ed;
-}
-
-.navbar-brand-group {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    z-index: 1001;
-}
-
-.navbar-back {
-    display: grid;
-    width: 32px;
-    height: 32px;
-    padding: 6px;
-    place-items: center;
-    border: 0;
-    border-radius: 50%;
-    background: transparent;
-    color: var(--primary);
-    cursor: pointer;
-}
-
-.navbar-back svg {
-    width: 20px;
-    height: 20px;
-    fill: none;
-    stroke: currentColor;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    stroke-width: 1.8;
+    box-sizing: border-box; 
 }
 
 .navbar-logo {
@@ -64,14 +30,14 @@
     display: flex;
     gap: 20px;
     align-items: center;
-
+    
     /* 1. Center the links horizontally relative to the total viewport width */
     position: absolute;
     left: 50%;
     transform: translateX(-50%);
-
+    
     /* 2. Remove fixed width constraints */
-    width: auto;
+    width: auto; 
     margin-left: 0;
 }
 
@@ -93,8 +59,7 @@
     letter-spacing: normal;
     font-family: var(--font-primary);
     transition: opacity 0.3s ease;
-    white-space: nowrap;
-    /* Prevents button text from breaking onto two lines */
+    white-space: nowrap; /* Prevents button text from breaking onto two lines */
 }
 
 .navbar-links a {
@@ -116,35 +81,10 @@
 .navbar-links a:focus-visible,
 .navbar-toggle:focus-visible,
 .navbar-profile:focus-visible,
-.navbar-back:focus-visible,
-.navbar-logout:focus-visible,
 .navbar .btn-primary:focus-visible,
 .navbar-logo:focus-visible {
     outline: 3px solid var(--color-brand);
     outline-offset: 4px;
-}
-
-.navbar-logout {
-    padding: 9px 16px;
-    border: 1px solid var(--color-border-warm);
-    border-radius: 999px;
-    background: #fff;
-    color: var(--color-text-strong);
-    font-family: var(--font-primary);
-    font-size: var(--font-size-small);
-    font-weight: var(--font-weight-medium);
-    cursor: pointer;
-    white-space: nowrap;
-    transition: background-color 0.2s ease, opacity 0.2s ease;
-}
-
-.navbar-logout:hover:not(:disabled) {
-    background-color: var(--color-background-warm);
-}
-
-.navbar-logout:disabled {
-    cursor: wait;
-    opacity: 0.65;
 }
 
 .navbar-links a[aria-current="page"] {
@@ -158,8 +98,7 @@
 .navbar-profile {
     display: flex;
     align-items: center;
-    padding: 10px;
-    /* Reduced from 20px to prevent overflow in a 60px high navbar */
+    padding: 10px; /* Reduced from 20px to prevent overflow in a 60px high navbar */
     background-color: var(--primary);
     border: 0;
     border-radius: var(--radius-full);
@@ -171,41 +110,30 @@
     opacity: 0.6;
 }
 
-@media (max-width: 1279px) and (min-width: 1024px) {
-    .navbar {
-        padding-left: 36px;
-        padding-right: 36px;
-    }
-}
-
 /* ==========================================================================
    Mobile & Tablet Responsive Breakpoint (Screens below 1024px)
    ========================================================================== */
 @media (max-width: 1023px) {
     .navbar {
-        padding-left: 24px;
-        /* Shrink extreme desktop gutters down for mobile screen space */
+        padding-left: 24px;   /* Shrink extreme desktop gutters down for mobile screen space */
         padding-right: 24px;
     }
 
     /* Convert horizontal list layout into an overlay vertical dropdown menu */
     .navbar-links.mobile-menu {
-        display: none;
-        /* Hidden by default until toggle click triggers state changes */
+        display: none; /* Hidden by default until toggle click triggers state changes */
         flex-direction: column;
-        align-items: stretch;
-        /* Stretches inner buttons/links nicely */
+        align-items: stretch; /* Stretches inner buttons/links nicely */
         position: absolute;
-        top: 60px;
-        /* Positions perfectly flush beneath the 60px high navbar */
-
+        top: 60px; /* Positions perfectly flush beneath the 60px high navbar */
+        
         /* 
            FIXED: Overriding the absolute desktop positioning choices 
            so the container anchors to the left and stretches 100% wide.
         */
         left: 0;
         transform: none;
-
+        
         width: 100%;
         background-color: #ffffff;
         padding: 24px;
@@ -220,15 +148,13 @@
     }
 
     .navbar-links a,
-    .navbar .btn-primary,
-    .navbar-logout {
+    .navbar .btn-primary {
         width: 100%;
         text-align: center;
     }
 
     .navbar-profile {
-        align-self: center;
-        /* Keeps the profile badge centered instead of stretched */
+        align-self: center; /* Keeps the profile badge centered instead of stretched */
     }
 
     /* Hamburger Menu Toggle Icon Container */
@@ -260,11 +186,9 @@
     .navbar-toggle.open .hamburger-bar:nth-child(1) {
         transform: translateY(8px) rotate(45deg);
     }
-
     .navbar-toggle.open .hamburger-bar:nth-child(2) {
         opacity: 0;
     }
-
     .navbar-toggle.open .hamburger-bar:nth-child(3) {
         transform: translateY(-8px) rotate(-45deg);
     }

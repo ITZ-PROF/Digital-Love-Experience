@@ -132,14 +132,6 @@ export async function listExperienceDrafts(): Promise<Experience[]> {
     return response.data.data.experiences;
 }
 
-export async function moveExperienceToExpired(id: string): Promise<Experience> {
-    const response = await api.patch<ExperienceResponse>(
-        `/experiences/${encodeURIComponent(id)}/expire`,
-        {}
-    );
-    return response.data.data.experience;
-}
-
 export async function deleteExperience(id: string): Promise<void> {
     await api.delete(`/experiences/${encodeURIComponent(id)}`);
 }
