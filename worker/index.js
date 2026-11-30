@@ -34,12 +34,18 @@ async function proxyToBackend(request, env) {
 
     const hasBody = !['GET', 'HEAD'].includes(request.method);
 
-    return fetch(target.toString(), {
+    const upstream = await fetch(target.toString(), {
         method: request.method,
         headers,
         body: hasBody ? request.body : undefined,
         redirect: 'manual',
     });
+
+    // Diagnostic header: shows which backend host the Worker forwarded to.
+    const response = new Response(upstream.body, upstream);
+    response.headers.set('x-dle-proxy-target', target.host);
+    if (!upstream.ok) console.error(`Proxy ${request.method} ${target} -> ${upstream.status}`);
+    return response;
 }
 
 export default {

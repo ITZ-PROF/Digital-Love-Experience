@@ -19,6 +19,9 @@ import axios from 'axios';
 import { getCurrentUser } from './services/auth.service';
 import { useAuth } from './stores/authstore';
 
+// Created once so the cache survives re-renders of the app shell.
+const queryClient = new QueryClient();
+
 function Applive() {
   const [transitioning, setTransitioning] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -60,8 +63,6 @@ function Applive() {
       active = false;
     };
   }, [setAuthenticated, setUnauthenticated, setUnavailable]);
-
-  const queryClient = new QueryClient();
 
   return (
     <QueryClientProvider client={queryClient}>
