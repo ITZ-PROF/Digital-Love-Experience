@@ -177,6 +177,7 @@ test('returns paid experience to the payment step with its public share link', (
         isPaymentSimulated: false,
         shareToken: 'share-token',
         status: 'ACTIVE',
+        expiresAt: '2026-01-16T00:00:00.000Z',
         createdAt: '2026-01-01T00:00:00.000Z',
         updatedAt: '2026-01-01T00:00:00.000Z',
       },

@@ -7,9 +7,19 @@ import { useAuth } from '../../stores/authstore';
 
 interface NavbarProps {
   variant?: 'light' | 'dark';
+  isDashboard?: boolean;
+  onBack?: () => void;
+  onLogout?: () => void;
+  isLoggingOut?: boolean;
 }
 
-function Navbar({ variant = 'light' }: NavbarProps) {
+function Navbar({
+  variant = 'light',
+  isDashboard = false,
+  onBack,
+  onLogout,
+  isLoggingOut = false,
+}: NavbarProps) {
 
   const authStatus = useAuth((state) => state.status);
   const authenticated = authStatus === 'authenticated';
@@ -39,11 +49,20 @@ function Navbar({ variant = 'light' }: NavbarProps) {
   const closeMenu = () => setIsMenuOpen(false);
 
   return (
-    <nav className={`navbar navbar-${variant}`} aria-label="Main navigation">
-      <Link to="/" className="navbar-logo" aria-label="Digital Love Experience home" onClick={closeMenu}>
-        <img src={logo} alt="" className="navbar-logo-image" />
-        <span className="navbar-logo-text">DLE</span>
-      </Link>
+    <nav className={`navbar navbar-${variant} ${isDashboard ? 'navbar-dashboard' : ''}`} aria-label="Main navigation">
+      <div className="navbar-brand-group">
+        {onBack && (
+          <button type="button" className="navbar-back" onClick={onBack} aria-label="Go back">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M19 12H5M12 19l-7-7 7-7" />
+            </svg>
+          </button>
+        )}
+        <Link to="/" className="navbar-logo" aria-label="Digital Love Experience home" onClick={closeMenu}>
+          <img src={logo} alt="" className="navbar-logo-image" />
+          <span className="navbar-logo-text">DLE</span>
+        </Link>
+      </div>
 
       {isMobile && (
         <button
@@ -76,9 +95,9 @@ function Navbar({ variant = 'light' }: NavbarProps) {
             <Link to="/login?mode=login" className="navbar-link" onClick={closeMenu}>Log in</Link>
           </>
         )}
-        <button className="btn-primary" onClick={handleClick}>Create Experience</button>
+        <button type="button" className="btn-primary" onClick={handleClick}>Create Experience</button>
 
-        {authenticated && (
+        {authenticated && !isDashboard && (
           <button
             type="button"
             className="navbar-profile"
@@ -91,7 +110,32 @@ function Navbar({ variant = 'light' }: NavbarProps) {
             <img src={profileLogo} alt="" className="navbar-profile-image" />
           </button>
         )}
+
+        {isDashboard && isMobile && onLogout && (
+          <button
+            type="button"
+            className="navbar-logout"
+            onClick={() => {
+              closeMenu();
+              onLogout();
+            }}
+            disabled={isLoggingOut}
+          >
+            {isLoggingOut ? 'Logging out...' : 'Log out'}
+          </button>
+        )}
       </div>
+
+      {isDashboard && !isMobile && onLogout && (
+        <button
+          type="button"
+          className="navbar-logout"
+          onClick={onLogout}
+          disabled={isLoggingOut}
+        >
+          {isLoggingOut ? 'Logging out...' : 'Log out'}
+        </button>
+      )}
     </nav>
   );
 }

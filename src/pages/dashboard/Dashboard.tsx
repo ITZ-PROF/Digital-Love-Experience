@@ -3,40 +3,164 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useNavigate } from 'react-router-dom';
 import LoadingPage from '../../components/loadingpage/loader';
-import logo from '../../assets/logo.svg';
+import Navbar from '../../components/navbar/Navbar';
 import {
+  deleteExperience,
   Experience,
   initializeExperiencePayment,
   listExperienceDrafts,
+  moveExperienceToExpired,
   savePendingPaystackContext,
 } from '../../services/experience.service';
 import { useAuth } from '../../stores/authstore';
 import './dashboard.css';
 import { useLogout } from '../../hooks/use-auth';
 
-function ExperienceCard({ experience }: { experience: Experience }) {
-  const [paymentError, setPaymentError] = useState('');
+interface ExperienceCardProps {
+  experience: Experience;
+  onExperienceChanged: () => Promise<void>;
+}
+
+const EXPIRY_FORMAT_OPTIONS: Intl.DateTimeFormatOptions = {
+  month: 'short',
+  day: 'numeric',
+  year: 'numeric',
+  hour: 'numeric',
+  minute: '2-digit',
+};
+
+function formatExpiryLabel(experience: Experience, expiresAt: Date | null): string {
+  if (experience.status === 'EXPIRED') {
+    return expiresAt
+      ? `Expired ${expiresAt.toLocaleString(undefined, EXPIRY_FORMAT_OPTIONS)}`
+      : 'Expired';
+  }
+
+  if (expiresAt) {
+    const formatted = expiresAt.toLocaleString(undefined, EXPIRY_FORMAT_OPTIONS);
+    const remainingMs = expiresAt.getTime() - Date.now();
+    if (remainingMs <= 0) {
+      return `Expired ${formatted}`;
+    }
+    if (remainingMs < 24 * 60 * 60 * 1000) {
+      const hours = Math.max(1, Math.ceil(remainingMs / 3600000));
+      return `Expires ${formatted} (${hours} ${hours === 1 ? 'hour' : 'hours'} remaining)`;
+    }
+    const days = Math.ceil(remainingMs / 86400000);
+    return `Expires ${formatted} (${days} ${days === 1 ? 'day' : 'days'} remaining)`;
+  }
+
+  return experience.status === 'ACTIVE'
+    ? '15-day access'
+    : 'Lasts 15 days after payment';
+}
+
+function ExperienceCard({ experience, onExperienceChanged }: ExperienceCardProps) {
+  const [actionError, setActionError] = useState('');
   const [isStartingPayment, setIsStartingPayment] = useState(false);
+  const [isMovingToExpired, setIsMovingToExpired] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [cardMessage, setCardMessage] = useState('');
+  const [shareFallbackUrl, setShareFallbackUrl] = useState('');
   const occasion = experience.occasion
     ? experience.occasion.charAt(0).toUpperCase() + experience.occasion.slice(1)
     : 'Special moment';
+  const expiresAt = experience.expiresAt ? new Date(experience.expiresAt) : null;
+  const expiryLabel = formatExpiryLabel(experience, expiresAt);
+  const isExpiredDisplay = experience.status === 'EXPIRED'
+    || Boolean(expiresAt && expiresAt.getTime() <= Date.now());
+  const isBusy = isStartingPayment || isMovingToExpired || isDeleting;
 
   const handleStartPayment = async () => {
     if (!experience.paymentProvider) {
-      setPaymentError('This draft has no saved payment method. Create a new experience to continue.');
+      setActionError('This draft has no saved payment method. Create a new experience to continue.');
       return;
     }
 
-    setPaymentError('');
+    setActionError('');
+    setCardMessage('');
     setIsStartingPayment(true);
     try {
       const checkout = await initializeExperiencePayment(experience.id);
       savePendingPaystackContext(experience.id, checkout.reference);
       window.location.assign(checkout.authorizationUrl);
     } catch (error) {
-      setPaymentError(getLoadError(error));
+      setActionError(getLoadError(error));
     } finally {
       setIsStartingPayment(false);
+    }
+  };
+
+  const handleShare = async () => {
+    if (!experience.shareToken) return;
+    const url = `${window.location.origin}/share/${encodeURIComponent(experience.shareToken)}`;
+    setActionError('');
+    setCardMessage('');
+    setShareFallbackUrl('');
+
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: `${occasion} experience for ${experience.recipientName}`,
+          url,
+        });
+        setCardMessage('Experience shared.');
+        return;
+      } catch (error) {
+        if (error instanceof Error && error.name === 'AbortError') return;
+        console.error('Web Share API unavailable, falling back to clipboard:', error);
+      }
+    }
+
+    if (navigator.clipboard?.writeText) {
+      try {
+        await navigator.clipboard.writeText(url);
+        setCardMessage('Share link copied.');
+        return;
+      } catch (error) {
+        console.error('Unable to copy share link:', error);
+      }
+    }
+
+    setCardMessage('Copy this link to share the experience:');
+    setShareFallbackUrl(url);
+  };
+
+  const handleMoveToExpired = async () => {
+    const shouldMove = window.confirm(
+      'Move this experience to Expired? Its content and payment history will be kept, and you can pay to revive it later.'
+    );
+    if (!shouldMove) return;
+
+    setActionError('');
+    setCardMessage('');
+    setIsMovingToExpired(true);
+    try {
+      await moveExperienceToExpired(experience.id);
+      await onExperienceChanged();
+    } catch (error) {
+      setActionError(getLoadError(error));
+    } finally {
+      setIsMovingToExpired(false);
+    }
+  };
+
+  const handleDelete = async () => {
+    const shouldDelete = window.confirm(
+      'Delete this experience permanently? This action cannot be undone.'
+    );
+    if (!shouldDelete) return;
+
+    setActionError('');
+    setCardMessage('');
+    setIsDeleting(true);
+    try {
+      await deleteExperience(experience.id);
+      await onExperienceChanged();
+    } catch (error) {
+      setActionError(getLoadError(error));
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -79,18 +203,45 @@ function ExperienceCard({ experience }: { experience: Experience }) {
         <p className="experience-card-message">
           {experience.heartfeltMessage || 'A personal message, made with love.'}
         </p>
+        <p className={`experience-card-expiry ${isExpiredDisplay ? 'is-expired' : ''}`}>
+          {expiresAt ? (
+            <time dateTime={expiresAt.toISOString()}>{expiryLabel}</time>
+          ) : (
+            expiryLabel
+          )}
+        </p>
       </div>
       <div className="experience-card-actions">
         {experience.status === 'ACTIVE' ? (
-          experience.isPaymentSimulated ? (
-            <span className="experience-card-action-note">Awaiting real payment</span>
-          ) : experience.shareToken ? (
-            <Link className="dashboard-action-button button-primary" to={`/share/${encodeURIComponent(experience.shareToken)}`}>
-              Open experience
-            </Link>
-          ) : (
-            <span className="experience-card-action-note">Published experience</span>
-          )
+          <>
+            {experience.isPaymentSimulated ? (
+              <span className="experience-card-action-note">Awaiting real payment</span>
+            ) : experience.shareToken ? (
+              <>
+                <Link className="dashboard-action-button button-primary" to={`/share/${encodeURIComponent(experience.shareToken)}`}>
+                  Open experience
+                </Link>
+                <button
+                  type="button"
+                  className="experience-card-secondary-action"
+                  onClick={() => void handleShare()}
+                  disabled={isBusy}
+                >
+                  Share experience
+                </button>
+              </>
+            ) : (
+              <span className="experience-card-action-note">Published experience</span>
+            )}
+            <button
+              type="button"
+              className="experience-card-secondary-action"
+              onClick={() => void handleMoveToExpired()}
+              disabled={isBusy}
+            >
+              {isMovingToExpired ? 'Moving...' : 'Move to Expired'}
+            </button>
+          </>
         ) : ['DRAFT', 'PENDING_PAYMENT'].includes(experience.status) ? (
           <>
             <Link className="experience-card-preview" to={`/experiences/${encodeURIComponent(experience.id)}/preview`}>
@@ -100,16 +251,61 @@ function ExperienceCard({ experience }: { experience: Experience }) {
               type="button"
               className="experience-card-preview experience-card-pay"
               onClick={() => void handleStartPayment()}
-              disabled={isStartingPayment}
+              disabled={isBusy}
             >
               {isStartingPayment
                 ? 'Starting checkout...'
                 : experience.status === 'PENDING_PAYMENT' ? 'Continue checkout' : 'Pay with Paystack'}
             </button>
-            {paymentError && <p className="experience-card-payment-error" role="alert">{paymentError}</p>}
+            {experience.status === 'DRAFT' && (
+              <button
+                type="button"
+                className="experience-card-secondary-action"
+                onClick={() => void handleMoveToExpired()}
+                disabled={isBusy}
+              >
+                {isMovingToExpired ? 'Moving...' : 'Move to Expired'}
+              </button>
+            )}
           </>
         ) : (
-          <span className="experience-card-action-note">This experience has expired</span>
+          <>
+            <Link className="experience-card-preview" to={`/experiences/${encodeURIComponent(experience.id)}/preview`}>
+              Preview
+            </Link>
+            <button
+              type="button"
+              className="experience-card-preview experience-card-pay"
+              onClick={() => void handleStartPayment()}
+              disabled={isBusy}
+            >
+              {isStartingPayment ? 'Starting checkout...' : 'Pay to revive'}
+            </button>
+          </>
+        )}
+        <button
+          type="button"
+          className="experience-card-delete-action"
+          onClick={() => void handleDelete()}
+          disabled={isBusy}
+          aria-label={`Delete ${occasion} experience for ${experience.recipientName || 'someone special'}`}
+        >
+          {isDeleting ? 'Deleting...' : 'Delete'}
+        </button>
+        {actionError && (
+          <p className="experience-card-payment-error" role="alert">
+            {actionError}
+          </p>
+        )}
+        {!actionError && cardMessage && (
+          <p className="experience-card-payment-status" role="status">
+            {cardMessage}
+          </p>
+        )}
+        {shareFallbackUrl && (
+          <a className="experience-card-share-fallback" href={shareFallbackUrl}>
+            {shareFallbackUrl}
+          </a>
         )}
       </div>
     </article>
@@ -132,7 +328,14 @@ export default function Dashboard() {
     enabled: Boolean(user?.id),
   });
   const [logoutError, setLogoutError] = useState('');
+  const [experienceView, setExperienceView] = useState<'active' | 'expired'>('active');
   const { mutateAsync, isPending: isLoggingOut } = useLogout();
+  const activeExperiences = experiences.filter((experience) => experience.status !== 'EXPIRED');
+  const expiredExperiences = experiences.filter((experience) => experience.status === 'EXPIRED');
+  const visibleExperiences = experienceView === 'active' ? activeExperiences : expiredExperiences;
+  const refreshExperiences = async () => {
+    await refetch();
+  };
 
   const handleLogout = async () => {
     setLogoutError('');
@@ -151,82 +354,83 @@ export default function Dashboard() {
 
   return (
     <div className="dashboard-page">
-      <header className="dashboard-topbar">
-        <div className="dashboard-topbar-inner">
-          <div className="dashboard-topbar-brand-actions">
-            <button type="button" className="dashboard-back" onClick={handleBack} aria-label="Go back">
-              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                <path d="M19 12H5M12 19l-7-7 7-7" />
-              </svg>
-            </button>
-            <Link to="/" className="dashboard-brand" aria-label="Digital Love Experience home">
-              <img src={logo} alt="" />
-              <span>DLE</span>
-            </Link>
-          </div>
-          <nav className="dashboard-nav" aria-label="Dashboard navigation">
+      <Navbar
+        isDashboard
+        onBack={handleBack}
+        onLogout={handleLogout}
+        isLoggingOut={isLoggingOut}
+      />
+      <main className="dashboard-main">
+        <aside className="dashboard-sidebar">
+          <nav aria-label="Experience categories">
             <button
               type="button"
-              className="dashboard-logout dashboard-action-button button-primary"
-              onClick={handleLogout}
-              disabled={isLoggingOut}
+              className={`dashboard-sidebar-link ${experienceView === 'active' ? 'is-selected' : ''}`}
+              aria-current={experienceView === 'active' ? 'page' : undefined}
+              onClick={() => setExperienceView('active')}
             >
-              {isLoggingOut ? 'Logging out...' : 'Log out'}
+              <span>Active Experiences</span>
+              <span className="dashboard-sidebar-count">{activeExperiences.length}</span>
+            </button>
+            <button
+              type="button"
+              className={`dashboard-sidebar-link ${experienceView === 'expired' ? 'is-selected' : ''}`}
+              aria-current={experienceView === 'expired' ? 'page' : undefined}
+              onClick={() => setExperienceView('expired')}
+            >
+              <span>Expired Experiences</span>
+              <span className="dashboard-sidebar-count">{expiredExperiences.length}</span>
             </button>
           </nav>
-        </div>
-      </header>
-      <main className="dashboard-main">
-        <header className="dashboard-header">
-          <div className="dashboard-heading">
-            <h1>My Experiences</h1>
-            <p className="dashboard-intro">
-              Manage and preview all the moments you’ve created.
-            </p>
-          </div>
-          <button
-            type="button"
-            className="dashboard-create button-primary"
-            onClick={() => navigate('/form')}
-          >
-            Create New Experience
-          </button>
-        </header>
-
-        {logoutError && <p role="alert">{logoutError}</p>}
-
-        {error ? (
-          <section className="dashboard-error" role="alert">
-            <h2>We could not load your experiences</h2>
-            <p>{getLoadError(error)}</p>
-            <button type="button" className="dashboard-create button-primary" onClick={() => refetch()}>
-              Try again
-            </button>
-          </section>
-        ) : experiences.length > 0 ? (
-          <section aria-label="Your created experiences">
-            <div className="dashboard-gallery">
-              {experiences.map((experience) => (
-                <ExperienceCard key={experience.id} experience={experience} />
-              ))}
+        </aside>
+        <section className="dashboard-content">
+          <header className="dashboard-header">
+            <div className="dashboard-heading">
+              <h1>{experienceView === 'active' ? 'Active Experiences' : 'Expired Experiences'}</h1>
+              <p className="dashboard-intro">
+                {experienceView === 'active'
+                  ? 'Manage, share, and preview your current experiences.'
+                  : 'Revive an expired experience with a new payment.'}
+              </p>
             </div>
-          </section>
-        ) : (
-          <section className="dashboard-empty" aria-labelledby="dashboard-empty-title">
-            <div className="dashboard-empty-heart" aria-hidden="true">♥</div>
-            <h2 id="dashboard-empty-title">Your gallery is waiting</h2>
-            <p>
-              Create a thoughtful experience for someone special and it’ll show up here.
-            </p>
-            <button
-              type="button"
-              className="dashboard-create button-primary"
-              onClick={() => navigate('/form')}
-            >
-              Create an experience
-            </button>
-          </section>
-        )}
+          </header>
+
+          {logoutError && <p role="alert">{logoutError}</p>}
+
+          {error ? (
+            <section className="dashboard-error" role="alert">
+              <h2>We could not load your experiences</h2>
+              <p>{getLoadError(error)}</p>
+              <button type="button" className="dashboard-create button-primary" onClick={() => refetch()}>
+                Try again
+              </button>
+            </section>
+          ) : visibleExperiences.length > 0 ? (
+            <section aria-label={experienceView === 'active' ? 'Active experiences' : 'Expired experiences'}>
+              <div className="dashboard-gallery">
+                {visibleExperiences.map((experience) => (
+                  <ExperienceCard
+                    key={experience.id}
+                    experience={experience}
+                    onExperienceChanged={refreshExperiences}
+                  />
+                ))}
+              </div>
+            </section>
+          ) : (
+            <section className="dashboard-empty" aria-labelledby="dashboard-empty-title">
+              <div className="dashboard-empty-heart" aria-hidden="true">♥</div>
+              <h2 id="dashboard-empty-title">
+                {experienceView === 'active' ? 'Your gallery is waiting' : 'No expired experiences'}
+              </h2>
+              <p>
+                {experienceView === 'active'
+                  ? 'Create a thoughtful experience for someone special and it’ll show up here.'
+                  : 'Your active experiences will appear here after their 15-day access period ends.'}
+              </p>
+            </section>
+          )}
+        </section>
       </main>
     </div>
   );

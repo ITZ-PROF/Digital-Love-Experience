@@ -21,6 +21,7 @@ export interface Experience {
     isPaymentSimulated: boolean;
     shareToken: string | null;
     status: ExperienceStatus;
+    expiresAt: string | null;
     createdAt: string;
     updatedAt: string;
 }
@@ -129,6 +130,18 @@ export async function createExperienceDraft(draft: ExperienceDraftInput): Promis
 export async function listExperienceDrafts(): Promise<Experience[]> {
     const response = await api.get<ExperienceListResponse>('/experiences');
     return response.data.data.experiences;
+}
+
+export async function moveExperienceToExpired(id: string): Promise<Experience> {
+    const response = await api.patch<ExperienceResponse>(
+        `/experiences/${encodeURIComponent(id)}/expire`,
+        {}
+    );
+    return response.data.data.experience;
+}
+
+export async function deleteExperience(id: string): Promise<void> {
+    await api.delete(`/experiences/${encodeURIComponent(id)}`);
 }
 
 export async function getExperienceDraft(id: string): Promise<Experience> {

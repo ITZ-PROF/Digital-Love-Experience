@@ -44,12 +44,12 @@ export default function ExperiencePreview() {
         );
     }
 
-    if (!['DRAFT', 'PENDING_PAYMENT'].includes(experience.status)) {
+    if (!['DRAFT', 'PENDING_PAYMENT', 'EXPIRED'].includes(experience.status)) {
         return (
             <main className="dashboard-page">
                 <section className="dashboard-preview-error" role="status">
                     <h1>This experience cannot be previewed</h1>
-                    <p>Only saved drafts and pending-payment experiences can be previewed here.</p>
+                    <p>Only saved drafts, pending-payment, and expired experiences can be previewed here.</p>
                     <button type="button" className="dashboard-preview-back" onClick={() => navigate('/dashboard')}>
                         Back to your experiences
                     </button>
