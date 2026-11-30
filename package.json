@@ -48,15 +48,17 @@
     "typescript": "^4.9.5"
   },
   "wrangler": {
-    "$schema": "node_modules/wrangler/config-schema.json",
-    "name": "digital-love-experience",
-    "compatibility_date": "2026-11-27",
-    "observability": {
-      "enabled": true
-    },
-    "assets": {
-      "directory": "build",
-      "not_found_handling": "single-page-application"
-    }
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "digital-love-experience",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-11-27",
+  "observability": {
+    "enabled": true
+  },
+  "assets": {
+    "directory": "build",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application"
   }
+}
 }
