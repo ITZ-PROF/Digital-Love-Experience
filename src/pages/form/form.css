@@ -356,6 +356,14 @@
   margin-top: 22px;
 }
 
+/* Step 3 ("customize") uses sharp edges everywhere, including shared InputField styles. */
+.workspace-inner-card[data-step="3"] *,
+.workspace-inner-card[data-step="3"] *::before,
+.workspace-inner-card[data-step="3"] *::after,
+.workspace-inner-card[data-step="3"] input[type="file"]::file-selector-button {
+  border-radius: 0 !important;
+}
+
 .experience-image-upload {
   min-width: 0;
   margin: 4px 0 18px;
@@ -1340,11 +1348,13 @@
     background-color: transparent;
   }
 
-  /* Perfectly centered split layout card inside desktop viewports */
+  /* Centered when content fits; when it's taller than the card (e.g. step 3), start at the top
+     so nothing overflows above the scroll area and becomes unreachable. */
   .workspace-inner-card {
     height: 100%;
     padding: 50px 60px;
-    justify-content: center; /* Vertical alignment centered centering */
+    justify-content: flex-start;
+    justify-content: safe center;
     overflow-y: auto;
   }
 

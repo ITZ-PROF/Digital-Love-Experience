@@ -559,8 +559,8 @@ export default function Form() {
 
         {/* ⬜ CENTERED WHITE WORKSPACE CARD PANEL */}
         <main className="stepper-content-workspace">
-          <div className="workspace-inner-card">
-            
+          <div className="workspace-inner-card" data-step={activeStep}>
+
             <header className="workspace-header-heading">
               <div className="workspace-header-tools">
                 <p className={`form-persistence-status ${persistenceError ? 'is-error' : ''}`} role={persistenceError ? 'alert' : 'status'}>

@@ -94,7 +94,7 @@
   gap: 10px;
   padding: 0 12px;
   border: 1px solid transparent;
-  border-radius: 10px;
+  border-radius: 0;
   background: transparent;
   color: rgba(255, 255, 255, 0.84);
   font: inherit;
@@ -167,7 +167,7 @@
   height: 22px;
   padding: 0 7px;
   place-items: center;
-  border-radius: var(--radius-full);
+  border-radius: 0;
   background: #5a0404;
   color: #ffffff;
   font-size: 11px;
@@ -195,7 +195,7 @@
   gap: 10px;
   padding: 10px 12px;
   border: 0;
-  border-radius: 12px;
+  border-radius: 0;
   background: #5a0404;
 }
 
@@ -205,7 +205,7 @@
   height: 34px;
   flex: 0 0 auto;
   place-items: center;
-  border-radius: var(--radius-full);
+  border-radius: 0;
   background: var(--color-accent);
   color: #3a0404;
   font-size: 12px;
@@ -244,8 +244,8 @@
   gap: 9px;
   padding: 0 14px;
   border: 0;
-  border-radius: 10px;
-  background: #3d0202;
+  border-radius: 0;
+  background: #000000;
   color: #ffffff;
   font: inherit;
   font-size: 13px;
@@ -255,7 +255,7 @@
 }
 
 .dashboard-sidebar-logout:hover:not(:disabled) {
-  background: #2a0101;
+  background: #1f1f1f;
 }
 
 .dashboard-sidebar-logout:disabled {
@@ -309,7 +309,7 @@
   justify-content: center;
   padding: 0 18px;
   border: 1px solid var(--primary);
-  border-radius: var(--radius-full);
+  border-radius: 0;
   background: var(--primary);
   color: var(--primary-foreground);
   font: inherit;
@@ -429,7 +429,7 @@
 .experience-card-status {
   flex: 0 0 auto;
   padding: 3px 8px;
-  border-radius: var(--radius-full);
+  border-radius: 0;
   background: #d7f8e8;
   color: #087c50;
   font-size: 9px;
@@ -529,7 +529,7 @@
   justify-content: center;
   padding: 0 12px;
   border: 1px solid #b65b5b;
-  border-radius: var(--radius-full);
+  border-radius: 0;
   background: #f1e4e4;
   color: #8a4c4c;
   font-size: 10px;
@@ -568,7 +568,7 @@
   height: 32px;
   padding: 0;
   place-items: center;
-  border-radius: var(--radius-full);
+  border-radius: 0;
   cursor: pointer;
   transition: background-color 150ms ease, border-color 150ms ease, transform 150ms ease;
 }
@@ -643,7 +643,7 @@
   margin: 0 auto;
   padding: 32px;
   border: 1px solid var(--color-border-warm);
-  border-radius: var(--radius-lg);
+  border-radius: 0;
   background: var(--color-background);
   color: var(--color-text);
   text-align: center;
@@ -680,7 +680,7 @@
   min-height: 46px;
   padding: 0 18px;
   border: 1px solid var(--color-border-warm);
-  border-radius: var(--radius-full);
+  border-radius: 0;
   background: transparent;
   color: var(--color-text);
   font: inherit;
@@ -699,7 +699,7 @@
   justify-content: center;
   padding: 40px 24px;
   border: 1px dashed var(--color-border-warm);
-  border-radius: var(--radius-xl);
+  border-radius: 0;
   background: rgba(255, 255, 255, 0.64);
   text-align: center;
 }
@@ -710,7 +710,7 @@
   height: 56px;
   margin-bottom: 18px;
   place-items: center;
-  border-radius: var(--radius-full);
+  border-radius: 0;
   background: #f7e7e4;
   color: var(--color-brand);
   font-size: 24px;
