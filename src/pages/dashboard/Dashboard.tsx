@@ -85,7 +85,7 @@ function ExperienceCard({ experience }: { experience: Experience }) {
           experience.isPaymentSimulated ? (
             <span className="experience-card-action-note">Awaiting real payment</span>
           ) : experience.shareToken ? (
-            <Link className="experience-card-preview" to={`/share/${encodeURIComponent(experience.shareToken)}`}>
+            <Link className="dashboard-action-button button-primary" to={`/share/${encodeURIComponent(experience.shareToken)}`}>
               Open experience
             </Link>
           ) : (
@@ -145,21 +145,29 @@ export default function Dashboard() {
     }
   };
 
+  const handleBack = () => navigate(-1);
+
   if (isPending) return <LoadingPage />;
 
   return (
     <div className="dashboard-page">
       <header className="dashboard-topbar">
         <div className="dashboard-topbar-inner">
-          <Link to="/" className="dashboard-brand" aria-label="Digital Love Experience home">
-            <img src={logo} alt="" />
-            <span>DLE</span>
-          </Link>
+          <div className="dashboard-topbar-brand-actions">
+            <button type="button" className="dashboard-back" onClick={handleBack} aria-label="Go back">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M19 12H5M12 19l-7-7 7-7" />
+              </svg>
+            </button>
+            <Link to="/" className="dashboard-brand" aria-label="Digital Love Experience home">
+              <img src={logo} alt="" />
+              <span>DLE</span>
+            </Link>
+          </div>
           <nav className="dashboard-nav" aria-label="Dashboard navigation">
-            <span className="dashboard-nav-current" aria-current="page">Dashboard</span>
             <button
               type="button"
-              className="dashboard-logout"
+              className="dashboard-logout dashboard-action-button button-primary"
               onClick={handleLogout}
               disabled={isLoggingOut}
             >
