@@ -1,7 +1,7 @@
 import axios from 'axios';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import LoadingPage from '../../components/loadingpage/loader';
 import logo from '../../assets/logo.svg';
 import {
@@ -313,6 +313,17 @@ export default function Dashboard() {
   });
   const [logoutError, setLogoutError] = useState('');
   const [experienceView, setExperienceView] = useState<'active' | 'expired'>('active');
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const location = useLocation();
+
+  useEffect(() => {
+    if (!isMenuOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setIsMenuOpen(false);
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [isMenuOpen]);
   const { mutateAsync, isPending: isLoggingOut } = useLogout();
   const activeExperiences = experiences.filter((experience) => experience.status !== 'EXPIRED');
   const expiredExperiences = experiences.filter((experience) => experience.status === 'EXPIRED');
@@ -332,54 +343,91 @@ export default function Dashboard() {
     }
   };
 
+  const handleBack = () => {
+    // location.key is 'default' when the dashboard was opened directly (no in-app history).
+    if (location.key !== 'default') navigate(-1);
+    else navigate('/');
+  };
+
+  const closeMenu = () => setIsMenuOpen(false);
+
   if (isPending) return <LoadingPage />;
+
+  const experienceTabs = (
+    <>
+      <button
+        type="button"
+        className={`dashboard-sidebar-link ${experienceView === 'active' ? 'is-selected' : ''}`}
+        aria-current={experienceView === 'active' ? 'page' : undefined}
+        onClick={() => setExperienceView('active')}
+      >
+        <span className="dashboard-sidebar-link-main">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M12 21s-7-4.35-9.33-9A5.4 5.4 0 0 1 12 6.09 5.4 5.4 0 0 1 21.33 12C19 16.65 12 21 12 21Z" />
+          </svg>
+          <span>Active Experiences</span>
+        </span>
+        <span className="dashboard-sidebar-count">{activeExperiences.length}</span>
+      </button>
+      <button
+        type="button"
+        className={`dashboard-sidebar-link ${experienceView === 'expired' ? 'is-selected' : ''}`}
+        aria-current={experienceView === 'expired' ? 'page' : undefined}
+        onClick={() => setExperienceView('expired')}
+      >
+        <span className="dashboard-sidebar-link-main">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 7v5l3 2" />
+          </svg>
+          <span>Expired Experiences</span>
+        </span>
+        <span className="dashboard-sidebar-count">{expiredExperiences.length}</span>
+      </button>
+    </>
+  );
 
   return (
     <div className="dashboard-page">
       <header className="dashboard-topbar">
+        <button type="button" className="dashboard-topbar-back" onClick={handleBack} aria-label="Go back">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M15 18l-6-6 6-6" />
+          </svg>
+          <span>Back</span>
+        </button>
         <Link to="/" className="dashboard-topbar-logo" aria-label="Digital Love Experience home">
           <img src={logo} alt="" />
           <span>DLE</span>
         </Link>
+        <button
+          type="button"
+          className="dashboard-menu-toggle"
+          aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
+          aria-expanded={isMenuOpen}
+          aria-controls="dashboard-sidebar"
+          onClick={() => setIsMenuOpen((open) => !open)}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            {isMenuOpen ? <path d="M6 6l12 12M18 6 6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
+          </svg>
+        </button>
       </header>
+      {isMenuOpen && (
+        <div className="dashboard-sidebar-backdrop" onClick={closeMenu} aria-hidden="true" />
+      )}
       <main className="dashboard-main">
-        <aside className="dashboard-sidebar" aria-label="Dashboard sidebar">
-          <div className="dashboard-sidebar-section">
+        <aside
+          id="dashboard-sidebar"
+          className={`dashboard-sidebar ${isMenuOpen ? 'is-open' : ''}`}
+          aria-label="Dashboard sidebar"
+        >
+          <div className="dashboard-sidebar-section dashboard-sidebar-experiences">
             <p className="dashboard-sidebar-heading">Experiences</p>
-            <nav aria-label="Experience categories">
-              <button
-                type="button"
-                className={`dashboard-sidebar-link ${experienceView === 'active' ? 'is-selected' : ''}`}
-                aria-current={experienceView === 'active' ? 'page' : undefined}
-                onClick={() => setExperienceView('active')}
-              >
-                <span className="dashboard-sidebar-link-main">
-                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                    <path d="M12 21s-7-4.35-9.33-9A5.4 5.4 0 0 1 12 6.09 5.4 5.4 0 0 1 21.33 12C19 16.65 12 21 12 21Z" />
-                  </svg>
-                  <span>Active Experiences</span>
-                </span>
-                <span className="dashboard-sidebar-count">{activeExperiences.length}</span>
-              </button>
-              <button
-                type="button"
-                className={`dashboard-sidebar-link ${experienceView === 'expired' ? 'is-selected' : ''}`}
-                aria-current={experienceView === 'expired' ? 'page' : undefined}
-                onClick={() => setExperienceView('expired')}
-              >
-                <span className="dashboard-sidebar-link-main">
-                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                    <circle cx="12" cy="12" r="9" />
-                    <path d="M12 7v5l3 2" />
-                  </svg>
-                  <span>Expired Experiences</span>
-                </span>
-                <span className="dashboard-sidebar-count">{expiredExperiences.length}</span>
-              </button>
-            </nav>
+            <nav aria-label="Experience categories">{experienceTabs}</nav>
           </div>
 
-          <div className="dashboard-sidebar-divider" aria-hidden="true" />
+          <div className="dashboard-sidebar-divider dashboard-sidebar-experiences" aria-hidden="true" />
 
           <div className="dashboard-sidebar-section">
             <p className="dashboard-sidebar-heading">Workspace</p>
@@ -387,7 +435,10 @@ export default function Dashboard() {
               <button
                 type="button"
                 className="dashboard-sidebar-link dashboard-sidebar-create"
-                onClick={() => navigate('/form')}
+                onClick={() => {
+                  closeMenu();
+                  navigate('/form');
+                }}
               >
                 <span className="dashboard-sidebar-link-main">
                   <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -396,7 +447,7 @@ export default function Dashboard() {
                   <span>Create Experience</span>
                 </span>
               </button>
-              <Link to="/birthday" className="dashboard-sidebar-link">
+              <Link to="/birthday" className="dashboard-sidebar-link" onClick={closeMenu}>
                 <span className="dashboard-sidebar-link-main">
                   <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                     <rect x="3" y="4" width="18" height="16" rx="2" />
@@ -405,7 +456,7 @@ export default function Dashboard() {
                   <span>Sample Template</span>
                 </span>
               </Link>
-              <Link to="/" className="dashboard-sidebar-link">
+              <Link to="/" className="dashboard-sidebar-link" onClick={closeMenu}>
                 <span className="dashboard-sidebar-link-main">
                   <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                     <path d="m3 10 9-7 9 7" />
@@ -444,6 +495,24 @@ export default function Dashboard() {
           </div>
         </aside>
         <section className="dashboard-content">
+          <nav className="dashboard-mobile-tabs" aria-label="Experience categories">
+            <button
+              type="button"
+              className={experienceView === 'active' ? 'is-selected' : ''}
+              aria-current={experienceView === 'active' ? 'page' : undefined}
+              onClick={() => setExperienceView('active')}
+            >
+              Active ({activeExperiences.length})
+            </button>
+            <button
+              type="button"
+              className={experienceView === 'expired' ? 'is-selected' : ''}
+              aria-current={experienceView === 'expired' ? 'page' : undefined}
+              onClick={() => setExperienceView('expired')}
+            >
+              Expired ({expiredExperiences.length})
+            </button>
+          </nav>
           <div className="dashboard-header">
             <div className="dashboard-heading">
               <h1>{experienceView === 'active' ? 'Active Experiences' : 'Expired Experiences'}</h1>

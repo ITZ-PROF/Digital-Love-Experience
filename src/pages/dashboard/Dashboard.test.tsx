@@ -11,7 +11,10 @@ jest.mock('react-router-dom', () => ({
   Link: ({ to, children, ...props }: { to: string; children: React.ReactNode;[key: string]: unknown }) =>
     require('react').createElement('a', { href: to, ...props }, children),
   useNavigate: () => mockNavigate,
+  useLocation: () => mockLocation,
 }));
+
+let mockLocation = { key: 'default' };
 
 jest.mock('../../services/auth.service', () => ({
   logout: jest.fn().mockResolvedValue({ status: 'success', message: 'Signed out' }),
@@ -72,6 +75,7 @@ const expiredExperience: experienceService.Experience = {
 
 beforeEach(() => {
   mockNavigate.mockClear();
+  mockLocation = { key: 'default' };
   jest.restoreAllMocks();
   Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1280 });
   useAuth.getState().setAuthenticated({
@@ -82,15 +86,25 @@ beforeEach(() => {
   });
 });
 
-test('renders only the logo in the top navbar and puts Create Experience and Log out in the side nav', async () => {
+test('renders back, logo and menu toggle in the top navbar and puts Create Experience and Log out in the side nav', async () => {
   jest.spyOn(experienceService, 'listExperienceDrafts').mockResolvedValue([]);
 
   renderDashboard();
 
   const topbar = await screen.findByRole('banner');
   expect(within(topbar).getByRole('link', { name: 'Digital Love Experience home' })).toHaveAttribute('href', '/');
-  expect(within(topbar).queryByRole('button')).not.toBeInTheDocument();
   expect(within(topbar).getAllByRole('link')).toHaveLength(1);
+
+  fireEvent.click(within(topbar).getByRole('button', { name: 'Go back' }));
+  expect(mockNavigate).toHaveBeenCalledWith('/');
+  mockNavigate.mockClear();
+
+  const menuToggle = within(topbar).getByRole('button', { name: 'Open menu' });
+  expect(menuToggle).toHaveAttribute('aria-expanded', 'false');
+  fireEvent.click(menuToggle);
+  expect(within(topbar).getByRole('button', { name: 'Close menu' })).toHaveAttribute('aria-expanded', 'true');
+  fireEvent.keyDown(document, { key: 'Escape' });
+  expect(within(topbar).getByRole('button', { name: 'Open menu' })).toHaveAttribute('aria-expanded', 'false');
 
   const sidebar = screen.getByRole('complementary', { name: 'Dashboard sidebar' });
   expect(within(sidebar).getByText('Alex Creator')).toBeInTheDocument();
@@ -103,6 +117,28 @@ test('renders only the logo in the top navbar and puts Create Experience and Log
   await waitFor(() => {
     expect(authService.logout).toHaveBeenCalled();
   });
+});
+
+test('back button returns to the previous page when there is in-app history', async () => {
+  jest.spyOn(experienceService, 'listExperienceDrafts').mockResolvedValue([]);
+  mockLocation = { key: 'abc123' };
+
+  renderDashboard();
+
+  fireEvent.click(await screen.findByRole('button', { name: 'Go back' }));
+  expect(mockNavigate).toHaveBeenCalledWith(-1);
+});
+
+test('mobile tabs switch between active and expired experiences', async () => {
+  jest.spyOn(experienceService, 'listExperienceDrafts').mockResolvedValue([activeExperience, expiredExperience]);
+
+  renderDashboard();
+
+  const expiredTab = await screen.findByRole('button', { name: 'Expired (1)' });
+  expect(screen.getByRole('button', { name: 'Active (1)' })).toHaveAttribute('aria-current', 'page');
+  fireEvent.click(expiredTab);
+  expect(expiredTab).toHaveAttribute('aria-current', 'page');
+  expect(screen.getByRole('heading', { level: 1, name: 'Expired Experiences' })).toBeInTheDocument();
 });
 
 test('shows automatic 15-day expiry, icon-only share and delete actions, and no manual Move to Expired button', async () => {

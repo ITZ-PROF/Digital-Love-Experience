@@ -37,6 +37,62 @@
   height: 30px;
 }
 
+.dashboard-topbar {
+  gap: 16px;
+}
+
+.dashboard-topbar-back,
+.dashboard-menu-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px 8px 6px;
+  border: 0;
+  background: transparent;
+  color: var(--color-brand);
+  font: inherit;
+  font-size: 14px;
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+}
+
+.dashboard-topbar-back svg,
+.dashboard-menu-toggle svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+.dashboard-topbar-back:hover {
+  background: #f7eeee;
+}
+
+.dashboard-menu-toggle {
+  display: none;
+  margin-left: auto;
+  padding: 8px;
+}
+
+.dashboard-topbar-back:focus-visible,
+.dashboard-menu-toggle:focus-visible,
+.dashboard-mobile-tabs button:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+/* Mobile-only tabs; the sidebar holds them on desktop. */
+.dashboard-mobile-tabs {
+  display: none;
+}
+
+.dashboard-sidebar-backdrop {
+  display: none;
+}
+
 .dashboard-topbar-logo:focus-visible {
   outline: 3px solid var(--color-brand);
   outline-offset: 4px;
@@ -739,35 +795,81 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .dashboard-sidebar {
-    position: static;
-    height: auto;
-    padding: 16px;
-    border-right: 0;
-  }
-
-  .dashboard-sidebar nav {
-    flex-direction: row;
-    flex-wrap: wrap;
+  .dashboard-topbar {
+    padding: 0 12px;
     gap: 8px;
   }
 
-  .dashboard-sidebar-link {
-    flex: 1 1 160px;
+  .dashboard-menu-toggle {
+    display: inline-flex;
   }
 
-  .dashboard-sidebar-divider {
-    margin: 12px 0;
+  /* Sidebar becomes an off-canvas drawer opened by the hamburger. */
+  .dashboard-sidebar {
+    position: fixed;
+    top: 60px;
+    bottom: 0;
+    left: 0;
+    z-index: 999;
+    width: min(300px, 84vw);
+    height: auto;
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition: transform 220ms ease, visibility 0s linear 220ms;
   }
 
-  .dashboard-sidebar-footer {
-    margin-top: 12px;
-    padding-top: 12px;
-    border-top: 1px solid rgba(255, 255, 255, 0.14);
+  .dashboard-sidebar.is-open {
+    transform: translateX(0);
+    visibility: visible;
+    transition: transform 220ms ease;
+  }
+
+  /* Active/Expired live in the content tabs on mobile, not the drawer. */
+  .dashboard-sidebar-experiences {
+    display: none;
+  }
+
+  .dashboard-sidebar-backdrop {
+    position: fixed;
+    inset: 60px 0 0;
+    z-index: 998;
+    display: block;
+    background: rgba(0, 0, 0, 0.45);
+  }
+
+  .dashboard-mobile-tabs {
+    display: flex;
+    gap: 24px;
+    margin: 0 0 20px;
+    border-bottom: 1px solid #ead9d9;
+  }
+
+  .dashboard-mobile-tabs button {
+    margin-bottom: -1px;
+    padding: 10px 0;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: none;
+    color: var(--color-brand);
+    font: inherit;
+    font-size: 15px;
+    font-weight: var(--font-weight-regular);
+    cursor: pointer;
+  }
+
+  .dashboard-mobile-tabs button.is-selected {
+    border-bottom-color: var(--color-brand);
+    font-weight: var(--font-weight-semibold);
   }
 
   .dashboard-content {
-    padding: 24px 20px 48px;
+    padding: 16px 16px 48px;
+  }
+}
+
+@media (max-width: 420px) {
+  .dashboard-topbar-back span {
+    display: none;
   }
 }
 
@@ -801,6 +903,8 @@
 @media (prefers-reduced-motion: reduce) {
   .dashboard-action-button,
   .dashboard-create,
+  .dashboard-sidebar,
+  .dashboard-sidebar.is-open,
   .dashboard-sidebar-link,
   .dashboard-sidebar-logout,
   .experience-card-icon-action {
