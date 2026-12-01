@@ -1,7 +1,7 @@
-import axios from 'axios';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { verifyEmail } from '../../services/auth.service';
+import { useVerifyEmail } from '../../hooks/use-auth';
+import { getApiErrorMessage } from '../../utils/apiError';
 
 function readAndRemoveToken() {
   const token = new URLSearchParams(window.location.hash.slice(1)).get('token') || '';
@@ -11,24 +11,19 @@ function readAndRemoveToken() {
 
 export default function VerifyEmail() {
   const [token] = useState(readAndRemoveToken);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const { mutate: verifyEmail, isPending: isSubmitting } = useVerifyEmail();
   const [feedback, setFeedback] = useState<{ type: 'error' | 'success'; message: string } | null>(
     token ? null : { type: 'error', message: 'This verification link is invalid or has expired.' }
   );
 
-  const handleVerify = async () => {
-    setIsSubmitting(true);
-    try {
-      const response = await verifyEmail(token);
-      setFeedback({ type: 'success', message: response.message });
-    } catch (error) {
-      const message = axios.isAxiosError<{ message?: string }>(error)
-        ? error.response?.data?.message || error.message
-        : 'We could not verify your email. Please try again.';
-      setFeedback({ type: 'error', message });
-    } finally {
-      setIsSubmitting(false);
-    }
+  const handleVerify = () => {
+    verifyEmail(token, {
+      onSuccess: (response) => setFeedback({ type: 'success', message: response.message }),
+      onError: (error) => setFeedback({
+        type: 'error',
+        message: getApiErrorMessage(error, 'We could not verify your email. Please try again.'),
+      }),
+    });
   };
 
   return (
