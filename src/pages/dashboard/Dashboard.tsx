@@ -1,23 +1,16 @@
-import axios from 'axios';
 import { useEffect, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import LoadingPage from '../../components/loadingpage/loader';
 import logo from '../../assets/logo.svg';
-import {
-  deleteExperience,
-  Experience,
-  initializeExperiencePayment,
-  listExperienceDrafts,
-  savePendingPaystackContext,
-} from '../../services/experience.service';
+import { Experience } from '../../services/experience.service';
 import { useAuth } from '../../stores/authstore';
 import './dashboard.css';
 import { useLogout } from '../../hooks/use-auth';
+import { useDeleteExperience, useExperiences, useStartExperiencePayment } from '../../hooks/use-experiences';
+import { getApiErrorMessage } from '../../utils/apiError';
 
 interface ExperienceCardProps {
   experience: Experience;
-  onExperienceChanged: () => Promise<void>;
 }
 
 const EXPIRY_FORMAT_OPTIONS: Intl.DateTimeFormatOptions = {
@@ -62,10 +55,10 @@ function getCreatorInitials(fullName?: string): string {
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 }
 
-function ExperienceCard({ experience, onExperienceChanged }: ExperienceCardProps) {
+function ExperienceCard({ experience }: ExperienceCardProps) {
   const [actionError, setActionError] = useState('');
-  const [isStartingPayment, setIsStartingPayment] = useState(false);
-  const [isDeleting, setIsDeleting] = useState(false);
+  const { mutate: startPayment, isPending: isStartingPayment } = useStartExperiencePayment();
+  const { mutate: removeExperience, isPending: isDeleting } = useDeleteExperience();
   const [cardMessage, setCardMessage] = useState('');
   const [shareFallbackUrl, setShareFallbackUrl] = useState('');
   const occasion = experience.occasion
@@ -77,7 +70,7 @@ function ExperienceCard({ experience, onExperienceChanged }: ExperienceCardProps
     || Boolean(expiresAt && expiresAt.getTime() <= Date.now());
   const isBusy = isStartingPayment || isDeleting;
 
-  const handleStartPayment = async () => {
+  const handleStartPayment = () => {
     if (!experience.paymentProvider) {
       setActionError('This draft has no saved payment method. Create a new experience to continue.');
       return;
@@ -85,16 +78,9 @@ function ExperienceCard({ experience, onExperienceChanged }: ExperienceCardProps
 
     setActionError('');
     setCardMessage('');
-    setIsStartingPayment(true);
-    try {
-      const checkout = await initializeExperiencePayment(experience.id);
-      savePendingPaystackContext(experience.id, checkout.reference);
-      window.location.assign(checkout.authorizationUrl);
-    } catch (error) {
-      setActionError(getLoadError(error));
-    } finally {
-      setIsStartingPayment(false);
-    }
+    startPayment(experience.id, {
+      onError: (error) => setActionError(getLoadError(error)),
+    });
   };
 
   const handleShare = async () => {
@@ -132,7 +118,7 @@ function ExperienceCard({ experience, onExperienceChanged }: ExperienceCardProps
     setShareFallbackUrl(url);
   };
 
-  const handleDelete = async () => {
+  const handleDelete = () => {
     const shouldDelete = window.confirm(
       'Delete this experience permanently? This action cannot be undone.'
     );
@@ -140,15 +126,9 @@ function ExperienceCard({ experience, onExperienceChanged }: ExperienceCardProps
 
     setActionError('');
     setCardMessage('');
-    setIsDeleting(true);
-    try {
-      await deleteExperience(experience.id);
-      await onExperienceChanged();
-    } catch (error) {
-      setActionError(getLoadError(error));
-    } finally {
-      setIsDeleting(false);
-    }
+    removeExperience(experience.id, {
+      onError: (error) => setActionError(getLoadError(error)),
+    });
   };
 
   return (
@@ -297,20 +277,13 @@ function ExperienceCard({ experience, onExperienceChanged }: ExperienceCardProps
 }
 
 function getLoadError(error: unknown): string {
-  if (axios.isAxiosError<{ message?: string }>(error)) {
-    return error.response?.data?.message || error.message;
-  }
-  return 'We could not load your experiences. Please try again.';
+  return getApiErrorMessage(error, 'We could not load your experiences. Please try again.');
 }
 
 export default function Dashboard() {
   const user = useAuth((state) => state.user);
   const navigate = useNavigate();
-  const { data: experiences = [], isPending, error, refetch } = useQuery({
-    queryKey: ['experiences', user?.id],
-    queryFn: listExperienceDrafts,
-    enabled: Boolean(user?.id),
-  });
+  const { data: experiences = [], isPending, error, refetch } = useExperiences(user?.id);
   const [logoutError, setLogoutError] = useState('');
   const [experienceView, setExperienceView] = useState<'active' | 'expired'>('active');
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -328,9 +301,6 @@ export default function Dashboard() {
   const activeExperiences = experiences.filter((experience) => experience.status !== 'EXPIRED');
   const expiredExperiences = experiences.filter((experience) => experience.status === 'EXPIRED');
   const visibleExperiences = experienceView === 'active' ? activeExperiences : expiredExperiences;
-  const refreshExperiences = async () => {
-    await refetch();
-  };
 
   const handleLogout = async () => {
     setLogoutError('');
@@ -538,11 +508,7 @@ export default function Dashboard() {
             <section aria-label={experienceView === 'active' ? 'Active experiences' : 'Expired experiences'}>
               <div className="dashboard-gallery">
                 {visibleExperiences.map((experience) => (
-                  <ExperienceCard
-                    key={experience.id}
-                    experience={experience}
-                    onExperienceChanged={refreshExperiences}
-                  />
+                  <ExperienceCard key={experience.id} experience={experience} />
                 ))}
               </div>
             </section>

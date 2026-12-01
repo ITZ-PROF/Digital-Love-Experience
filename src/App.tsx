@@ -16,19 +16,20 @@ import PaymentCallback from './pages/payment/PaymentCallback';
 import { ContactPage, PricingPage } from './pages/marketing/MarketingPages';
 import RouteSeo from './components/seo/RouteSeo';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import axios from 'axios';
-import { getCurrentUser } from './services/auth.service';
-import { useAuth } from './stores/authstore';
+import { useCurrentUser } from './hooks/use-auth';
 
 // Created once so the cache survives re-renders of the app shell.
 const queryClient = new QueryClient();
 
+/** Verifies the session cookie on load and syncs the result into the auth store. */
+function SessionCheck() {
+  useCurrentUser();
+  return null;
+}
+
 function Applive() {
   const [transitioning, setTransitioning] = useState(false);
   const [loading, setLoading] = useState(true);
-  const setAuthenticated = useAuth((state) => state.setAuthenticated);
-  const setUnauthenticated = useAuth((state) => state.setUnauthenticated);
-  const setUnavailable = useAuth((state) => state.setUnavailable);
 
   useEffect(() => {
     const startTransition = window.setTimeout(() => {
@@ -44,29 +45,9 @@ function Applive() {
     };
   }, []);
 
-  useEffect(() => {
-    let active = true;
-    getCurrentUser()
-      .then((response) => {
-        if (active) setAuthenticated(response.data.user);
-      })
-      .catch((error: unknown) => {
-        if (!active) return;
-        if (axios.isAxiosError(error) && error.response?.status === 401) {
-          setUnauthenticated();
-          return;
-        }
-        console.error('Unable to verify the current session:', error);
-        setUnavailable();
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [setAuthenticated, setUnauthenticated, setUnavailable]);
-
   return (
     <QueryClientProvider client={queryClient}>
+    <SessionCheck />
     <BrowserRouter>
       <RouteSeo />
       <div className="App">

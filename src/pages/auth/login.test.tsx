@@ -13,6 +13,8 @@ jest.mock('react-router-dom', () => ({
 jest.mock('../../hooks/use-auth', () => ({
     useLogin: () => ({ mutate: jest.fn(), isPending: false }),
     useRegister: () => ({ mutate: jest.fn(), isPending: false }),
+    useRequestPasswordReset: () => ({ mutate: jest.fn(), isPending: false }),
+    useResendVerificationEmail: () => ({ mutate: jest.fn(), isPending: false }),
 }));
 
 const renderLogin = (state?: { from?: { pathname?: string } }) => {
