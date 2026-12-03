@@ -52,7 +52,7 @@ export default function SharedExperiencePage() {
                 className={themeClass}
                 data={toBirthdayTemplateData(experience)}
                 showCreateCta={false}
-                onBack={() => navigate('/')}
+                showBackButton={false}
             />
         </BirthdayReveal>
     );

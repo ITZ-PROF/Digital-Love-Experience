@@ -6,11 +6,22 @@ type ExperienceTemplateSource = Pick<
     | 'recipientName'
     | 'creatorName'
     | 'occasion'
+    | 'milestone'
     | 'heroImageUrl'
     | 'heartfeltMessage'
     | 'quoteText'
     | 'createdAt'
+    | 'firstOpenedAt'
 >;
+
+/** "Thirty years" -> "CELEBRATING THIRTY YEARS"; without a milestone, a fixed line per occasion. */
+function getOccasionLabel(occasion: string, milestone?: string | null): string {
+    const trimmedMilestone = milestone?.trim();
+    if (trimmedMilestone) return `Celebrating ${trimmedMilestone}`.toUpperCase();
+    return occasion.toLowerCase() === 'birthday'
+        ? 'A BIRTHDAY CELEBRATION'
+        : `A ${occasion} CELEBRATION`.toUpperCase();
+}
 
 export function toBirthdayTemplateData(
     experience: ExperienceTemplateSource
@@ -18,30 +29,32 @@ export function toBirthdayTemplateData(
     const recipientName = experience.recipientName || 'Someone special';
     const senderName = experience.creatorName || 'Someone who cares';
     const occasion = experience.occasion || 'special occasion';
-    const createdAt = new Date(experience.createdAt);
+    const isBirthday = occasion.toLowerCase() === 'birthday';
+    // Dated the day the recipient first opened the link. Until then (drafts, the creator's own
+    // previews), show today: the date the recipient would see if they opened it now.
+    const letterDate = experience.firstOpenedAt ? new Date(experience.firstOpenedAt) : new Date();
     const message = experience.heartfeltMessage.trim();
 
     return {
         recipientName,
         senderName,
-        occasionLabel: `CELEBRATING ${occasion.toUpperCase()}`,
-        title: occasion.toLowerCase() === 'birthday'
+        occasionLabel: getOccasionLabel(occasion, experience.milestone),
+        title: isBirthday
             ? `Happy Birthday, ${recipientName}!`
-            : `A special ${occasion} for ${recipientName}!`,
+            : `Celebrating you, ${recipientName}!`,
         heroImageUrl: experience.heroImageUrl || undefined,
         heroImageAlt: experience.heroImageUrl
-            ? `Uploaded birthday photo for ${recipientName}`
-            : 'Birthday celebration illustration',
-        letterDate: createdAt.toLocaleDateString(undefined, {
+            ? `Photo for ${recipientName}`
+            : 'Celebration illustration',
+        letterDate: letterDate.toLocaleDateString(undefined, {
             month: 'long',
             day: 'numeric',
             year: 'numeric',
         }),
-        letterDateIso: createdAt.toISOString().slice(0, 10),
+        letterDateIso: letterDate.toISOString().slice(0, 10),
         letterGreeting: `Dear ${recipientName},`,
         letterParagraphs: message ? message.split(/\n{2,}/).filter(Boolean) : ['A message made with love.'],
         letterSignoff: 'With love,',
-        quoteNumber: '01',
         quoteText: experience.quoteText || '',
         quoteAuthor: '',
         closingTitle: `A special moment made for ${recipientName}.`,

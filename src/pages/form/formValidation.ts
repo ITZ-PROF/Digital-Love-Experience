@@ -1,6 +1,7 @@
 export interface ExperienceFormValues {
     creatorName: string;
     occasion: string;
+    milestone: string;
     recipientName: string;
     recipientRelationship: string;
     heartfeltMessage: string;
@@ -18,6 +19,7 @@ const MAX_NAME_LENGTH = 120;
 const MAX_MESSAGE_LENGTH = 10000;
 const MAX_QUOTE_LENGTH = 1000;
 const MAX_RELATIONSHIP_LENGTH = 120;
+const MAX_MILESTONE_LENGTH = 60;
 export const MAX_EXPERIENCE_IMAGE_BYTES = 5 * 1024 * 1024;
 const ALLOWED_EXPERIENCE_IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 
@@ -65,6 +67,10 @@ export function validateExperienceFormStep(
             errors.heartfeltMessage = 'Write a message for the recipient.';
         } else if (values.heartfeltMessage.length > MAX_MESSAGE_LENGTH) {
             errors.heartfeltMessage = `Your message must be no more than ${MAX_MESSAGE_LENGTH} characters.`;
+        }
+
+        if (values.milestone.trim().length > MAX_MILESTONE_LENGTH) {
+            errors.milestone = `Use no more than ${MAX_MILESTONE_LENGTH} characters.`;
         }
 
         if (values.recipientRelationship.length > MAX_RELATIONSHIP_LENGTH) {
