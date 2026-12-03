@@ -9,6 +9,8 @@ export interface Experience {
     recipientName: string;
     recipientRelationship: string | null;
     occasion: string;
+    /** Optional, e.g. "Thirty years", shown as "CELEBRATING THIRTY YEARS". */
+    milestone?: string | null;
     templateKey: string;
     heroImagePath: string | null;
     heroImageUrl?: string;
@@ -22,6 +24,10 @@ export interface Experience {
     shareToken: string | null;
     status: ExperienceStatus;
     expiresAt: string | null;
+    /** When payment was confirmed and the experience went live. */
+    activatedAt?: string | null;
+    /** First time the recipient opened the shared link; the letter is dated from this. */
+    firstOpenedAt?: string | null;
     createdAt: string;
     updatedAt: string;
 }
@@ -31,6 +37,7 @@ export type SharedExperience = Pick<
     | 'creatorName'
     | 'recipientName'
     | 'occasion'
+    | 'milestone'
     | 'templateKey'
     | 'heroImageUrl'
     | 'heartfeltMessage'
@@ -38,6 +45,8 @@ export type SharedExperience = Pick<
     | 'selectedColor'
     | 'themeMode'
     | 'createdAt'
+    | 'activatedAt'
+    | 'firstOpenedAt'
 >;
 
 export type ExperienceDraftInput = Pick<
@@ -53,6 +62,7 @@ export type ExperienceDraftInput = Pick<
     | 'themeMode'
     | 'paymentProvider'
 > & {
+    milestone?: string;
     heroImagePath?: string;
     paymentPhone?: string | null;
 };

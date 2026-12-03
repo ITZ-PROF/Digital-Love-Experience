@@ -8,6 +8,7 @@ import {
 const validForm: ExperienceFormValues = {
     creatorName: 'Alex Creator',
     occasion: 'birthday',
+    milestone: '',
     recipientName: 'Sam Recipient',
     recipientRelationship: '',
     heartfeltMessage: 'Happy birthday, wishing you a wonderful year!',
@@ -23,6 +24,11 @@ test('requires a valid creator name and the supported birthday occasion', () => 
     expect(validateExperienceFormStep(1, { ...validForm, creatorName: ' ' })).toHaveProperty('creatorName');
     expect(validateExperienceFormStep(1, { ...validForm, occasion: 'wedding' })).toHaveProperty('occasion');
     expect(validateExperienceFormStep(1, validForm)).toEqual({});
+});
+
+test('allows an optional milestone up to 60 characters', () => {
+    expect(validateExperienceFormStep(2, { ...validForm, milestone: 'Thirty years' })).toEqual({});
+    expect(validateExperienceFormStep(2, { ...validForm, milestone: 'x'.repeat(61) })).toHaveProperty('milestone');
 });
 
 test('requires recipient details and a heartfelt message but allows a missing relationship', () => {

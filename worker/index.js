@@ -68,7 +68,8 @@ async function lookupSharedExperience(token, env, ctx) {
     if (!response) {
         try {
             response = await fetch(lookupUrl, {
-                headers: { accept: 'application/json' },
+                // Tells the backend this is a link preview, not the recipient opening their gift.
+                headers: { accept: 'application/json', 'x-dle-link-preview': '1' },
                 signal: AbortSignal.timeout(SHARE_LOOKUP_TIMEOUT_MS),
             });
         } catch (error) {

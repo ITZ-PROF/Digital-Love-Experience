@@ -1,7 +1,41 @@
+import { CSSProperties, Fragment, RefObject, useEffect, useRef } from 'react';
 import './birthdayTemplate1.css';
 import confettiArt from '../../../assets/confetti.png';
 import templateImage from '../../../assets/templateimage.svg';
 import { useNavigate } from 'react-router-dom';
+
+/**
+ * Adds `is-visible` to every `[data-reveal]` element as it scrolls into view. Content is only
+ * hidden once this runs (via `has-scroll-reveals`), so it stays visible without JavaScript,
+ * without IntersectionObserver, or with reduced motion.
+ */
+function useScrollReveals(containerRef: RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return undefined;
+    const targets = Array.from(container.querySelectorAll<HTMLElement>('[data-reveal]'));
+    const reducedMotion = typeof window.matchMedia === 'function'
+      && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reducedMotion || typeof IntersectionObserver === 'undefined') return undefined;
+
+    container.classList.add('has-scroll-reveals');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('is-visible');
+        observer.unobserve(entry.target);
+      });
+    }, { threshold: 0.18, rootMargin: '0px 0px -8% 0px' });
+    targets.forEach((target) => observer.observe(target));
+
+    return () => {
+      observer.disconnect();
+      container.classList.remove('has-scroll-reveals');
+    };
+  }, [containerRef]);
+}
+
+const indexStyle = (index: number) => ({ '--i': index } as CSSProperties);
 
 export interface BirthdayTemplateData {
   recipientName: string;
@@ -15,7 +49,6 @@ export interface BirthdayTemplateData {
   letterGreeting: string;
   letterParagraphs: string[];
   letterSignoff: string;
-  quoteNumber: string;
   quoteText: string;
   quoteAuthor: string;
   closingTitle: string;
@@ -30,6 +63,8 @@ export interface BirthdayTemplateProps {
   onBack?: () => void;
   data?: Partial<BirthdayTemplateData>;
   showCreateCta?: boolean;
+  /** Hidden on shared links: a recipient has nowhere to go "back" to. */
+  showBackButton?: boolean;
 }
 
 const SAMPLE_DATA: BirthdayTemplateData = {
@@ -47,7 +82,6 @@ const SAMPLE_DATA: BirthdayTemplateData = {
     'Watching you grow, achieve your dreams, and navigate the world with such grace has been the greatest privilege of my life. You inspire me to be better every single day.',
   ],
   letterSignoff: 'With all my love and admiration,',
-  quoteNumber: '66',
   quoteText: 'The more you praise and celebrate your life, the more there is in life to celebrate.',
   quoteAuthor: 'Oprah Winfrey',
   closingTitle: 'Create a custom digital memory book and celebration space for the people you love.',
@@ -64,6 +98,7 @@ function BirthdayTemplate1({
   onBack,
   data,
   showCreateCta = true,
+  showBackButton = true,
 }: BirthdayTemplateProps) {
   const content: BirthdayTemplateData = {
     ...SAMPLE_DATA,
@@ -81,7 +116,6 @@ function BirthdayTemplate1({
     letterGreeting,
     letterParagraphs,
     letterSignoff,
-    quoteNumber,
     quoteText,
     quoteAuthor,
     closingTitle,
@@ -89,25 +123,31 @@ function BirthdayTemplate1({
     copyright,
   } = content;
   const senderInitial = senderName.charAt(0);
+  const titleWords = title.split(/\s+/).filter(Boolean);
+  const isUploadedPhoto = content.heroImageUrl !== templateImage;
 
   const navigate = useNavigate();
+  const containerRef = useRef<HTMLElement>(null);
+  useScrollReveals(containerRef);
 
   return (
-    <main className={`birthday-template-container ${className}`.trim()}>
+    <main ref={containerRef} className={`birthday-template-container ${className}`.trim()}>
       <section className="hero-section" id="top" aria-labelledby="birthday-title">
-        <button
-          className="hero-back-button"
-          type="button"
-          onClick={() => {
-            if (onBack) {
-              onBack();
-              return;
-            }
-            navigate('/');
-          }}
-        >
-          <span aria-hidden="true">←</span> Back
-        </button>
+        {showBackButton && (
+          <button
+            className="hero-back-button"
+            type="button"
+            onClick={() => {
+              if (onBack) {
+                onBack();
+                return;
+              }
+              navigate('/');
+            }}
+          >
+            <span aria-hidden="true">←</span> Back
+          </button>
+        )}
         <img className="hero-template-art" src={confettiArt} alt="" aria-hidden="true" />
 
         <div className="hero-copy">
@@ -115,7 +155,14 @@ function BirthdayTemplate1({
             <span className="eyebrow-line" aria-hidden="true" />
             {occasionLabel}
           </p>
-          <h1 id="birthday-title">{title}</h1>
+          <h1 id="birthday-title">
+            {titleWords.map((word, index) => (
+              <Fragment key={`${word}-${index}`}>
+                <span className="hero-title-word" style={indexStyle(index)}>{word}</span>
+                {index < titleWords.length - 1 ? ' ' : null}
+              </Fragment>
+            ))}
+          </h1>
           <p className="hero-byline">
             <span className="byline-initial" aria-hidden="true">{senderInitial}</span>
             <span>
@@ -130,15 +177,14 @@ function BirthdayTemplate1({
           </a>
         </div>
 
-        <img
-          className="hero-image-frame"
-          src={content.heroImageUrl}
-          alt={heroImageAlt}
-        />
+        {/* The sample artwork already has its frame and shadow drawn in; uploaded photos get the same frame from CSS. */}
+        <div className={`hero-image-frame ${isUploadedPhoto ? 'is-photo' : ''}`.trim()}>
+          <img className="hero-image" src={content.heroImageUrl} alt={heroImageAlt} />
+        </div>
       </section>
 
       <section className="letter-section" id="birthday-letter" aria-label={`A birthday letter for ${recipientName}`}>
-        <article className="letter-card">
+        <article className="letter-card" data-reveal>
           <header className="letter-meta">
             <span className="letter-greeting">
               <span className="letter-initial" aria-hidden="true">{senderInitial}</span>
@@ -147,10 +193,10 @@ function BirthdayTemplate1({
             <time dateTime={letterDateIso}>{letterDate}</time>
           </header>
           <div className="letter-content">
-            {letterParagraphs.map((paragraph) => (
-              <p key={paragraph}>{paragraph}</p>
+            {letterParagraphs.map((paragraph, index) => (
+              <p key={paragraph} className="letter-paragraph" style={indexStyle(index)}>{paragraph}</p>
             ))}
-            <p className="letter-signoff">
+            <p className="letter-signoff" style={indexStyle(letterParagraphs.length)}>
               {letterSignoff}
               <strong>{senderName}</strong>
             </p>
@@ -159,8 +205,8 @@ function BirthdayTemplate1({
       </section>
 
       {quoteText && (
-        <section className="quote-section" aria-labelledby="birthday-quote">
-          <p className="quote-index">{quoteNumber}</p>
+        <section className="quote-section" aria-labelledby="birthday-quote" data-reveal>
+          <span className="quote-index" aria-hidden="true" />
           <blockquote id="birthday-quote">
             <p>&quot;{quoteText}&quot;</p>
             {quoteAuthor && (
@@ -175,7 +221,7 @@ function BirthdayTemplate1({
       )}
 
       {showCreateCta && (
-        <section className="birthday-footer">
+        <section className="birthday-footer" data-reveal>
           <p className="footer-kicker">Want to surprise someone special?</p>
           <h2>{closingTitle}</h2>
           <button className="btn-primary" type="button" onClick={() => {
