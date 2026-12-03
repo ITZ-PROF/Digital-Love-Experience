@@ -8,6 +8,7 @@ import { Experience } from '../../services/experience.service';
 import { useSaveExperienceDraft, useStartExperiencePayment } from '../../hooks/use-experiences';
 import { getApiErrorMessage } from '../../utils/apiError';
 import { useAuth } from '../../stores/authstore';
+import { toBirthdayTemplateData } from '../../utils/experienceTemplateData';
 import BirthdayTemplate1, {
   BirthdayTemplateData,
 } from '../../components/templates/birthdaytemplate1/BirthdayTemplate1';
@@ -70,6 +71,7 @@ interface PersistedFormDraft {
   creatorName: string;
   paymentProvider: string;
   occasion: string;
+  milestone: string;
   recipientName: string;
   recipientRelationship: string;
   heartfeltMessage: string;
@@ -116,6 +118,8 @@ function readFormDraft(creatorId: string): PersistedFormDraft | null {
       creatorName: draft.creatorName,
       paymentProvider: draft.paymentProvider,
       occasion: draft.occasion,
+      // Drafts saved before the milestone field existed don't have it.
+      milestone: typeof draft.milestone === 'string' ? draft.milestone : '',
       recipientName: draft.recipientName,
       recipientRelationship: draft.recipientRelationship,
       heartfeltMessage: draft.heartfeltMessage,
@@ -140,6 +144,7 @@ export default function Form() {
   const [creatorName, setCreatorName] = useState(paymentReturn?.experience.creatorName ?? restoredDraft?.creatorName ?? '');
   const [paymentProvider, setPaymentProvider] = useState(paymentReturn?.experience.paymentProvider ?? restoredDraft?.paymentProvider ?? '');
   const [occasion, setOccasion] = useState<string>(paymentReturn?.experience.occasion ?? restoredDraft?.occasion ?? '');
+  const [milestone, setMilestone] = useState(paymentReturn?.experience.milestone ?? restoredDraft?.milestone ?? '');
   const [recipientName, setRecipientName] = useState(paymentReturn?.experience.recipientName ?? restoredDraft?.recipientName ?? '');
   const [recipientWhatsapp, setRecipientWhatsapp] = useState(paymentReturn?.experience.recipientRelationship ?? restoredDraft?.recipientRelationship ?? '');
   const [heartfeltMessage, setHeartfeltMessage] = useState(paymentReturn?.experience.heartfeltMessage ?? restoredDraft?.heartfeltMessage ?? '');
@@ -174,6 +179,7 @@ export default function Form() {
     creatorName,
     paymentProvider,
     occasion,
+    milestone,
     recipientName,
     recipientRelationship: recipientWhatsapp,
     heartfeltMessage,
@@ -203,6 +209,7 @@ export default function Form() {
         creatorName,
         paymentProvider,
         occasion,
+        milestone,
         recipientName,
         recipientRelationship: recipientWhatsapp,
         heartfeltMessage,
@@ -223,6 +230,7 @@ export default function Form() {
     creatorId,
     creatorName,
     heartfeltMessage,
+    milestone,
     occasion,
     paymentProvider,
     paymentReturn,
@@ -301,6 +309,7 @@ export default function Form() {
         recipientName,
         recipientRelationship: recipientWhatsapp,
         occasion,
+        milestone,
         templateKey,
         heartfeltMessage,
         quoteText: songLink,
@@ -326,33 +335,20 @@ export default function Form() {
     }
   };
 
-  const getExperiencePreviewData = (): Partial<BirthdayTemplateData> => {
-    const message = heartfeltMessage.trim();
-    const previewDate = new Date();
-
-    return {
+  // Same mapping as the shared page, dated today: the day it would go live if paid now.
+  const getExperiencePreviewData = (): Partial<BirthdayTemplateData> => ({
+    ...toBirthdayTemplateData({
       recipientName,
-      senderName: creatorName,
-      occasionLabel: 'CELEBRATING BIRTHDAY',
-      title: `Happy Birthday, ${recipientName}!`,
+      creatorName,
+      occasion,
+      milestone,
       heroImageUrl: heroImagePreviewUrl || undefined,
-      heroImageAlt: heroImageFile ? `Birthday celebration for ${recipientName}` : 'Birthday celebration illustration',
-      letterDate: previewDate.toLocaleDateString(undefined, {
-        month: 'long',
-        day: 'numeric',
-        year: 'numeric',
-      }),
-      letterDateIso: previewDate.toISOString().slice(0, 10),
-      letterGreeting: `Dear ${recipientName},`,
-      letterParagraphs: message.split(/\n{2,}/).filter(Boolean),
-      letterSignoff: 'With love,',
-      quoteNumber: '01',
+      heartfeltMessage,
       quoteText: songLink.trim(),
-      quoteAuthor: '',
-      closingTitle: `A special moment made for ${recipientName}.`,
-      copyright: [`Made with love for ${recipientName}.`],
-    };
-  };
+      createdAt: new Date().toISOString(),
+    }),
+    heroImageAlt: heroImageFile ? `Birthday celebration for ${recipientName}` : 'Birthday celebration illustration',
+  });
 
   const continueToPaymentDetails = () => {
     setShowExperiencePreview(false);
@@ -458,6 +454,7 @@ export default function Form() {
     setCreatorName('');
     setPaymentProvider('');
     setOccasion('');
+    setMilestone('');
     setRecipientName('');
     setRecipientWhatsapp('');
     setHeartfeltMessage('');
@@ -612,6 +609,17 @@ export default function Form() {
                     onChange={(event) => {
                       setRecipientName(event.target.value);
                       clearFieldError('recipientName');
+                    }}
+                  />
+                  <InputField
+                    label="Milestone, e.g. Thirty years (optional)"
+                    multiline={false}
+                    value={milestone}
+                    maxLength={60}
+                    error={fieldErrors.milestone}
+                    onChange={(event) => {
+                      setMilestone(event.target.value);
+                      clearFieldError('milestone');
                     }}
                   />
                   <InputField

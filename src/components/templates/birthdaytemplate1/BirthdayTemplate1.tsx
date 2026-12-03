@@ -49,7 +49,6 @@ export interface BirthdayTemplateData {
   letterGreeting: string;
   letterParagraphs: string[];
   letterSignoff: string;
-  quoteNumber: string;
   quoteText: string;
   quoteAuthor: string;
   closingTitle: string;
@@ -64,6 +63,8 @@ export interface BirthdayTemplateProps {
   onBack?: () => void;
   data?: Partial<BirthdayTemplateData>;
   showCreateCta?: boolean;
+  /** Hidden on shared links: a recipient has nowhere to go "back" to. */
+  showBackButton?: boolean;
 }
 
 const SAMPLE_DATA: BirthdayTemplateData = {
@@ -81,7 +82,6 @@ const SAMPLE_DATA: BirthdayTemplateData = {
     'Watching you grow, achieve your dreams, and navigate the world with such grace has been the greatest privilege of my life. You inspire me to be better every single day.',
   ],
   letterSignoff: 'With all my love and admiration,',
-  quoteNumber: '66',
   quoteText: 'The more you praise and celebrate your life, the more there is in life to celebrate.',
   quoteAuthor: 'Oprah Winfrey',
   closingTitle: 'Create a custom digital memory book and celebration space for the people you love.',
@@ -98,6 +98,7 @@ function BirthdayTemplate1({
   onBack,
   data,
   showCreateCta = true,
+  showBackButton = true,
 }: BirthdayTemplateProps) {
   const content: BirthdayTemplateData = {
     ...SAMPLE_DATA,
@@ -115,7 +116,6 @@ function BirthdayTemplate1({
     letterGreeting,
     letterParagraphs,
     letterSignoff,
-    quoteNumber,
     quoteText,
     quoteAuthor,
     closingTitle,
@@ -133,19 +133,21 @@ function BirthdayTemplate1({
   return (
     <main ref={containerRef} className={`birthday-template-container ${className}`.trim()}>
       <section className="hero-section" id="top" aria-labelledby="birthday-title">
-        <button
-          className="hero-back-button"
-          type="button"
-          onClick={() => {
-            if (onBack) {
-              onBack();
-              return;
-            }
-            navigate('/');
-          }}
-        >
-          <span aria-hidden="true">←</span> Back
-        </button>
+        {showBackButton && (
+          <button
+            className="hero-back-button"
+            type="button"
+            onClick={() => {
+              if (onBack) {
+                onBack();
+                return;
+              }
+              navigate('/');
+            }}
+          >
+            <span aria-hidden="true">←</span> Back
+          </button>
+        )}
         <img className="hero-template-art" src={confettiArt} alt="" aria-hidden="true" />
 
         <div className="hero-copy">
@@ -204,7 +206,7 @@ function BirthdayTemplate1({
 
       {quoteText && (
         <section className="quote-section" aria-labelledby="birthday-quote" data-reveal>
-          <p className="quote-index">{quoteNumber}</p>
+          <span className="quote-index" aria-hidden="true" />
           <blockquote id="birthday-quote">
             <p>&quot;{quoteText}&quot;</p>
             {quoteAuthor && (
