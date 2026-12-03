@@ -1,0 +1,350 @@
+/*
+ * "Make A Wish" reveal shown before a shared birthday experience.
+ * Unwrap timeline (total 2.6s, mirrors UNWRAP_DURATION_MS in BirthdayReveal.tsx):
+ *   0.00–0.45s  reveal copy fades away, cakes dim
+ *   0.30–0.90s  gift box drops in
+ *   0.90–1.40s  gift box wiggles
+ *   1.40–1.90s  lid pops off, glow + sparkles
+ *   1.75–2.60s  experience rises out of the box while the red wrapping fades
+ */
+
+.birthday-reveal-root {
+  --reveal-paper: #841d1d;
+  --reveal-ink: #ffffff;
+  --reveal-button-text: #841d1d;
+}
+
+.birthday-reveal-root.experience-color-green {
+  --reveal-paper: #28623c;
+  --reveal-button-text: #28623c;
+}
+
+.birthday-reveal-root.experience-color-olive {
+  --reveal-paper: #666619;
+  --reveal-button-text: #666619;
+}
+
+/* ---------- Experience underneath ---------- */
+
+.birthday-reveal-experience:focus {
+  outline: none;
+}
+
+.birthday-reveal-root[data-phase='closed'] .birthday-reveal-experience {
+  visibility: hidden;
+}
+
+.birthday-reveal-root[data-phase='unwrapping'] .birthday-reveal-experience {
+  position: relative;
+  z-index: 1001;
+  transform-origin: 50% 50vh;
+  animation: reveal-experience-emerge 850ms cubic-bezier(0.2, 0.8, 0.25, 1) 1750ms both;
+}
+
+/* ---------- Reveal screen ---------- */
+
+.birthday-reveal {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--reveal-paper);
+  color: var(--reveal-ink);
+  font-family: var(--font-primary);
+}
+
+.birthday-reveal *,
+.birthday-reveal *::before,
+.birthday-reveal *::after {
+  box-sizing: border-box;
+}
+
+.reveal-cakes {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.reveal-cake {
+  position: absolute;
+  width: clamp(130px, 17vw, 480px);
+  height: auto;
+  transform: translate(-50%, -50%) rotate(var(--cake-rotate));
+  animation: reveal-cake-float 6s ease-in-out infinite;
+}
+
+.reveal-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 4vh 16px;
+  text-align: center;
+}
+
+.reveal-eyebrow {
+  margin: 0;
+  font-size: clamp(12px, 1.65vh, 22px);
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.reveal-title {
+  margin: 3.4vh 0 0;
+  color: inherit;
+  font-size: clamp(44px, 7.2vh, 96px);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 0.98;
+}
+
+.reveal-globe {
+  width: min(37vh, 72vw, 520px);
+  aspect-ratio: 1;
+  margin: 6.5vh 0 7.5vh;
+  overflow: hidden;
+  border: 4px solid rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.25);
+  animation: reveal-globe-bounce 2.4s ease-in-out infinite;
+}
+
+.reveal-globe img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.reveal-open-button {
+  width: min(35vh, 80vw, 480px);
+  min-height: clamp(52px, 7.8vh, 104px);
+  padding: 0 24px;
+  border: 0;
+  border-radius: 999px;
+  background: #fbfaf7;
+  color: var(--reveal-button-text);
+  cursor: pointer;
+  font: inherit;
+  font-size: clamp(16px, 2.1vh, 28px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.reveal-open-button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.2);
+}
+
+.reveal-open-button:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 4px;
+}
+
+.reveal-open-button:disabled {
+  cursor: default;
+}
+
+.reveal-hint {
+  margin: 4.6vh 0 0;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: clamp(13px, 1.65vh, 22px);
+}
+
+/* ---------- Gift box ---------- */
+
+.reveal-gift {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: 50%;
+  width: min(48vh, 70vw, 320px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.reveal-gift-box {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.3));
+}
+
+.reveal-gift-lid {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+.reveal-gift-glow {
+  position: absolute;
+  top: 46%;
+  left: 50%;
+  width: 70%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 246, 214, 0.95) 0%, rgba(255, 226, 160, 0.45) 40%, transparent 70%);
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.3);
+}
+
+.reveal-gift-sparkles {
+  position: absolute;
+  z-index: 2;
+  top: 40%;
+  left: 50%;
+}
+
+.reveal-gift-sparkles i {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  border-radius: 50%;
+  background: #fff4d6;
+  opacity: 0;
+  transform: rotate(var(--spark-angle)) translateY(0);
+}
+
+/* ---------- Unwrapping sequence ---------- */
+
+.birthday-reveal-root[data-phase='unwrapping'] .birthday-reveal {
+  animation: reveal-wrapping-away 700ms ease 1900ms both;
+}
+
+.birthday-reveal-root[data-phase='unwrapping'] .reveal-content {
+  animation: reveal-content-away 450ms ease both;
+}
+
+.birthday-reveal-root[data-phase='unwrapping'] .reveal-cakes {
+  animation: reveal-cakes-dim 600ms ease both;
+}
+
+.birthday-reveal-root[data-phase='unwrapping'] .reveal-gift {
+  animation: reveal-gift-drop 600ms cubic-bezier(0.34, 1.56, 0.64, 1) 300ms both;
+}
+
+.birthday-reveal-root[data-phase='unwrapping'] .reveal-gift-box {
+  animation: reveal-gift-wiggle 500ms ease-in-out 900ms both;
+}
+
+.birthday-reveal-root[data-phase='unwrapping'] .reveal-gift-lid {
+  animation: reveal-lid-pop 500ms cubic-bezier(0.3, 0.7, 0.4, 1) 1400ms both;
+}
+
+.birthday-reveal-root[data-phase='unwrapping'] .reveal-gift-glow {
+  animation: reveal-glow 700ms ease-out 1400ms both;
+}
+
+.birthday-reveal-root[data-phase='unwrapping'] .reveal-gift-sparkles i {
+  animation: reveal-sparkle 600ms ease-out 1450ms both;
+}
+
+/* Reduced motion: a plain cross-fade, no box. */
+.birthday-reveal-root.is-reduced-motion .reveal-cake,
+.birthday-reveal-root.is-reduced-motion .reveal-globe {
+  animation: none;
+}
+
+.birthday-reveal-root.is-reduced-motion[data-phase='unwrapping'] .birthday-reveal {
+  animation: reveal-wrapping-away 400ms ease both;
+}
+
+.birthday-reveal-root.is-reduced-motion[data-phase='unwrapping'] .birthday-reveal-experience {
+  animation: reveal-fade-in 400ms ease both;
+}
+
+.birthday-reveal-root.is-reduced-motion[data-phase='unwrapping'] .reveal-content,
+.birthday-reveal-root.is-reduced-motion[data-phase='unwrapping'] .reveal-cakes,
+.birthday-reveal-root.is-reduced-motion[data-phase='unwrapping'] .reveal-gift {
+  animation: none;
+}
+
+/* ---------- Keyframes ---------- */
+
+@keyframes reveal-globe-bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-14px); }
+}
+
+@keyframes reveal-cake-float {
+  0%, 100% { transform: translate(-50%, -50%) rotate(var(--cake-rotate)); }
+  50% { transform: translate(-50%, calc(-50% - 8px)) rotate(var(--cake-rotate)); }
+}
+
+@keyframes reveal-content-away {
+  to { opacity: 0; transform: scale(0.92); }
+}
+
+@keyframes reveal-cakes-dim {
+  to { opacity: 0.25; }
+}
+
+@keyframes reveal-gift-drop {
+  from { opacity: 0; transform: translate(-50%, -110%) scale(0.6); }
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+@keyframes reveal-gift-wiggle {
+  0%, 100% { transform: rotate(0); }
+  20% { transform: rotate(-6deg); }
+  40% { transform: rotate(5deg); }
+  60% { transform: rotate(-4deg); }
+  80% { transform: rotate(2deg); }
+}
+
+@keyframes reveal-lid-pop {
+  0% { transform: translateY(0) rotate(0); opacity: 1; }
+  40% { transform: translateY(-60%) rotate(-8deg); opacity: 1; }
+  100% { transform: translate(40%, -260%) rotate(-28deg); opacity: 0; }
+}
+
+@keyframes reveal-glow {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.3); }
+  45% { opacity: 1; }
+  100% { opacity: 0.85; transform: translate(-50%, -50%) scale(1.8); }
+}
+
+@keyframes reveal-sparkle {
+  0% { opacity: 0; transform: rotate(var(--spark-angle)) translateY(0); }
+  30% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(var(--spark-angle)) translateY(-130px); }
+}
+
+@keyframes reveal-wrapping-away {
+  to { opacity: 0; visibility: hidden; }
+}
+
+@keyframes reveal-experience-emerge {
+  from { opacity: 0; transform: scale(0.12); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes reveal-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (max-width: 600px) {
+  .reveal-cake {
+    width: clamp(90px, 26vw, 140px);
+    opacity: 0.7;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-cake,
+  .reveal-globe {
+    animation: none;
+  }
+}

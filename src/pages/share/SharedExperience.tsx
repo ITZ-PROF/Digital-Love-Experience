@@ -1,5 +1,6 @@
 import { useNavigate, useParams } from 'react-router-dom';
 import BirthdayTemplate1 from '../../components/templates/birthdaytemplate1/BirthdayTemplate1';
+import BirthdayReveal from '../../components/templates/birthdaytemplate1/BirthdayReveal';
 import LoadingPage from '../../components/loadingpage/loader';
 import { useSharedExperience } from '../../hooks/use-experiences';
 import { getApiErrorMessage } from '../../utils/apiError';
@@ -43,12 +44,16 @@ export default function SharedExperiencePage() {
         );
     }
 
+    const themeClass = `experience-color-${experience.selectedColor} experience-theme-${experience.themeMode}`;
+
     return (
-        <BirthdayTemplate1
-            className={`experience-color-${experience.selectedColor} experience-theme-${experience.themeMode}`}
-            data={toBirthdayTemplateData(experience)}
-            showCreateCta={false}
-            onBack={() => navigate('/')}
-        />
+        <BirthdayReveal className={themeClass}>
+            <BirthdayTemplate1
+                className={themeClass}
+                data={toBirthdayTemplateData(experience)}
+                showCreateCta={false}
+                onBack={() => navigate('/')}
+            />
+        </BirthdayReveal>
     );
 }
