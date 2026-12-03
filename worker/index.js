@@ -48,11 +48,94 @@ async function proxyToBackend(request, env) {
     return response;
 }
 
+// ---------- Personalised link previews for shared birthday experiences ----------
+// Link unfurlers (WhatsApp, iMessage, Slack...) don't run JavaScript, so /share/:token pages get
+// their og:/twitter: tags rewritten here with the recipient's name and the "Make A Wish" image.
+
+const SHARE_PATH = /^\/share\/([A-Za-z0-9_-]{1,200})\/?$/;
+const SHARE_LOOKUP_TIMEOUT_MS = 2500;
+const SHARE_LOOKUP_CACHE_SECONDS = 600;
+const BIRTHDAY_PREVIEW_IMAGE = '/og-birthday-reveal.png?v=1';
+
+/** Fetches the public shared experience, cached briefly so repeated unfurls don't hit the backend. */
+async function lookupSharedExperience(token, env, ctx) {
+    if (!env.BACKEND_URL) return null;
+    const lookupUrl = `${env.BACKEND_URL.replace(/\/$/, '')}/experiences/share/${encodeURIComponent(token)}`;
+    const cache = caches.default;
+    const cacheKey = new Request(lookupUrl);
+
+    let response = await cache.match(cacheKey);
+    if (!response) {
+        try {
+            response = await fetch(lookupUrl, {
+                headers: { accept: 'application/json' },
+                signal: AbortSignal.timeout(SHARE_LOOKUP_TIMEOUT_MS),
+            });
+        } catch (error) {
+            console.error(`Share preview lookup failed: ${error}`);
+            return null;
+        }
+        if (!response.ok) return null;
+        const cacheable = new Response(response.clone().body, response);
+        cacheable.headers.set('cache-control', `public, max-age=${SHARE_LOOKUP_CACHE_SECONDS}`);
+        cacheable.headers.delete('set-cookie');
+        ctx.waitUntil(cache.put(cacheKey, cacheable));
+    }
+
+    try {
+        const payload = await response.json();
+        return payload?.data?.experience ?? null;
+    } catch {
+        return null;
+    }
+}
+
+function setContent(content) {
+    return { element: (element) => element.setAttribute('content', content) };
+}
+
+async function serveSharePage(request, env, ctx, token) {
+    const page = await env.ASSETS.fetch(request);
+    const isHtml = (page.headers.get('content-type') || '').includes('text/html');
+    if (!page.ok || !isHtml) return page;
+
+    const experience = await lookupSharedExperience(token, env, ctx);
+    if (!experience || experience.occasion !== 'birthday') return page;
+
+    const url = new URL(request.url);
+    const recipient = String(experience.recipientName || '').trim().slice(0, 80) || 'someone special';
+    const sender = String(experience.creatorName || '').trim().slice(0, 80);
+    const title = `A birthday surprise for ${recipient} 🎁`;
+    const description = `${sender || 'Someone'} made something special for you. Tap to open your present.`;
+    const image = new URL(BIRTHDAY_PREVIEW_IMAGE, url.origin).toString();
+    const pageUrl = `${url.origin}${url.pathname}`;
+
+    const rewritten = new HTMLRewriter()
+        .on('title', { element: (element) => element.setInnerContent(title) })
+        .on('meta[property="og:title"], meta[name="twitter:title"]', setContent(title))
+        .on('meta[name="description"], meta[property="og:description"], meta[name="twitter:description"]', setContent(description))
+        .on('meta[property="og:image"], meta[property="og:image:secure_url"], meta[name="twitter:image"]', setContent(image))
+        .on('meta[property="og:image:alt"], meta[name="twitter:image:alt"]', setContent('Make A Wish: a birthday present waiting to be opened'))
+        .on('meta[property="og:url"]', setContent(pageUrl))
+        .on('link[rel="canonical"]', { element: (element) => element.setAttribute('href', pageUrl) })
+        .transform(page);
+
+    const response = new Response(rewritten.body, rewritten);
+    // The page now contains a recipient's name: keep it out of shared caches and search results.
+    response.headers.set('cache-control', 'private, no-store');
+    response.headers.set('x-robots-tag', 'noindex');
+    return response;
+}
+
 export default {
-    async fetch(request, env) {
+    async fetch(request, env, ctx) {
         const { pathname } = new URL(request.url);
         if (pathname === '/api' || pathname.startsWith('/api/')) {
             return proxyToBackend(request, env);
+        }
+        const shareMatch = request.method === 'GET' ? SHARE_PATH.exec(pathname) : null;
+        if (shareMatch) {
+            return serveSharePage(request, env, ctx, shareMatch[1]);
         }
         return env.ASSETS.fetch(request);
     },

@@ -1,4 +1,3 @@
-import axios from 'axios';
 import { FormEvent, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import './auth.css';
@@ -6,19 +5,17 @@ import InputField from '../../components/inputfield/input';
 import authImg from '../../assets/authimage.svg';
 import fulllogo from '../../assets/full-logo.svg';
 import LoadingPage from '../../components/loadingpage/loader';
-import { useLogin, useRegister } from '../../hooks/use-auth';
-import { requestPasswordReset, resendVerificationEmail } from '../../services/auth.service';
+import {
+    useLogin,
+    useRegister,
+    useRequestPasswordReset,
+    useResendVerificationEmail,
+} from '../../hooks/use-auth';
 import { useAuth } from '../../stores/authstore';
+import { getApiErrorCode, getApiErrorMessage } from '../../utils/apiError';
 
 type Feedback = { type: 'error' | 'success'; message: string };
 type LoginLocationState = { from?: { pathname?: string } };
-
-const getApiErrorMessage = (error: unknown, fallback: string) => {
-    if (axios.isAxiosError<{ message?: string }>(error)) {
-        return error.response?.data?.message || error.message || fallback;
-    }
-    return fallback;
-};
 
 export default function Login() {
     const navigate = useNavigate();
@@ -34,10 +31,15 @@ export default function Login() {
     const [password, setPassword] = useState('');
     const [feedback, setFeedback] = useState<Feedback | null>(null);
     const [canResendVerification, setCanResendVerification] = useState(false);
-    const [recoveryPending, setRecoveryPending] = useState(false);
     const { mutate: loginMutate, isPending: loginPending } = useLogin();
     const { mutate: registerMutate, isPending: registerPending } = useRegister();
-    const isPending = loginPending || registerPending || recoveryPending || authStatus === 'checking';
+    const { mutate: requestReset, isPending: resetRequestPending } = useRequestPasswordReset();
+    const { mutate: resendVerification, isPending: resendPending } = useResendVerificationEmail();
+    const isPending = loginPending
+        || registerPending
+        || resetRequestPending
+        || resendPending
+        || authStatus === 'checking';
 
     if (authStatus === 'authenticated') {
         return <Navigate to={destination} replace />;
@@ -84,14 +86,13 @@ export default function Login() {
 
         const normalizedEmail = email.trim().toLowerCase();
         if (isResetting) {
-            setRecoveryPending(true);
-            requestPasswordReset(normalizedEmail)
-                .then((response) => setFeedback({ type: 'success', message: response.message }))
-                .catch((error: unknown) => setFeedback({
+            requestReset(normalizedEmail, {
+                onSuccess: (response) => setFeedback({ type: 'success', message: response.message }),
+                onError: (error) => setFeedback({
                     type: 'error',
                     message: getApiErrorMessage(error, 'We could not request a password reset. Please try again.'),
-                }))
-                .finally(() => setRecoveryPending(false));
+                }),
+            });
             return;
         }
 
@@ -114,9 +115,7 @@ export default function Login() {
             {
                 onSuccess: () => navigate(destination, { replace: true }),
                 onError: (error) => {
-                    const isUnverified = axios.isAxiosError<{ code?: string }>(error)
-                        && error.response?.data?.code === 'EMAIL_NOT_VERIFIED';
-                    setCanResendVerification(isUnverified);
+                    setCanResendVerification(getApiErrorCode(error) === 'EMAIL_NOT_VERIFIED');
                     setFeedback({
                         type: 'error',
                         message: getApiErrorMessage(error, 'We could not sign you in. Please try again.'),
@@ -126,20 +125,17 @@ export default function Login() {
         );
     };
 
-    const handleResendVerification = async () => {
-        setRecoveryPending(true);
-        try {
-            const response = await resendVerificationEmail(email.trim().toLowerCase());
-            setFeedback({ type: 'success', message: response.message });
-            setCanResendVerification(false);
-        } catch (error) {
-            setFeedback({
+    const handleResendVerification = () => {
+        resendVerification(email.trim().toLowerCase(), {
+            onSuccess: (response) => {
+                setFeedback({ type: 'success', message: response.message });
+                setCanResendVerification(false);
+            },
+            onError: (error) => setFeedback({
                 type: 'error',
                 message: getApiErrorMessage(error, 'We could not resend the verification email. Please try again.'),
-            });
-        } finally {
-            setRecoveryPending(false);
-        }
+            }),
+        });
     };
 
     const switchMode = (existing: boolean) => {
@@ -213,7 +209,7 @@ export default function Login() {
                         </p>
                     )}
                     {canResendVerification && (
-                        <button type="button" className="login-link" onClick={handleResendVerification} disabled={recoveryPending}>
+                        <button type="button" className="login-link" onClick={handleResendVerification} disabled={resendPending}>
                             Resend verification email
                         </button>
                     )}

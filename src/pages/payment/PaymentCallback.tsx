@@ -1,21 +1,16 @@
-import axios from 'axios';
 import { useEffect } from 'react';
-import { useQuery } from '@tanstack/react-query';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
     clearPendingPaystackContext,
-    getExperienceDraft,
     getPendingPaystackExperienceId,
-    verifyPaystackCallback,
 } from '../../services/experience.service';
 import LoadingPage from '../../components/loadingpage/loader';
+import { useExperience, usePaystackVerification } from '../../hooks/use-experiences';
 import { useAuth } from '../../stores/authstore';
+import { getApiErrorMessage } from '../../utils/apiError';
 
 function getErrorMessage(error: unknown): string {
-    if (axios.isAxiosError<{ message?: string }>(error)) {
-        return error.response?.data?.message || error.message;
-    }
-    return 'We could not verify this payment. Please try again.';
+    return getApiErrorMessage(error, 'We could not verify this payment. Please try again.');
 }
 
 export default function PaymentCallback() {
@@ -30,29 +25,14 @@ export default function PaymentCallback() {
         isPending,
         isFetching,
         refetch,
-    } = useQuery({
-        queryKey: ['paystackVerification', reference],
-        queryFn: () => verifyPaystackCallback(reference),
-        enabled: Boolean(reference),
-        retry: false,
-    });
+    } = usePaystackVerification(reference);
 
     const {
         data: experience,
         error: experienceError,
         isPending: isExperiencePending,
-    } = useQuery({
-        queryKey: ['paymentReturnExperience', reference, pendingExperienceId],
-        queryFn: () => {
-            if (!pendingExperienceId) {
-                throw new Error('No experience is linked to this payment return.');
-            }
-            return getExperienceDraft(pendingExperienceId);
-        },
-        enabled: payment?.paymentStatus === 'SUCCESS'
-            && authStatus === 'authenticated'
-            && Boolean(pendingExperienceId),
-        retry: false,
+    } = useExperience(pendingExperienceId ?? '', {
+        enabled: payment?.paymentStatus === 'SUCCESS' && authStatus === 'authenticated',
     });
 
     useEffect(() => {

@@ -4,16 +4,9 @@ import InputField from '../../components/inputfield/input';
 import logo from '../../assets/logo_variant_2.svg'
 import { useLocation, useNavigate } from 'react-router-dom';
 import LoadingPage from '../../components/loadingpage/loader';
-import { useQueryClient } from '@tanstack/react-query';
-import axios from 'axios';
-import {
-  createExperienceDraft,
-  deleteExperienceImage,
-  Experience,
-  initializeExperiencePayment,
-  savePendingPaystackContext,
-  uploadExperienceImage,
-} from '../../services/experience.service';
+import { Experience } from '../../services/experience.service';
+import { useSaveExperienceDraft, useStartExperiencePayment } from '../../hooks/use-experiences';
+import { getApiErrorMessage } from '../../utils/apiError';
 import { useAuth } from '../../stores/authstore';
 import BirthdayTemplate1, {
   BirthdayTemplateData,
@@ -175,7 +168,8 @@ export default function Form() {
   const templatePreviewRef = useRef<HTMLDialogElement>(null);
   const experiencePreviewRef = useRef<HTMLDialogElement>(null);
   const heroImageInputRef = useRef<HTMLInputElement>(null);
-  const queryClient = useQueryClient();
+  const { mutateAsync: saveExperienceDraft } = useSaveExperienceDraft();
+  const { mutateAsync: startExperiencePayment } = useStartExperiencePayment();
   const formValues: ExperienceFormValues = {
     creatorName,
     paymentProvider,
@@ -301,13 +295,8 @@ export default function Form() {
   const ensureDraftSaved = async () => {
     if (savedExperienceId) return savedExperienceId;
 
-    let uploadedHeroImagePath: string | undefined;
-    try {
-      if (heroImageFile) {
-        uploadedHeroImagePath = await uploadExperienceImage(heroImageFile);
-      }
-
-      const experience = await createExperienceDraft({
+    const experience = await saveExperienceDraft({
+      draft: {
         creatorName,
         recipientName,
         recipientRelationship: recipientWhatsapp,
@@ -318,21 +307,11 @@ export default function Form() {
         selectedColor,
         themeMode,
         paymentProvider,
-        ...(uploadedHeroImagePath ? { heroImagePath: uploadedHeroImagePath } : {}),
-      });
-      setSavedExperienceId(experience.id);
-      void queryClient.invalidateQueries({ queryKey: ['experiences'] });
-      return experience.id;
-    } catch (error) {
-      if (uploadedHeroImagePath) {
-        try {
-          await deleteExperienceImage(uploadedHeroImagePath);
-        } catch (cleanupError) {
-          console.error('Unable to remove the unreferenced experience image:', cleanupError);
-        }
-      }
-      throw error;
-    }
+      },
+      heroImageFile,
+    });
+    setSavedExperienceId(experience.id);
+    return experience.id;
   };
 
   const handleNext = () => {
@@ -429,10 +408,7 @@ export default function Form() {
       setPreviewUrl(`${window.location.origin}/experiences/${encodeURIComponent(experienceId)}/preview`);
       setShowSuccessModal(true);
     } catch (error) {
-      const message = axios.isAxiosError<{ message?: string }>(error)
-        ? error.response?.data?.message || error.message
-        : 'We could not save this experience. Please try again.';
-      setSubmitError(message);
+      setSubmitError(getApiErrorMessage(error, 'We could not save this experience. Please try again.'));
     } finally {
       setIsSubmitting(false);
     }
@@ -450,14 +426,12 @@ export default function Form() {
     setIsSubmitting(true);
     try {
       const experienceId = await ensureDraftSaved();
-      const checkout = await initializeExperiencePayment(experienceId);
-      savePendingPaystackContext(experienceId, checkout.reference);
-      window.location.assign(checkout.authorizationUrl);
+      await startExperiencePayment(experienceId);
     } catch (error) {
-      const message = axios.isAxiosError<{ message?: string }>(error)
-        ? error.response?.data?.message || error.message
-        : 'We could not start Paystack checkout. Your draft is saved; please try again.';
-      setSubmitError(message);
+      setSubmitError(getApiErrorMessage(
+        error,
+        'We could not start Paystack checkout. Your draft is saved; please try again.'
+      ));
     } finally {
       setIsSubmitting(false);
     }

@@ -15,7 +15,7 @@
     "binding": "ASSETS",
     // Serve index.html for client-side routes like /form and /dashboard.
     "not_found_handling": "single-page-application",
-    // Send /api/* to the Worker instead of the static assets.
-    "run_worker_first": ["/api/*"]
+    // Send /api/* (backend proxy) and /share/* (personalised link previews) to the Worker first.
+    "run_worker_first": ["/api/*", "/share/*"]
   }
 }

@@ -1,9 +1,8 @@
-import axios from 'axios';
 import { FormEvent, useState } from 'react';
 import { Link } from 'react-router-dom';
 import InputField from '../../components/inputfield/input';
-import { resetPassword } from '../../services/auth.service';
-import { useAuth } from '../../stores/authstore';
+import { useResetPassword } from '../../hooks/use-auth';
+import { getApiErrorMessage } from '../../utils/apiError';
 
 function readAndRemoveToken() {
   const token = new URLSearchParams(window.location.hash.slice(1)).get('token') || '';
@@ -15,12 +14,12 @@ export default function ResetPassword() {
   const [token] = useState(readAndRemoveToken);
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const { mutate: resetPassword, isPending: isSubmitting } = useResetPassword();
   const [feedback, setFeedback] = useState<{ type: 'error' | 'success'; message: string } | null>(
     token ? null : { type: 'error', message: 'This reset link is invalid or has expired.' }
   );
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if ([...password].length < 8) {
       setFeedback({ type: 'error', message: 'Use a password with at least 8 characters.' });
@@ -31,19 +30,13 @@ export default function ResetPassword() {
       return;
     }
 
-    setIsSubmitting(true);
-    try {
-      const response = await resetPassword(token, password);
-      useAuth.getState().setUnauthenticated();
-      setFeedback({ type: 'success', message: response.message });
-    } catch (error) {
-      const message = axios.isAxiosError<{ message?: string }>(error)
-        ? error.response?.data?.message || error.message
-        : 'We could not reset your password. Please try again.';
-      setFeedback({ type: 'error', message });
-    } finally {
-      setIsSubmitting(false);
-    }
+    resetPassword({ token, password }, {
+      onSuccess: (response) => setFeedback({ type: 'success', message: response.message }),
+      onError: (error) => setFeedback({
+        type: 'error',
+        message: getApiErrorMessage(error, 'We could not reset your password. Please try again.'),
+      }),
+    });
   };
 
   return (
