@@ -33,6 +33,16 @@ test('shows today until the recipient has opened the link', () => {
     }
 });
 
+test('fills the recipient name into the greeting and keeps the defaults when empty', () => {
+    const custom = toBirthdayTemplateData({ ...baseExperience, letterGreeting: 'My dearest {name},', letterSignoff: 'Forever yours,' });
+    expect(custom.letterGreeting).toBe('My dearest Eleanor,');
+    expect(custom.letterSignoff).toBe('Forever yours,');
+
+    const defaults = toBirthdayTemplateData({ ...baseExperience, letterGreeting: null, letterSignoff: '  ' });
+    expect(defaults.letterGreeting).toBe('Dear Eleanor,');
+    expect(defaults.letterSignoff).toBe('With love,');
+});
+
 test('uses occasion-neutral alt text for an uploaded photo', () => {
     const data = toBirthdayTemplateData({ ...baseExperience, heroImageUrl: 'https://example.com/photo.jpg' });
     expect(data.heroImageAlt).toBe('Photo for Eleanor');

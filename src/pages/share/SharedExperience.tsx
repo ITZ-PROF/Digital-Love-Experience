@@ -50,8 +50,14 @@ export default function SharedExperiencePage() {
         <BirthdayReveal className={themeClass}>
             <BirthdayTemplate1
                 className={themeClass}
-                data={toBirthdayTemplateData(experience)}
-                showCreateCta={false}
+                data={{
+                    ...toBirthdayTemplateData(experience),
+                    // Recipients are the people most likely to want to make one next.
+                    closingKicker: 'Touched by this?',
+                    closingTitle: 'Make one for someone you love.',
+                    buttonLabel: 'Create your own experience',
+                }}
+                onCreateExperience={() => navigate('/')}
                 showBackButton={false}
             />
         </BirthdayReveal>

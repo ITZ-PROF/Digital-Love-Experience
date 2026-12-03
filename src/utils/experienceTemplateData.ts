@@ -1,5 +1,6 @@
 import { BirthdayTemplateData } from '../components/templates/birthdaytemplate1/BirthdayTemplate1';
 import { Experience } from '../services/experience.service';
+import { DEFAULT_GREETING, DEFAULT_SIGNOFF, formatLetterLine } from './letterPresets';
 
 type ExperienceTemplateSource = Pick<
     Experience,
@@ -9,6 +10,8 @@ type ExperienceTemplateSource = Pick<
     | 'milestone'
     | 'heroImageUrl'
     | 'heartfeltMessage'
+    | 'letterGreeting'
+    | 'letterSignoff'
     | 'quoteText'
     | 'createdAt'
     | 'firstOpenedAt'
@@ -52,9 +55,9 @@ export function toBirthdayTemplateData(
             year: 'numeric',
         }),
         letterDateIso: letterDate.toISOString().slice(0, 10),
-        letterGreeting: `Dear ${recipientName},`,
+        letterGreeting: formatLetterLine(experience.letterGreeting, DEFAULT_GREETING, recipientName),
         letterParagraphs: message ? message.split(/\n{2,}/).filter(Boolean) : ['A message made with love.'],
-        letterSignoff: 'With love,',
+        letterSignoff: formatLetterLine(experience.letterSignoff, DEFAULT_SIGNOFF, recipientName),
         quoteText: experience.quoteText || '',
         quoteAuthor: '',
         closingTitle: `A special moment made for ${recipientName}.`,

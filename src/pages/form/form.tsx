@@ -9,6 +9,8 @@ import { useSaveExperienceDraft, useStartExperiencePayment } from '../../hooks/u
 import { getApiErrorMessage } from '../../utils/apiError';
 import { useAuth } from '../../stores/authstore';
 import { toBirthdayTemplateData } from '../../utils/experienceTemplateData';
+import { GREETING_PRESETS, SIGNOFF_PRESETS } from '../../utils/letterPresets';
+import LetterLinePicker from './LetterLinePicker';
 import BirthdayTemplate1, {
   BirthdayTemplateData,
 } from '../../components/templates/birthdaytemplate1/BirthdayTemplate1';
@@ -75,6 +77,8 @@ interface PersistedFormDraft {
   recipientName: string;
   recipientRelationship: string;
   heartfeltMessage: string;
+  letterGreeting: string;
+  letterSignoff: string;
   quoteText: string;
   templateKey: string;
   selectedColor: string;
@@ -123,6 +127,8 @@ function readFormDraft(creatorId: string): PersistedFormDraft | null {
       recipientName: draft.recipientName,
       recipientRelationship: draft.recipientRelationship,
       heartfeltMessage: draft.heartfeltMessage,
+      letterGreeting: typeof draft.letterGreeting === 'string' ? draft.letterGreeting : '',
+      letterSignoff: typeof draft.letterSignoff === 'string' ? draft.letterSignoff : '',
       quoteText: draft.quoteText,
       templateKey: draft.templateKey,
       selectedColor: draft.selectedColor,
@@ -148,6 +154,8 @@ export default function Form() {
   const [recipientName, setRecipientName] = useState(paymentReturn?.experience.recipientName ?? restoredDraft?.recipientName ?? '');
   const [recipientWhatsapp, setRecipientWhatsapp] = useState(paymentReturn?.experience.recipientRelationship ?? restoredDraft?.recipientRelationship ?? '');
   const [heartfeltMessage, setHeartfeltMessage] = useState(paymentReturn?.experience.heartfeltMessage ?? restoredDraft?.heartfeltMessage ?? '');
+  const [letterGreeting, setLetterGreeting] = useState(paymentReturn?.experience.letterGreeting ?? restoredDraft?.letterGreeting ?? '');
+  const [letterSignoff, setLetterSignoff] = useState(paymentReturn?.experience.letterSignoff ?? restoredDraft?.letterSignoff ?? '');
   const [songLink, setSongLink] = useState(paymentReturn?.experience.quoteText ?? restoredDraft?.quoteText ?? '');
   const [templateKey, setTemplateKey] = useState(paymentReturn?.experience.templateKey ?? restoredDraft?.templateKey ?? '');
   const [templateBeingPreviewed, setTemplateBeingPreviewed] = useState('');
@@ -183,6 +191,8 @@ export default function Form() {
     recipientName,
     recipientRelationship: recipientWhatsapp,
     heartfeltMessage,
+    letterGreeting,
+    letterSignoff,
     quoteText: songLink,
     templateKey,
     selectedColor,
@@ -213,6 +223,8 @@ export default function Form() {
         recipientName,
         recipientRelationship: recipientWhatsapp,
         heartfeltMessage,
+        letterGreeting,
+        letterSignoff,
         quoteText: songLink,
         templateKey,
         selectedColor,
@@ -230,6 +242,8 @@ export default function Form() {
     creatorId,
     creatorName,
     heartfeltMessage,
+    letterGreeting,
+    letterSignoff,
     milestone,
     occasion,
     paymentProvider,
@@ -312,6 +326,8 @@ export default function Form() {
         milestone,
         templateKey,
         heartfeltMessage,
+        letterGreeting,
+        letterSignoff,
         quoteText: songLink,
         selectedColor,
         themeMode,
@@ -344,6 +360,8 @@ export default function Form() {
       milestone,
       heroImageUrl: heroImagePreviewUrl || undefined,
       heartfeltMessage,
+      letterGreeting,
+      letterSignoff,
       quoteText: songLink.trim(),
       createdAt: new Date().toISOString(),
     }),
@@ -458,6 +476,8 @@ export default function Form() {
     setRecipientName('');
     setRecipientWhatsapp('');
     setHeartfeltMessage('');
+    setLetterGreeting('');
+    setLetterSignoff('');
     setSongLink('');
     setTemplateKey('');
     setTemplateBeingPreviewed('');
@@ -644,6 +664,30 @@ export default function Form() {
                     onChange={(event) => {
                       setHeartfeltMessage(event.target.value);
                       clearFieldError('heartfeltMessage');
+                    }}
+                  />
+                  <LetterLinePicker
+                    label="How the letter opens"
+                    customLabel="Your opening, e.g. My sunshine,"
+                    presets={GREETING_PRESETS}
+                    value={letterGreeting}
+                    recipientName={recipientName}
+                    error={fieldErrors.letterGreeting}
+                    onChange={(value) => {
+                      setLetterGreeting(value);
+                      clearFieldError('letterGreeting');
+                    }}
+                  />
+                  <LetterLinePicker
+                    label="How the letter closes"
+                    customLabel="Your closing, e.g. Your partner in crime,"
+                    presets={SIGNOFF_PRESETS}
+                    value={letterSignoff}
+                    recipientName={recipientName}
+                    error={fieldErrors.letterSignoff}
+                    onChange={(value) => {
+                      setLetterSignoff(value);
+                      clearFieldError('letterSignoff');
                     }}
                   />
                 </div>

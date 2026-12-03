@@ -12,6 +12,8 @@ const validForm: ExperienceFormValues = {
     recipientName: 'Sam Recipient',
     recipientRelationship: '',
     heartfeltMessage: 'Happy birthday, wishing you a wonderful year!',
+    letterGreeting: '',
+    letterSignoff: '',
     quoteText: '',
     templateKey: 'birthday-template-1',
     selectedColor: 'purple',

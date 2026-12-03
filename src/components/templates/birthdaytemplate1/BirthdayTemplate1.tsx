@@ -51,6 +51,7 @@ export interface BirthdayTemplateData {
   letterSignoff: string;
   quoteText: string;
   quoteAuthor: string;
+  closingKicker: string;
   closingTitle: string;
   buttonLabel: string;
   copyright: string[];
@@ -84,6 +85,7 @@ const SAMPLE_DATA: BirthdayTemplateData = {
   letterSignoff: 'With all my love and admiration,',
   quoteText: 'The more you praise and celebrate your life, the more there is in life to celebrate.',
   quoteAuthor: 'Oprah Winfrey',
+  closingKicker: 'Want to surprise someone special?',
   closingTitle: 'Create a custom digital memory book and celebration space for the people you love.',
   buttonLabel: 'Create Experience',
   copyright: [
@@ -118,6 +120,7 @@ function BirthdayTemplate1({
     letterSignoff,
     quoteText,
     quoteAuthor,
+    closingKicker,
     closingTitle,
     buttonLabel,
     copyright,
@@ -222,7 +225,7 @@ function BirthdayTemplate1({
 
       {showCreateCta && (
         <section className="birthday-footer" data-reveal>
-          <p className="footer-kicker">Want to surprise someone special?</p>
+          <p className="footer-kicker">{closingKicker}</p>
           <h2>{closingTitle}</h2>
           <button className="btn-primary" type="button" onClick={() => {
             if (onCreateExperience) {

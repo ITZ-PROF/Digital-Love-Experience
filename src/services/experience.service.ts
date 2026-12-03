@@ -15,6 +15,9 @@ export interface Experience {
     heroImagePath: string | null;
     heroImageUrl?: string;
     heartfeltMessage: string;
+    /** Optional; "{name}" is replaced with the recipient's name. */
+    letterGreeting?: string | null;
+    letterSignoff?: string | null;
     quoteText: string | null;
     selectedColor: string;
     themeMode: string;
@@ -41,6 +44,8 @@ export type SharedExperience = Pick<
     | 'templateKey'
     | 'heroImageUrl'
     | 'heartfeltMessage'
+    | 'letterGreeting'
+    | 'letterSignoff'
     | 'quoteText'
     | 'selectedColor'
     | 'themeMode'
@@ -63,6 +68,8 @@ export type ExperienceDraftInput = Pick<
     | 'paymentProvider'
 > & {
     milestone?: string;
+    letterGreeting?: string;
+    letterSignoff?: string;
     heroImagePath?: string;
     paymentPhone?: string | null;
 };

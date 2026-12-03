@@ -1,3 +1,5 @@
+import { MAX_LETTER_LINE_LENGTH } from '../../utils/letterPresets';
+
 export interface ExperienceFormValues {
     creatorName: string;
     occasion: string;
@@ -5,6 +7,8 @@ export interface ExperienceFormValues {
     recipientName: string;
     recipientRelationship: string;
     heartfeltMessage: string;
+    letterGreeting: string;
+    letterSignoff: string;
     quoteText: string;
     templateKey: string;
     selectedColor: string;
@@ -67,6 +71,13 @@ export function validateExperienceFormStep(
             errors.heartfeltMessage = 'Write a message for the recipient.';
         } else if (values.heartfeltMessage.length > MAX_MESSAGE_LENGTH) {
             errors.heartfeltMessage = `Your message must be no more than ${MAX_MESSAGE_LENGTH} characters.`;
+        }
+
+        if (values.letterGreeting.trim().length > MAX_LETTER_LINE_LENGTH) {
+            errors.letterGreeting = `Use no more than ${MAX_LETTER_LINE_LENGTH} characters.`;
+        }
+        if (values.letterSignoff.trim().length > MAX_LETTER_LINE_LENGTH) {
+            errors.letterSignoff = `Use no more than ${MAX_LETTER_LINE_LENGTH} characters.`;
         }
 
         if (values.milestone.trim().length > MAX_MILESTONE_LENGTH) {
