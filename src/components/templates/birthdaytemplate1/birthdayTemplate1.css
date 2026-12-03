@@ -7,6 +7,14 @@
   --birthday-body: #59524e;
   --birthday-muted: #766e68;
   --birthday-gold: #c5a880;
+  /* Accent used for text; fills (letter band, button) keep --birthday-red. */
+  --birthday-accent: var(--birthday-red);
+  --birthday-accent-hover: #5f1111;
+  --birthday-card: #ffffff;
+  --birthday-rule: #f1ede9;
+  --birthday-soft: #faece8;
+  --birthday-footnote: #82776e;
+  --birthday-art-opacity: 1;
 
   display: flex;
   flex-direction: column;
@@ -32,7 +40,35 @@
   --birthday-paper: #1d1b25;
   --birthday-ink: #f7f1ec;
   --birthday-body: #ddd3ce;
-  --birthday-muted: #c3b9b3;
+  --birthday-muted: #b9afa9;
+  --birthday-footnote: #9d938c;
+  --birthday-card: #27242f;
+  --birthday-rule: #3a3644;
+  --birthday-soft: #25222d;
+  /* Deep brand tones are unreadable on the dark page, so text uses a light tint. */
+  --birthday-accent: #f0a6a6;
+  --birthday-accent-hover: #ffc9c9;
+  --birthday-art-opacity: 0.35;
+  color-scheme: dark;
+}
+
+.birthday-template-container.experience-theme-dark.experience-color-green {
+  --birthday-accent: #9ed3ad;
+  --birthday-accent-hover: #c4e8cd;
+}
+
+.birthday-template-container.experience-theme-dark.experience-color-olive {
+  --birthday-accent: #d2d28c;
+  --birthday-accent-hover: #e6e6b5;
+}
+
+.birthday-template-container.experience-theme-dark .letter-card {
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+}
+
+.birthday-template-container.experience-theme-dark .letter-section {
+  background-blend-mode: multiply;
+  background-color: color-mix(in srgb, var(--birthday-red) 70%, #000);
 }
 
 .birthday-template-container *,
@@ -70,18 +106,18 @@
   padding: 8px 0;
   border: 0;
   background: transparent;
-  color: var(--birthday-red);
+  color: var(--birthday-accent);
   font: inherit;
   font-size: 14px;
   cursor: pointer;
 }
 
 .birthday-template-container .hero-back-button:hover {
-  color: #5f1111;
+  color: var(--birthday-accent-hover);
 }
 
 .birthday-template-container .hero-back-button:focus-visible {
-  outline: 2px solid var(--birthday-red);
+  outline: 2px solid var(--birthday-accent);
   outline-offset: 4px;
 }
 
@@ -98,6 +134,7 @@
   width: 37.5%;
   aspect-ratio: 5 / 6;
   object-fit: contain;
+  opacity: var(--birthday-art-opacity);
   pointer-events: none;
 }
 
@@ -112,7 +149,7 @@
   align-items: center;
   gap: 13px;
   margin: 0 0 20px;
-  color: var(--birthday-red);
+  color: var(--birthday-accent);
   font-size: 16px;
   font-weight: 600;
   line-height: 1.4;
@@ -126,7 +163,7 @@
 
 .birthday-template-container .hero-copy h1 {
   margin: 0;
-  color: var(--birthday-red);
+  color: var(--birthday-accent);
   font-size: clamp(23px, 3.2vw, 46px);
   font-weight: 400;
   letter-spacing: -0.06em;
@@ -150,7 +187,7 @@
 }
 
 .birthday-template-container .hero-byline strong {
-  color: var(--birthday-red);
+  color: var(--birthday-accent);
   font-weight: 600;
 }
 
@@ -166,7 +203,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  color: var(--birthday-red);
+  color: var(--birthday-accent);
   font-size: 14px;
   text-decoration: none;
 }
@@ -206,7 +243,7 @@
   min-height: min(47.4vw, 683px);
   padding: clamp(24px, 4.5vw, 65px);
   border-radius: 7px;
-  background: #fff;
+  background: var(--birthday-card);
   box-shadow: 0 12px 30px rgba(40, 13, 13, 0.08);
   transform: translateY(32px);
 }
@@ -254,14 +291,14 @@
 .birthday-template-container .letter-content .letter-signoff {
   margin: 38px 0 0;
   padding-top: 40px;
-  border-top: 1px solid #f1ede9;
+  border-top: 1px solid var(--birthday-rule);
   color: var(--birthday-muted);
   line-height: 1.3;
 }
 
 .birthday-template-container .letter-signoff strong {
   display: block;
-  color: var(--birthday-red);
+  color: var(--birthday-accent);
   font-size: 28px;
   font-weight: 600;
   line-height: 1.2;
@@ -293,7 +330,7 @@
 
 .birthday-template-container .quote-section blockquote > p {
   margin: 0 0 12px;
-  color: var(--birthday-red);
+  color: var(--birthday-accent);
   font-size: clamp(26px, 3.4vw, 49px);
   letter-spacing: -0.055em;
   line-height: 0.97;
@@ -327,13 +364,13 @@
   justify-content: center;
   min-height: clamp(220px, 29vw, 417px);
   padding: 24px 24px 70px;
-  background: #faece8;
+  background: var(--birthday-soft);
   text-align: center;
 }
 
 .birthday-template-container .footer-kicker {
   margin: 0 0 6px;
-  color: var(--birthday-red);
+  color: var(--birthday-accent);
   font-size: 18px;
   font-weight: 600;
   line-height: 1.4;
@@ -388,7 +425,7 @@
 
 .birthday-template-container .footer-copyright {
   margin: 0;
-  color: #82776e;
+  color: var(--birthday-footnote);
   font-size: 14px;
   line-height: 3.2;
 }
