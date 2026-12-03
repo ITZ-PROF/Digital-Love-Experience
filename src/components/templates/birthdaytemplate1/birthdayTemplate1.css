@@ -218,13 +218,44 @@
 }
 
 .birthday-template-container .hero-image-frame {
+  position: relative;
   display: block;
   flex: 0 0 41.7%;
   width: 41.7%;
   aspect-ratio: 0.806;
   height: auto;
+  container-type: inline-size;
+  --hero-image-shift: -28px;
+  transform: translateY(var(--hero-image-shift));
+}
+
+.birthday-template-container .hero-image {
+  display: block;
+  width: 100%;
+  height: 100%;
   object-fit: contain;
-  transform: translateY(-28px);
+}
+
+/*
+ * Uploaded photos copy the sample artwork's built-in frame (templateimage.svg: a 500x620 photo
+ * with 24px corners and a soft warm shadow, inside a 596x716 canvas). The percentages place the
+ * photo exactly where the sample's photo sits, so any photo shape crops to the same portrait card.
+ */
+.birthday-template-container .hero-image-frame.is-photo .hero-image {
+  position: absolute;
+  top: 4.84%;
+  left: 8.05%;
+  width: 83.9%;
+  height: 83.85%;
+  object-fit: cover;
+  border-radius: 20px;
+  border-radius: 4.03cqw;
+  box-shadow: 0 20px 40px rgba(74, 50, 37, 0.12);
+  box-shadow: 0 4.03cqw 8.05cqw rgba(74, 50, 37, 0.12);
+}
+
+.birthday-template-container.experience-theme-dark .hero-image-frame.is-photo .hero-image {
+  box-shadow: 0 4.03cqw 8.05cqw rgba(0, 0, 0, 0.4);
 }
 
 /* ---------- Letter ---------- */
@@ -245,7 +276,8 @@
   border-radius: 7px;
   background: var(--birthday-card);
   box-shadow: 0 12px 30px rgba(40, 13, 13, 0.08);
-  transform: translateY(32px);
+  --letter-card-shift: 32px;
+  transform: translateY(var(--letter-card-shift));
 }
 
 .birthday-template-container .letter-meta {
@@ -481,7 +513,7 @@
     flex-basis: 40%;
     width: 40%;
     max-width: 340px;
-    transform: none;
+    --hero-image-shift: 0px;
   }
 
   .birthday-template-container .letter-section {
@@ -493,7 +525,7 @@
     width: 100%;
     min-height: 0;
     padding: 26px 22px 32px;
-    transform: none;
+    --letter-card-shift: 0px;
   }
 
   .birthday-template-container .letter-meta {
@@ -610,9 +642,180 @@
   }
 }
 
+/* ---------- Hero entrance ----------
+ * Plays on load. On a shared link, BirthdayReveal pauses it until the present is opened and
+ * sets --entrance-delay so it starts as the gift wrapping fades away.
+ */
+
+.birthday-template-container .hero-template-art {
+  animation: birthday-fade-in 1.4s ease calc(var(--entrance-delay, 0s) + 0.1s) both;
+}
+
+.birthday-template-container .hero-back-button {
+  animation: birthday-fade-in 0.6s ease calc(var(--entrance-delay, 0s) + 1s) both;
+}
+
+.birthday-template-container .hero-eyebrow {
+  animation: birthday-slide-in 0.6s ease calc(var(--entrance-delay, 0s) + 0.1s) both;
+}
+
+.birthday-template-container .eyebrow-line {
+  transform-origin: left center;
+  animation: birthday-draw-line 0.7s cubic-bezier(0.65, 0, 0.35, 1) calc(var(--entrance-delay, 0s) + 0.1s) both;
+}
+
+.birthday-template-container .hero-title-word {
+  display: inline-block;
+  animation: birthday-word-rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1)
+    calc(var(--entrance-delay, 0s) + 0.25s + var(--i, 0) * 0.12s) both;
+}
+
+.birthday-template-container .hero-byline {
+  animation: birthday-fade-up 0.6s ease calc(var(--entrance-delay, 0s) + 0.6s) both;
+}
+
+.birthday-template-container .hero-summary {
+  animation: birthday-fade-up 0.6s ease calc(var(--entrance-delay, 0s) + 0.72s) both;
+}
+
+.birthday-template-container .scroll-prompt {
+  animation: birthday-fade-up 0.6s ease calc(var(--entrance-delay, 0s) + 0.84s) both;
+}
+
+.birthday-template-container .hero-image-frame {
+  animation: birthday-photo-in 1s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--entrance-delay, 0s) + 0.35s) both;
+}
+
+/* ---------- Scroll reveals (only once JS has enabled them) ---------- */
+
+.birthday-template-container.has-scroll-reveals .letter-card {
+  transition:
+    opacity 0.8s ease,
+    transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.birthday-template-container.has-scroll-reveals .letter-card:not(.is-visible) {
+  opacity: 0;
+  transform: translateY(calc(var(--letter-card-shift) + 80px)) scale(0.97);
+}
+
+/* The letter writes itself: header, then each paragraph, then the sign-off. */
+.birthday-template-container.has-scroll-reveals .letter-meta,
+.birthday-template-container.has-scroll-reveals .letter-paragraph,
+.birthday-template-container.has-scroll-reveals .letter-signoff {
+  transition:
+    opacity 0.7s ease,
+    transform 0.7s ease,
+    filter 0.7s ease;
+}
+
+.birthday-template-container.has-scroll-reveals .letter-meta {
+  transition-delay: 0.3s;
+}
+
+.birthday-template-container.has-scroll-reveals .letter-paragraph,
+.birthday-template-container.has-scroll-reveals .letter-signoff {
+  transition-delay: calc(0.55s + var(--i, 0) * 0.28s);
+}
+
+.birthday-template-container.has-scroll-reveals .letter-card:not(.is-visible) .letter-meta,
+.birthday-template-container.has-scroll-reveals .letter-card:not(.is-visible) .letter-paragraph,
+.birthday-template-container.has-scroll-reveals .letter-card:not(.is-visible) .letter-signoff {
+  opacity: 0;
+  transform: translateY(12px);
+  filter: blur(4px);
+}
+
+.birthday-template-container.has-scroll-reveals .quote-index,
+.birthday-template-container.has-scroll-reveals .quote-section blockquote > p,
+.birthday-template-container.has-scroll-reveals .quote-attribution {
+  transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.birthday-template-container.has-scroll-reveals .quote-section blockquote > p {
+  transition-delay: 0.15s;
+}
+
+.birthday-template-container.has-scroll-reveals .quote-attribution {
+  transition-delay: 0.4s;
+}
+
+.birthday-template-container.has-scroll-reveals .quote-attribution span {
+  transition: transform 0.6s ease 0.7s;
+}
+
+.birthday-template-container.has-scroll-reveals .quote-section:not(.is-visible) .quote-index {
+  opacity: 0;
+  transform: scale(0.6);
+}
+
+.birthday-template-container.has-scroll-reveals .quote-section:not(.is-visible) blockquote > p {
+  opacity: 0;
+  transform: translateY(24px);
+}
+
+.birthday-template-container.has-scroll-reveals .quote-section:not(.is-visible) .quote-attribution {
+  opacity: 0;
+  transform: translateY(12px);
+}
+
+.birthday-template-container.has-scroll-reveals .quote-section:not(.is-visible) .quote-attribution span {
+  transform: scaleX(0);
+}
+
+.birthday-template-container.has-scroll-reveals .birthday-footer {
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+
+.birthday-template-container.has-scroll-reveals .birthday-footer:not(.is-visible) {
+  opacity: 0;
+  transform: translateY(40px);
+}
+
+/* ---------- Keyframes ---------- */
+
+@keyframes birthday-fade-in {
+  from { opacity: 0; }
+}
+
+@keyframes birthday-fade-up {
+  from { opacity: 0; transform: translateY(14px); }
+}
+
+@keyframes birthday-slide-in {
+  from { opacity: 0; transform: translateX(-12px); }
+}
+
+@keyframes birthday-draw-line {
+  from { transform: scaleX(0); }
+}
+
+@keyframes birthday-word-rise {
+  from { opacity: 0; transform: translateY(0.7em) rotate(4deg); }
+}
+
+@keyframes birthday-photo-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--hero-image-shift) + 56px)) rotate(4deg) scale(0.94);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .birthday-template-container .btn-primary,
   .birthday-template-container .scroll-prompt span {
     transition: none;
+  }
+
+  .birthday-template-container .hero-template-art,
+  .birthday-template-container .hero-back-button,
+  .birthday-template-container .hero-eyebrow,
+  .birthday-template-container .eyebrow-line,
+  .birthday-template-container .hero-title-word,
+  .birthday-template-container .hero-byline,
+  .birthday-template-container .hero-summary,
+  .birthday-template-container .scroll-prompt,
+  .birthday-template-container .hero-image-frame {
+    animation: none;
   }
 }

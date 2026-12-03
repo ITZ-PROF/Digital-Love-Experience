@@ -137,8 +137,9 @@ test('previews the filled birthday experience before showing payment details', (
   expect(screen.getByRole('heading', { name: 'Happy Birthday, Sam Recipient!' })).toBeInTheDocument();
   const preview = screen.getByRole('dialog', { name: 'Your birthday experience' });
   expect(preview.querySelector('.birthday-template-container')).toHaveClass('experience-color-green', 'experience-theme-light');
-  expect(preview.querySelector('.hero-image-frame')).toHaveAttribute('alt', 'Birthday celebration for Sam Recipient');
-  expect(preview.querySelector('.hero-image-frame')).toHaveAttribute('src', 'blob:experience-photo');
+  expect(preview.querySelector('.hero-image-frame')).toHaveClass('is-photo');
+  expect(preview.querySelector('.hero-image')).toHaveAttribute('alt', 'Birthday celebration for Sam Recipient');
+  expect(preview.querySelector('.hero-image')).toHaveAttribute('src', 'blob:experience-photo');
   expect(preview).toHaveTextContent(/With all my love,\s*Alex Creator/);
   expect(preview).toHaveTextContent('A personal DLE celebration made to honor the people and moments you love.');
   expect(screen.getByText('Happy birthday, Sam!', { selector: '.letter-content p' })).toBeInTheDocument();
