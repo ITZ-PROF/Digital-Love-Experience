@@ -50,8 +50,7 @@ export default function SharedExperiencePage() {
 
     const themeClass = `experience-color-${experience.selectedColor} experience-theme-${experience.themeMode}`;
 
-    return (
-        <BirthdayReveal className={themeClass} onOpen={music.start}>
+    const experiencePage = (
             <BirthdayTemplate1
                 className={themeClass}
                 data={{
@@ -71,7 +70,30 @@ export default function SharedExperiencePage() {
                     />
                 )}
             />
-            <MusicToggle state={music.state} onToggle={music.toggleMuted} />
+    );
+
+    // The "Make A Wish" reveal is for the recipient only. When the creator checks their own
+    // link they go straight to the page, with a "Play music" button instead of the tap.
+    if (experience.viewerIsCreator) {
+        return (
+            <>
+                {experiencePage}
+                {music.hasMusic && (
+                    <MusicToggle
+                        className={themeClass}
+                        state={music.state}
+                        onToggle={music.toggleMuted}
+                        onStart={() => music.start({ withGiftSound: false })}
+                    />
+                )}
+            </>
+        );
+    }
+
+    return (
+        <BirthdayReveal className={themeClass} onOpen={() => music.start()}>
+            {experiencePage}
+            <MusicToggle className={themeClass} state={music.state} onToggle={music.toggleMuted} />
         </BirthdayReveal>
     );
 }

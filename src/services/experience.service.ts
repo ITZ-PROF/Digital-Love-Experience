@@ -65,6 +65,8 @@ export type SharedExperience = Pick<
     | 'firstOpenedAt'
 > & {
     recipientReply?: RecipientReply | null;
+    /** True when the signed-in creator is viewing their own link: no "Make A Wish" reveal. */
+    viewerIsCreator?: boolean;
 };
 
 export interface RecipientReply {

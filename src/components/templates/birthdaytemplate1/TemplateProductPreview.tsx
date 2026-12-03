@@ -1,5 +1,4 @@
 import BirthdayTemplate1 from './BirthdayTemplate1';
-import BirthdayReveal from './BirthdayReveal';
 import MusicToggle from './MusicToggle';
 import RecipientReply from './RecipientReply';
 import { useBackgroundMusic } from './useBackgroundMusic';
@@ -24,15 +23,15 @@ interface TemplateProductPreviewProps {
 }
 
 /**
- * The template exactly as a recipient experiences it: the Make A Wish reveal, the gift
- * opening, music, the full page with a photo collage and the reply panel. It leaves out the
- * "create your own" ending, which only recipients see. Replies here are never sent.
+ * The template as the finished experience page: music, a photo collage and the reply panel.
+ * It leaves out the recipient-only parts: the "Make A Wish" reveal and the "create your own"
+ * ending. Music starts from a "Play music" button; replies here are never sent.
  */
 export default function TemplateProductPreview({ className, occasion, musicEnabled }: TemplateProductPreviewProps) {
   const music = useBackgroundMusic(musicEnabled, occasion);
 
   return (
-    <BirthdayReveal className={className} onOpen={music.start}>
+    <>
       <BirthdayTemplate1
         className={`template-picker-full-preview ${className}`}
         data={{
@@ -45,7 +44,14 @@ export default function TemplateProductPreview({ className, occasion, musicEnabl
         showBackButton={false}
         afterQuote={<RecipientReply token="" senderName="Thomas" reply={null} demo />}
       />
-      <MusicToggle state={music.state} onToggle={music.toggleMuted} />
-    </BirthdayReveal>
+      {music.hasMusic && (
+        <MusicToggle
+          className={className}
+          state={music.state}
+          onToggle={music.toggleMuted}
+          onStart={() => music.start({ withGiftSound: false })}
+        />
+      )}
+    </>
   );
 }

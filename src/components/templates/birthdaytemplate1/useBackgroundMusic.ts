@@ -18,21 +18,28 @@ export function useBackgroundMusic(enabled: boolean, occasion: string | null | u
   const [state, setState] = useState<MusicState>('off');
   const track = enabled ? getOccasionTrack(occasion) : undefined;
 
-  const start = useCallback(() => {
+  /**
+   * `withGiftSound`: the reveal's tap plays the gift-opening jingle and brings the music in
+   * after it. Without it (previews, the creator's own view) the music simply starts.
+   */
+  const start = useCallback(({ withGiftSound = true }: { withGiftSound?: boolean } = {}) => {
     if (!track || typeof Audio === 'undefined') return;
 
-    const jingle = new Audio(GIFT_OPEN_SOUND);
-    jingle.volume = 0.8;
-    jingle.play().catch(() => undefined);
+    if (withGiftSound) {
+      const jingle = new Audio(GIFT_OPEN_SOUND);
+      jingle.volume = 0.8;
+      jingle.play().catch(() => undefined);
+    }
 
     const music = musicRef.current ?? new Audio(track.src);
     musicRef.current = music;
     music.loop = true;
     music.volume = MUSIC_VOLUME;
-    music.muted = true;
+    music.muted = withGiftSound;
     music.play()
       .then(() => {
         setState('playing');
+        if (!withGiftSound) return;
         timerRef.current = window.setTimeout(() => {
           music.currentTime = 0;
           music.muted = false;
