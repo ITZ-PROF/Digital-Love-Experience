@@ -9,13 +9,17 @@ interface RecipientReplyProps {
   token: string;
   senderName: string;
   reply: Reply | null | undefined;
+  /** Preview mode: works the same on screen but never sends anything. */
+  demo?: boolean;
 }
 
 /** Lets the recipient send the creator a heart with an optional short thank-you note. */
-export default function RecipientReply({ token, senderName, reply }: RecipientReplyProps) {
+export default function RecipientReply({ token, senderName, reply: savedReply, demo = false }: RecipientReplyProps) {
   const headingId = useId();
   const noteId = useId();
   const [isEditing, setIsEditing] = useState(false);
+  const [demoReply, setDemoReply] = useState<Reply | null>(null);
+  const reply = demo ? demoReply : savedReply;
   const [message, setMessage] = useState(reply?.message ?? '');
   const [justSent, setJustSent] = useState(false);
   const { mutate: sendReply, isPending, error } = useSendExperienceReply(token);
@@ -23,6 +27,12 @@ export default function RecipientReply({ token, senderName, reply }: RecipientRe
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (demo) {
+      setDemoReply({ message: message.trim() || null, repliedAt: new Date().toISOString() });
+      setIsEditing(false);
+      setJustSent(true);
+      return;
+    }
     sendReply(message.trim(), {
       onSuccess: () => {
         setIsEditing(false);

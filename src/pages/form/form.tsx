@@ -11,7 +11,8 @@ import { useAuth } from '../../stores/authstore';
 import { toBirthdayTemplateData } from '../../utils/experienceTemplateData';
 import { GREETING_PRESETS, SIGNOFF_PRESETS } from '../../utils/letterPresets';
 import LetterLinePicker from './LetterLinePicker';
-import MusicPicker from './MusicPicker';
+import TemplateProductPreview from '../../components/templates/birthdaytemplate1/TemplateProductPreview';
+import { getOccasionTrack, toMusicKey } from '../../utils/occasionMusic';
 import GalleryPicker, { GalleryPhoto } from './GalleryPicker';
 import BirthdayTemplate1, {
   BirthdayTemplateData,
@@ -51,8 +52,6 @@ const THEME_COLORS = [
   { id: 'olive', name: 'Olive', preview: 'linear-gradient(135deg, #fbf6ef 0 42%, #666619 42% 62%, #a4a46f 62%)' },
 ];
 
-/** New experiences start with the classic birthday tune; creators can pick another or none. */
-const DEFAULT_MUSIC_KEY = 'happy-birthday';
 
 const TEMPLATES_BY_OCCASION: Record<string, TemplateOption[]> = {
   birthday: [
@@ -85,7 +84,7 @@ interface PersistedFormDraft {
   letterGreeting: string;
   letterSignoff: string;
   quoteText: string;
-  musicKey: string;
+  addMusic: boolean;
   templateKey: string;
   selectedColor: string;
   themeMode: string;
@@ -136,8 +135,8 @@ function readFormDraft(creatorId: string): PersistedFormDraft | null {
       letterGreeting: typeof draft.letterGreeting === 'string' ? draft.letterGreeting : '',
       letterSignoff: typeof draft.letterSignoff === 'string' ? draft.letterSignoff : '',
       quoteText: draft.quoteText,
-      // Drafts saved before music existed get the default tune.
-      musicKey: typeof draft.musicKey === 'string' ? draft.musicKey : DEFAULT_MUSIC_KEY,
+      // Music is on unless the creator said no (older drafts didn't have this choice).
+      addMusic: typeof draft.addMusic === 'boolean' ? draft.addMusic : true,
       templateKey: draft.templateKey,
       selectedColor: draft.selectedColor,
       themeMode: draft.themeMode,
@@ -164,8 +163,8 @@ export default function Form() {
   const [heartfeltMessage, setHeartfeltMessage] = useState(paymentReturn?.experience.heartfeltMessage ?? restoredDraft?.heartfeltMessage ?? '');
   const [letterGreeting, setLetterGreeting] = useState(paymentReturn?.experience.letterGreeting ?? restoredDraft?.letterGreeting ?? '');
   const [letterSignoff, setLetterSignoff] = useState(paymentReturn?.experience.letterSignoff ?? restoredDraft?.letterSignoff ?? '');
-  const [musicKey, setMusicKey] = useState(
-    paymentReturn ? paymentReturn.experience.musicKey ?? '' : restoredDraft?.musicKey ?? DEFAULT_MUSIC_KEY
+  const [addMusic, setAddMusic] = useState(
+    paymentReturn ? Boolean(paymentReturn.experience.musicKey) : restoredDraft?.addMusic ?? true
   );
   const [songLink, setSongLink] = useState(paymentReturn?.experience.quoteText ?? restoredDraft?.quoteText ?? '');
   const [templateKey, setTemplateKey] = useState(paymentReturn?.experience.templateKey ?? restoredDraft?.templateKey ?? '');
@@ -216,7 +215,6 @@ export default function Form() {
   };
   const availableTemplates = occasion === 'birthday' ? TEMPLATES_BY_OCCASION.birthday : [];
   const previewedTemplate = availableTemplates.find((template) => template.id === templateBeingPreviewed);
-  const PreviewTemplate = previewedTemplate?.component ?? BirthdayTemplate1;
 
   useEffect(() => {
     if (!creatorId) return;
@@ -241,7 +239,7 @@ export default function Form() {
         letterGreeting,
         letterSignoff,
         quoteText: songLink,
-        musicKey,
+        addMusic,
         templateKey,
         selectedColor,
         themeMode,
@@ -261,7 +259,7 @@ export default function Form() {
     letterGreeting,
     letterSignoff,
     milestone,
-    musicKey,
+    addMusic,
     occasion,
     paymentProvider,
     paymentReturn,
@@ -351,7 +349,7 @@ export default function Form() {
         letterGreeting,
         letterSignoff,
         quoteText: songLink,
-        musicKey,
+        musicKey: toMusicKey(addMusic, occasion),
         selectedColor,
         themeMode,
         paymentProvider,
@@ -504,7 +502,7 @@ export default function Form() {
     setLetterGreeting('');
     setLetterSignoff('');
     setSongLink('');
-    setMusicKey(DEFAULT_MUSIC_KEY);
+    setAddMusic(true);
     setTemplateKey('');
     setTemplateBeingPreviewed('');
     setSelectedColor('purple');
@@ -803,7 +801,28 @@ export default function Form() {
                     }}
                   />
 
-                  <MusicPicker value={musicKey} onChange={setMusicKey} />
+                  <fieldset className="music-choice">
+                    <legend className="color-palette-label">Add background music?</legend>
+                    <p className="music-choice-hint">
+                      {getOccasionTrack(occasion)
+                        ? 'We’ll play a cheerful, royalty-free track that suits the occasion, starting when your recipient opens the present.'
+                        : 'Music isn’t available for this occasion yet.'}
+                    </p>
+                    <div className="theme-toggle-row">
+                      {([true, false] as const).map((choice) => (
+                        <label className="radio-option" key={String(choice)}>
+                          <input
+                            type="radio"
+                            name="addMusic"
+                            checked={addMusic === choice}
+                            onChange={() => setAddMusic(choice)}
+                          />
+                          <span className="custom-radio-circle" aria-hidden="true" />
+                          <span>{choice ? 'Yes, add music' : 'No music'}</span>
+                        </label>
+                      ))}
+                    </div>
+                  </fieldset>
 
                   <fieldset className="color-picker-fieldset">
                     <legend className="color-palette-label">Choose a color palette</legend>
@@ -1002,10 +1021,12 @@ export default function Form() {
           >
             Close preview
           </button>
-          <PreviewTemplate
-            className={`template-picker-full-preview experience-color-${selectedColor} experience-theme-${themeMode}`}
-            showCreateCta={false}
-            onBack={() => setShowTemplatePreview(false)}
+          {/* Shows the template exactly as recipients get it (reveal, gift opening, music, photos,
+              reply), minus the "create your own" ending that only recipients see. */}
+          <TemplateProductPreview
+            className={`experience-color-${selectedColor} experience-theme-${themeMode}`}
+            occasion={occasion}
+            musicEnabled={addMusic}
           />
           <footer className="template-preview-footer">
             <div>

@@ -45,3 +45,14 @@ test('shows a sent reply and lets the recipient edit it', () => {
     expect(screen.getByLabelText('Thank-you note (optional)')).toHaveValue('You made my day');
     expect(screen.getByRole('button', { name: 'Update my reply ♥' })).toBeInTheDocument();
 });
+
+test('in preview mode it shows the sent state without sending anything', () => {
+    render(<RecipientReply token="" senderName="Thomas" reply={null} demo />);
+
+    fireEvent.change(screen.getByLabelText('Thank-you note (optional)'), { target: { value: 'Lovely!' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Send love ♥' }));
+
+    expect(mockSendReply).not.toHaveBeenCalled();
+    expect(screen.getByRole('heading', { name: 'Love sent to Thomas' })).toBeInTheDocument();
+    expect(screen.getByText('“Lovely!”')).toBeInTheDocument();
+});

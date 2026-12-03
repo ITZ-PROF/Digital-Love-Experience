@@ -18,7 +18,7 @@ export default function SharedExperiencePage() {
     const { token = '' } = useParams();
     const navigate = useNavigate();
     const { data: experience, isPending, error, refetch } = useSharedExperience(token);
-    const music = useBackgroundMusic(experience?.musicKey);
+    const music = useBackgroundMusic(Boolean(experience?.musicKey), experience?.occasion);
 
     if (isPending) return <LoadingPage />;
 
