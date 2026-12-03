@@ -1,4 +1,4 @@
-import { CSSProperties, Fragment, RefObject, useEffect, useRef } from 'react';
+import { CSSProperties, Fragment, ReactNode, RefObject, useEffect, useRef } from 'react';
 import './birthdayTemplate1.css';
 import confettiArt from '../../../assets/confetti.png';
 import templateImage from '../../../assets/templateimage.svg';
@@ -66,6 +66,8 @@ export interface BirthdayTemplateProps {
   showCreateCta?: boolean;
   /** Hidden on shared links: a recipient has nowhere to go "back" to. */
   showBackButton?: boolean;
+  /** Extra section placed after the quote, e.g. the recipient's reply on a shared link. */
+  afterQuote?: ReactNode;
 }
 
 const SAMPLE_DATA: BirthdayTemplateData = {
@@ -101,6 +103,7 @@ function BirthdayTemplate1({
   data,
   showCreateCta = true,
   showBackButton = true,
+  afterQuote,
 }: BirthdayTemplateProps) {
   const content: BirthdayTemplateData = {
     ...SAMPLE_DATA,
@@ -222,6 +225,8 @@ function BirthdayTemplate1({
           </blockquote>
         </section>
       )}
+
+      {afterQuote}
 
       {showCreateCta && (
         <section className="birthday-footer" data-reveal>

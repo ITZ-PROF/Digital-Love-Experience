@@ -129,6 +129,19 @@ test('back button returns to the previous page when there is in-app history', as
   expect(mockNavigate).toHaveBeenCalledWith(-1);
 });
 
+test("shows the recipient's heart and thank-you note on the experience card", async () => {
+  jest.spyOn(experienceService, 'listExperienceDrafts').mockResolvedValue([{
+    ...activeExperience,
+    recipientReplyAt: '2026-12-04T10:00:00.000Z',
+    recipientReplyMessage: 'This made my whole year!',
+  }]);
+
+  renderDashboard();
+
+  expect(await screen.findByText(/Sam sent you love/)).toBeInTheDocument();
+  expect(screen.getByText('“This made my whole year!”')).toBeInTheDocument();
+});
+
 test('mobile tabs switch between active and expired experiences', async () => {
   jest.spyOn(experienceService, 'listExperienceDrafts').mockResolvedValue([activeExperience, expiredExperience]);
 

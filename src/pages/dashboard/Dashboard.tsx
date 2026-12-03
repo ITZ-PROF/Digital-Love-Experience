@@ -177,6 +177,16 @@ function ExperienceCard({ experience }: ExperienceCardProps) {
             expiryLabel
           )}
         </p>
+        {experience.recipientReplyAt && (
+          <div className="experience-card-reply" role="note">
+            <p className="experience-card-reply-title">
+              <span aria-hidden="true">♥</span> {experience.recipientName || 'Your recipient'} sent you love
+            </p>
+            {experience.recipientReplyMessage && (
+              <blockquote className="experience-card-reply-message">“{experience.recipientReplyMessage}”</blockquote>
+            )}
+          </div>
+        )}
       </div>
       <div className="experience-card-actions">
         <div className="experience-card-primary-actions">

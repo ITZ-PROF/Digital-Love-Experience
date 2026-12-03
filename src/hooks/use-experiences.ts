@@ -9,6 +9,8 @@ import {
     initializeExperiencePayment,
     listExperienceDrafts,
     savePendingPaystackContext,
+    sendExperienceReply,
+    SharedExperience,
     uploadExperienceImage,
     verifyPaystackCallback,
 } from '../services/experience.service';
@@ -92,6 +94,20 @@ export const useDeleteExperience = () => {
         onSuccess: (_data, id) => {
             queryClient.removeQueries({ queryKey: experienceKeys.detail(id) });
             return queryClient.invalidateQueries({ queryKey: experienceKeys.all });
+        },
+    });
+};
+
+/** The recipient's heart + note; updates the cached shared experience so the page shows it as sent. */
+export const useSendExperienceReply = (token: string) => {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: (message: string) => sendExperienceReply(token, message),
+        onSuccess: (reply) => {
+            queryClient.setQueryData<SharedExperience>(
+                experienceKeys.shared(token),
+                (current) => (current ? { ...current, recipientReply: reply } : current)
+            );
         },
     });
 };

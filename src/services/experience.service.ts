@@ -31,6 +31,9 @@ export interface Experience {
     activatedAt?: string | null;
     /** First time the recipient opened the shared link; the letter is dated from this. */
     firstOpenedAt?: string | null;
+    /** The recipient's heart (and optional thank-you note), if they've sent one. */
+    recipientReplyAt?: string | null;
+    recipientReplyMessage?: string | null;
     createdAt: string;
     updatedAt: string;
 }
@@ -52,7 +55,14 @@ export type SharedExperience = Pick<
     | 'createdAt'
     | 'activatedAt'
     | 'firstOpenedAt'
->;
+> & {
+    recipientReply?: RecipientReply | null;
+};
+
+export interface RecipientReply {
+    message: string | null;
+    repliedAt: string;
+}
 
 export type ExperienceDraftInput = Pick<
     Experience,
@@ -209,6 +219,15 @@ export async function verifyPaystackCallback(reference: string): Promise<Paystac
         { reference }
     );
     return response.data.data;
+}
+
+/** Sends (or replaces) the recipient's heart with an optional thank-you note. */
+export async function sendExperienceReply(token: string, message: string): Promise<RecipientReply> {
+    const response = await api.post<{ status: string; data: { reply: RecipientReply } }>(
+        `/experiences/share/${encodeURIComponent(token)}/reply`,
+        { message }
+    );
+    return response.data.data.reply;
 }
 
 export async function getSharedExperience(token: string): Promise<SharedExperience> {

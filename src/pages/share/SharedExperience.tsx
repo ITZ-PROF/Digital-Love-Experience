@@ -1,6 +1,7 @@
 import { useNavigate, useParams } from 'react-router-dom';
 import BirthdayTemplate1 from '../../components/templates/birthdaytemplate1/BirthdayTemplate1';
 import BirthdayReveal from '../../components/templates/birthdaytemplate1/BirthdayReveal';
+import RecipientReply from '../../components/templates/birthdaytemplate1/RecipientReply';
 import LoadingPage from '../../components/loadingpage/loader';
 import { useSharedExperience } from '../../hooks/use-experiences';
 import { getApiErrorMessage } from '../../utils/apiError';
@@ -59,6 +60,13 @@ export default function SharedExperiencePage() {
                 }}
                 onCreateExperience={() => navigate('/')}
                 showBackButton={false}
+                afterQuote={(
+                    <RecipientReply
+                        token={token}
+                        senderName={experience.creatorName || 'them'}
+                        reply={experience.recipientReply}
+                    />
+                )}
             />
         </BirthdayReveal>
     );
