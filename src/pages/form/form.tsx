@@ -12,6 +12,7 @@ import { toBirthdayTemplateData } from '../../utils/experienceTemplateData';
 import { GREETING_PRESETS, SIGNOFF_PRESETS } from '../../utils/letterPresets';
 import LetterLinePicker from './LetterLinePicker';
 import MusicPicker from './MusicPicker';
+import GalleryPicker, { GalleryPhoto } from './GalleryPicker';
 import BirthdayTemplate1, {
   BirthdayTemplateData,
 } from '../../components/templates/birthdaytemplate1/BirthdayTemplate1';
@@ -172,6 +173,9 @@ export default function Form() {
   const [selectedColor, setSelectedColor] = useState(paymentReturn?.experience.selectedColor ?? restoredDraft?.selectedColor ?? 'purple');
   const [themeMode, setThemeMode] = useState(paymentReturn?.experience.themeMode ?? restoredDraft?.themeMode ?? 'dark');
   const [heroImageFile, setHeroImageFile] = useState<File | null>(null);
+  const [galleryPhotos, setGalleryPhotos] = useState<GalleryPhoto[]>([]);
+  const galleryPhotosRef = useRef<GalleryPhoto[]>([]);
+  galleryPhotosRef.current = galleryPhotos;
   const [heroImagePreviewUrl, setHeroImagePreviewUrl] = useState(paymentReturn?.experience.heroImageUrl ?? '');
   const [fieldErrors, setFieldErrors] = useState<ExperienceFormErrors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -208,6 +212,7 @@ export default function Form() {
     selectedColor,
     themeMode,
     heroImageFile,
+    galleryImageFiles: galleryPhotos.map((photo) => photo.file),
   };
   const availableTemplates = occasion === 'birthday' ? TEMPLATES_BY_OCCASION.birthday : [];
   const previewedTemplate = availableTemplates.find((template) => template.id === templateBeingPreviewed);
@@ -268,6 +273,11 @@ export default function Form() {
     templateKey,
     themeMode,
   ]);
+
+  // Free the gallery thumbnails' object URLs when leaving the form.
+  useEffect(() => () => {
+    galleryPhotosRef.current.forEach((photo) => URL.revokeObjectURL(photo.previewUrl));
+  }, []);
 
   useEffect(() => {
     if (!heroImagePreviewUrl) return;
@@ -347,6 +357,7 @@ export default function Form() {
         paymentProvider,
       },
       heroImageFile,
+      galleryImageFiles: galleryPhotos.map((photo) => photo.file),
     });
     setSavedExperienceId(experience.id);
     return experience.id;
@@ -372,6 +383,7 @@ export default function Form() {
       occasion,
       milestone,
       heroImageUrl: heroImagePreviewUrl || undefined,
+      galleryImageUrls: galleryPhotos.map((photo) => photo.previewUrl),
       heartfeltMessage,
       letterGreeting,
       letterSignoff,
@@ -499,6 +511,8 @@ export default function Form() {
     setThemeMode('dark');
     setHeroImageFile(null);
     setHeroImagePreviewUrl('');
+    galleryPhotos.forEach((photo) => URL.revokeObjectURL(photo.previewUrl));
+    setGalleryPhotos([]);
     setFieldErrors({});
     setSavedExperienceId('');
     setPreviewUrl('');
@@ -764,6 +778,18 @@ export default function Form() {
                       </div>
                     )}
                   </fieldset>
+
+                  <GalleryPicker
+                    photos={galleryPhotos}
+                    error={fieldErrors.galleryImageFiles}
+                    onChange={setGalleryPhotos}
+                    onError={(message) => setFieldErrors((current) => {
+                      const next = { ...current };
+                      if (message) next.galleryImageFiles = message;
+                      else delete next.galleryImageFiles;
+                      return next;
+                    })}
+                  />
 
                   <InputField
                     label="Send an inspirational quote(optional)"

@@ -14,6 +14,10 @@ export interface Experience {
     templateKey: string;
     heroImagePath: string | null;
     heroImageUrl?: string;
+    /** Up to 6 extra "Our moments" photos (storage paths). */
+    galleryImagePaths?: string[];
+    /** Short-lived view links for the gallery photos, in order. */
+    galleryImageUrls?: string[];
     heartfeltMessage: string;
     /** Optional; "{name}" is replaced with the recipient's name. */
     letterGreeting?: string | null;
@@ -48,6 +52,7 @@ export type SharedExperience = Pick<
     | 'milestone'
     | 'templateKey'
     | 'heroImageUrl'
+    | 'galleryImageUrls'
     | 'heartfeltMessage'
     | 'letterGreeting'
     | 'letterSignoff'
@@ -85,6 +90,7 @@ export type ExperienceDraftInput = Pick<
     letterSignoff?: string;
     musicKey?: string;
     heroImagePath?: string;
+    galleryImagePaths?: string[];
     paymentPhone?: string | null;
 };
 

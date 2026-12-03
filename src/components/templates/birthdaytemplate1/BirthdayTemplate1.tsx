@@ -1,5 +1,6 @@
 import { CSSProperties, Fragment, ReactNode, RefObject, useEffect, useRef } from 'react';
 import './birthdayTemplate1.css';
+import MomentsGallery, { GalleryImage } from './MomentsGallery';
 import confettiArt from '../../../assets/confetti.png';
 import templateImage from '../../../assets/templateimage.svg';
 import { useNavigate } from 'react-router-dom';
@@ -49,6 +50,8 @@ export interface BirthdayTemplateData {
   letterGreeting: string;
   letterParagraphs: string[];
   letterSignoff: string;
+  /** Extra "Our moments" photos shown after the letter; empty hides the section. */
+  galleryImages: GalleryImage[];
   quoteText: string;
   quoteAuthor: string;
   closingKicker: string;
@@ -85,6 +88,7 @@ const SAMPLE_DATA: BirthdayTemplateData = {
     'Watching you grow, achieve your dreams, and navigate the world with such grace has been the greatest privilege of my life. You inspire me to be better every single day.',
   ],
   letterSignoff: 'With all my love and admiration,',
+  galleryImages: [],
   quoteText: 'The more you praise and celebrate your life, the more there is in life to celebrate.',
   quoteAuthor: 'Oprah Winfrey',
   closingKicker: 'Want to surprise someone special?',
@@ -121,6 +125,7 @@ function BirthdayTemplate1({
     letterGreeting,
     letterParagraphs,
     letterSignoff,
+    galleryImages,
     quoteText,
     quoteAuthor,
     closingKicker,
@@ -209,6 +214,8 @@ function BirthdayTemplate1({
           </div>
         </article>
       </section>
+
+      <MomentsGallery images={galleryImages} />
 
       {quoteText && (
         <section className="quote-section" aria-labelledby="birthday-quote" data-reveal>

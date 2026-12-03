@@ -9,6 +9,7 @@ type ExperienceTemplateSource = Pick<
     | 'occasion'
     | 'milestone'
     | 'heroImageUrl'
+    | 'galleryImageUrls'
     | 'heartfeltMessage'
     | 'letterGreeting'
     | 'letterSignoff'
@@ -58,6 +59,10 @@ export function toBirthdayTemplateData(
         letterGreeting: formatLetterLine(experience.letterGreeting, DEFAULT_GREETING, recipientName),
         letterParagraphs: message ? message.split(/\n{2,}/).filter(Boolean) : ['A message made with love.'],
         letterSignoff: formatLetterLine(experience.letterSignoff, DEFAULT_SIGNOFF, recipientName),
+        galleryImages: (experience.galleryImageUrls ?? []).map((url, index) => ({
+            url,
+            alt: `Memory ${index + 1} with ${recipientName}`,
+        })),
         quoteText: experience.quoteText || '',
         quoteAuthor: '',
         closingTitle: `A special moment made for ${recipientName}.`,
