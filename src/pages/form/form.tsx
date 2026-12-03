@@ -11,6 +11,7 @@ import { useAuth } from '../../stores/authstore';
 import { toBirthdayTemplateData } from '../../utils/experienceTemplateData';
 import { GREETING_PRESETS, SIGNOFF_PRESETS } from '../../utils/letterPresets';
 import LetterLinePicker from './LetterLinePicker';
+import MusicPicker from './MusicPicker';
 import BirthdayTemplate1, {
   BirthdayTemplateData,
 } from '../../components/templates/birthdaytemplate1/BirthdayTemplate1';
@@ -49,6 +50,9 @@ const THEME_COLORS = [
   { id: 'olive', name: 'Olive', preview: 'linear-gradient(135deg, #fbf6ef 0 42%, #666619 42% 62%, #a4a46f 62%)' },
 ];
 
+/** New experiences start with the classic birthday tune; creators can pick another or none. */
+const DEFAULT_MUSIC_KEY = 'happy-birthday';
+
 const TEMPLATES_BY_OCCASION: Record<string, TemplateOption[]> = {
   birthday: [
     {
@@ -80,6 +84,7 @@ interface PersistedFormDraft {
   letterGreeting: string;
   letterSignoff: string;
   quoteText: string;
+  musicKey: string;
   templateKey: string;
   selectedColor: string;
   themeMode: string;
@@ -130,6 +135,8 @@ function readFormDraft(creatorId: string): PersistedFormDraft | null {
       letterGreeting: typeof draft.letterGreeting === 'string' ? draft.letterGreeting : '',
       letterSignoff: typeof draft.letterSignoff === 'string' ? draft.letterSignoff : '',
       quoteText: draft.quoteText,
+      // Drafts saved before music existed get the default tune.
+      musicKey: typeof draft.musicKey === 'string' ? draft.musicKey : DEFAULT_MUSIC_KEY,
       templateKey: draft.templateKey,
       selectedColor: draft.selectedColor,
       themeMode: draft.themeMode,
@@ -156,6 +163,9 @@ export default function Form() {
   const [heartfeltMessage, setHeartfeltMessage] = useState(paymentReturn?.experience.heartfeltMessage ?? restoredDraft?.heartfeltMessage ?? '');
   const [letterGreeting, setLetterGreeting] = useState(paymentReturn?.experience.letterGreeting ?? restoredDraft?.letterGreeting ?? '');
   const [letterSignoff, setLetterSignoff] = useState(paymentReturn?.experience.letterSignoff ?? restoredDraft?.letterSignoff ?? '');
+  const [musicKey, setMusicKey] = useState(
+    paymentReturn ? paymentReturn.experience.musicKey ?? '' : restoredDraft?.musicKey ?? DEFAULT_MUSIC_KEY
+  );
   const [songLink, setSongLink] = useState(paymentReturn?.experience.quoteText ?? restoredDraft?.quoteText ?? '');
   const [templateKey, setTemplateKey] = useState(paymentReturn?.experience.templateKey ?? restoredDraft?.templateKey ?? '');
   const [templateBeingPreviewed, setTemplateBeingPreviewed] = useState('');
@@ -226,6 +236,7 @@ export default function Form() {
         letterGreeting,
         letterSignoff,
         quoteText: songLink,
+        musicKey,
         templateKey,
         selectedColor,
         themeMode,
@@ -245,6 +256,7 @@ export default function Form() {
     letterGreeting,
     letterSignoff,
     milestone,
+    musicKey,
     occasion,
     paymentProvider,
     paymentReturn,
@@ -329,6 +341,7 @@ export default function Form() {
         letterGreeting,
         letterSignoff,
         quoteText: songLink,
+        musicKey,
         selectedColor,
         themeMode,
         paymentProvider,
@@ -479,6 +492,7 @@ export default function Form() {
     setLetterGreeting('');
     setLetterSignoff('');
     setSongLink('');
+    setMusicKey(DEFAULT_MUSIC_KEY);
     setTemplateKey('');
     setTemplateBeingPreviewed('');
     setSelectedColor('purple');
@@ -762,6 +776,8 @@ export default function Form() {
                       clearFieldError('quoteText');
                     }}
                   />
+
+                  <MusicPicker value={musicKey} onChange={setMusicKey} />
 
                   <fieldset className="color-picker-fieldset">
                     <legend className="color-palette-label">Choose a color palette</legend>

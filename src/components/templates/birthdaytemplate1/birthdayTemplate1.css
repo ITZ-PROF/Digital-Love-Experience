@@ -21,6 +21,9 @@
   width: 100%;
   min-height: 100vh;
   overflow-x: hidden;
+  /* clip (not just hidden) so phones can't pan sideways to the off-edge confetti art. */
+  overflow-x: clip;
+  overflow-wrap: anywhere;
   background: var(--birthday-paper);
   color: var(--birthday-ink);
   font-family: var(--font-primary);
@@ -262,6 +265,8 @@
 
 .birthday-template-container .letter-section {
   display: grid;
+  /* minmax(0, 1fr): long words in the message must wrap, not stretch the card off-screen. */
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
   width: 100%;
   min-height: clamp(460px, 68.5vw, 987px);
@@ -271,6 +276,8 @@
 
 .birthday-template-container .letter-card {
   width: min(70.3vw, 1012px);
+  max-width: 100%;
+  min-width: 0;
   min-height: min(47.4vw, 683px);
   padding: clamp(24px, 4.5vw, 65px);
   border-radius: 7px;
@@ -283,8 +290,9 @@
 .birthday-template-container .letter-meta {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: 12px;
+  gap: 8px 12px;
   color: var(--birthday-muted);
   font-size: 14px;
 }
@@ -293,12 +301,14 @@
   display: inline-flex;
   align-items: center;
   gap: 14px;
+  min-width: 0;
   color: var(--birthday-ink);
   font-size: 16px;
   font-weight: 600;
 }
 
 .birthday-template-container .letter-initial {
+  flex: none;
   display: inline-grid;
   place-items: center;
   width: 22px;

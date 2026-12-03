@@ -19,6 +19,8 @@ export interface Experience {
     letterGreeting?: string | null;
     letterSignoff?: string | null;
     quoteText: string | null;
+    /** Built-in tune key (see utils/birthdayTunes); null = no music. */
+    musicKey?: string | null;
     selectedColor: string;
     themeMode: string;
     paymentPhone: string | null;
@@ -50,6 +52,7 @@ export type SharedExperience = Pick<
     | 'letterGreeting'
     | 'letterSignoff'
     | 'quoteText'
+    | 'musicKey'
     | 'selectedColor'
     | 'themeMode'
     | 'createdAt'
@@ -80,6 +83,7 @@ export type ExperienceDraftInput = Pick<
     milestone?: string;
     letterGreeting?: string;
     letterSignoff?: string;
+    musicKey?: string;
     heroImagePath?: string;
     paymentPhone?: string | null;
 };
