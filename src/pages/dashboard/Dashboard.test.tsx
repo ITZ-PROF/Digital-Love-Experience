@@ -129,6 +129,46 @@ test('back button returns to the previous page when there is in-app history', as
   expect(mockNavigate).toHaveBeenCalledWith(-1);
 });
 
+test('shows recipient replies stacked in the Replies tab, not on the experience cards', async () => {
+  jest.spyOn(experienceService, 'listExperienceDrafts').mockResolvedValue([
+    {
+      ...activeExperience,
+      recipientReplyAt: '2026-12-04T10:00:00.000Z',
+      recipientReplyMessage: 'This made my whole year!',
+    },
+    {
+      ...expiredExperience,
+      recipientReplyAt: '2026-12-05T10:00:00.000Z',
+      recipientReplyMessage: null,
+    },
+  ]);
+
+  renderDashboard();
+
+  await screen.findByRole('heading', { level: 1, name: 'Active Experiences' });
+  expect(screen.queryByText('“This made my whole year!”')).not.toBeInTheDocument();
+
+  fireEvent.click(screen.getByRole('button', { name: 'Replies (2)' }));
+  expect(screen.getByRole('heading', { level: 1, name: 'Replies' })).toBeInTheDocument();
+
+  const items = within(screen.getByRole('list', { name: 'Replies from recipients' })).getAllByRole('listitem');
+  expect(items).toHaveLength(2);
+  // Newest first: Taylor's heart-only reply, then Sam's note.
+  expect(items[0]).toHaveTextContent('Taylor sent you love');
+  expect(items[0]).toHaveTextContent('Sent you a heart.');
+  expect(items[1]).toHaveTextContent('Sam sent you love');
+  expect(items[1]).toHaveTextContent('“This made my whole year!”');
+});
+
+test('shows an empty state when nobody has replied yet', async () => {
+  jest.spyOn(experienceService, 'listExperienceDrafts').mockResolvedValue([activeExperience]);
+
+  renderDashboard();
+
+  fireEvent.click(await screen.findByRole('button', { name: 'Replies (0)' }));
+  expect(screen.getByRole('heading', { name: 'No replies yet' })).toBeInTheDocument();
+});
+
 test('mobile tabs switch between active and expired experiences', async () => {
   jest.spyOn(experienceService, 'listExperienceDrafts').mockResolvedValue([activeExperience, expiredExperience]);
 

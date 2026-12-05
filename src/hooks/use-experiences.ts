@@ -9,6 +9,8 @@ import {
     initializeExperiencePayment,
     listExperienceDrafts,
     savePendingPaystackContext,
+    sendExperienceReply,
+    SharedExperience,
     uploadExperienceImage,
     verifyPaystackCallback,
 } from '../services/experience.service';
@@ -52,32 +54,45 @@ export const usePaystackVerification = (reference: string) => useQuery({
 /* ---------------------------------- Mutations ---------------------------------- */
 
 interface SaveExperienceDraftInput {
-    draft: Omit<ExperienceDraftInput, 'heroImagePath'>;
+    draft: Omit<ExperienceDraftInput, 'heroImagePath' | 'galleryImagePaths'>;
     heroImageFile?: File | null;
+    galleryImageFiles?: File[];
 }
 
 /**
- * Uploads the optional hero image, then creates the draft. If creating the draft fails,
- * the uploaded image is deleted so no orphaned files are left in storage.
+ * Uploads the optional hero image and gallery photos, then creates the draft. If anything
+ * fails, every image uploaded so far is deleted so no orphaned files are left in storage.
  */
 export const useSaveExperienceDraft = () => {
     const queryClient = useQueryClient();
     return useMutation({
-        mutationFn: async ({ draft, heroImageFile }: SaveExperienceDraftInput) => {
-            let heroImagePath: string | undefined;
+        mutationFn: async ({ draft, heroImageFile, galleryImageFiles = [] }: SaveExperienceDraftInput) => {
+            const uploadedPaths: string[] = [];
+            const upload = async (file: File) => {
+                const path = await uploadExperienceImage(file);
+                uploadedPaths.push(path);
+                return path;
+            };
             try {
-                if (heroImageFile) {
-                    heroImagePath = await uploadExperienceImage(heroImageFile);
+                const heroImagePath = heroImageFile ? await upload(heroImageFile) : undefined;
+                // One at a time keeps mobile uploads reliable and within the upload rate limit.
+                const galleryImagePaths: string[] = [];
+                for (const file of galleryImageFiles) {
+                    galleryImagePaths.push(await upload(file));
                 }
-                return await createExperienceDraft({ ...draft, ...(heroImagePath ? { heroImagePath } : {}) });
+                return await createExperienceDraft({
+                    ...draft,
+                    ...(heroImagePath ? { heroImagePath } : {}),
+                    ...(galleryImagePaths.length ? { galleryImagePaths } : {}),
+                });
             } catch (error) {
-                if (heroImagePath) {
+                await Promise.all(uploadedPaths.map(async (path) => {
                     try {
-                        await deleteExperienceImage(heroImagePath);
+                        await deleteExperienceImage(path);
                     } catch (cleanupError) {
                         console.error('Unable to remove the unreferenced experience image:', cleanupError);
                     }
-                }
+                }));
                 throw error;
             }
         },
@@ -92,6 +107,20 @@ export const useDeleteExperience = () => {
         onSuccess: (_data, id) => {
             queryClient.removeQueries({ queryKey: experienceKeys.detail(id) });
             return queryClient.invalidateQueries({ queryKey: experienceKeys.all });
+        },
+    });
+};
+
+/** The recipient's heart + note; updates the cached shared experience so the page shows it as sent. */
+export const useSendExperienceReply = (token: string) => {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: (message: string) => sendExperienceReply(token, message),
+        onSuccess: (reply) => {
+            queryClient.setQueryData<SharedExperience>(
+                experienceKeys.shared(token),
+                (current) => (current ? { ...current, recipientReply: reply } : current)
+            );
         },
     });
 };

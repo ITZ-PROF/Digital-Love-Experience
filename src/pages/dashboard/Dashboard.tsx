@@ -280,12 +280,66 @@ function getLoadError(error: unknown): string {
   return getApiErrorMessage(error, 'We could not load your experiences. Please try again.');
 }
 
+type DashboardView = 'active' | 'expired' | 'replies';
+
+const VIEW_HEADINGS: Record<DashboardView, { title: string; intro: string }> = {
+  active: { title: 'Active Experiences', intro: 'Manage, share, and preview your current experiences.' },
+  expired: { title: 'Expired Experiences', intro: 'Revive an expired experience with a new payment.' },
+  replies: { title: 'Replies', intro: 'Hearts and thank-you notes from the people you surprised.' },
+};
+
+/** Recipients' hearts and notes, stacked newest first. */
+function RepliesList({ replies }: { replies: Experience[] }) {
+  if (replies.length === 0) {
+    return (
+      <section className="dashboard-empty" aria-labelledby="dashboard-empty-title">
+        <div className="dashboard-empty-heart" aria-hidden="true">♥</div>
+        <h2 id="dashboard-empty-title">No replies yet</h2>
+        <p>When someone opens your gift and sends you love, their heart and note will appear here.</p>
+      </section>
+    );
+  }
+
+  return (
+    <ol className="dashboard-replies" aria-label="Replies from recipients">
+      {replies.map((experience) => {
+        const repliedAt = new Date(experience.recipientReplyAt ?? '');
+        const recipient = experience.recipientName || 'Your recipient';
+        return (
+          <li key={experience.id} className="dashboard-reply">
+            <span className="dashboard-reply-heart" aria-hidden="true">♥</span>
+            <div className="dashboard-reply-body">
+              <div className="dashboard-reply-meta">
+                <p className="dashboard-reply-from">{recipient} sent you love</p>
+                <time dateTime={repliedAt.toISOString()}>
+                  {repliedAt.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}
+                </time>
+              </div>
+              {experience.recipientReplyMessage ? (
+                <blockquote className="dashboard-reply-message">“{experience.recipientReplyMessage}”</blockquote>
+              ) : (
+                <p className="dashboard-reply-message is-heart-only">Sent you a heart.</p>
+              )}
+              <Link
+                className="dashboard-reply-link"
+                to={`/experiences/${encodeURIComponent(experience.id)}/preview`}
+              >
+                View the experience for {recipient}
+              </Link>
+            </div>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
 export default function Dashboard() {
   const user = useAuth((state) => state.user);
   const navigate = useNavigate();
   const { data: experiences = [], isPending, error, refetch } = useExperiences(user?.id);
   const [logoutError, setLogoutError] = useState('');
-  const [experienceView, setExperienceView] = useState<'active' | 'expired'>('active');
+  const [experienceView, setExperienceView] = useState<DashboardView>('active');
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const location = useLocation();
 
@@ -301,6 +355,11 @@ export default function Dashboard() {
   const activeExperiences = experiences.filter((experience) => experience.status !== 'EXPIRED');
   const expiredExperiences = experiences.filter((experience) => experience.status === 'EXPIRED');
   const visibleExperiences = experienceView === 'active' ? activeExperiences : expiredExperiences;
+  // Newest replies first.
+  const replies = experiences
+    .filter((experience) => experience.recipientReplyAt)
+    .sort((a, b) => Date.parse(b.recipientReplyAt ?? '') - Date.parse(a.recipientReplyAt ?? ''));
+  const heading = VIEW_HEADINGS[experienceView];
 
   const handleLogout = async () => {
     setLogoutError('');
@@ -353,6 +412,20 @@ export default function Dashboard() {
           <span>Expired Experiences</span>
         </span>
         <span className="dashboard-sidebar-count">{expiredExperiences.length}</span>
+      </button>
+      <button
+        type="button"
+        className={`dashboard-sidebar-link ${experienceView === 'replies' ? 'is-selected' : ''}`}
+        aria-current={experienceView === 'replies' ? 'page' : undefined}
+        onClick={() => setExperienceView('replies')}
+      >
+        <span className="dashboard-sidebar-link-main">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+          </svg>
+          <span>Replies</span>
+        </span>
+        <span className="dashboard-sidebar-count">{replies.length}</span>
       </button>
     </>
   );
@@ -482,15 +555,19 @@ export default function Dashboard() {
             >
               Expired ({expiredExperiences.length})
             </button>
+            <button
+              type="button"
+              className={experienceView === 'replies' ? 'is-selected' : ''}
+              aria-current={experienceView === 'replies' ? 'page' : undefined}
+              onClick={() => setExperienceView('replies')}
+            >
+              Replies ({replies.length})
+            </button>
           </nav>
           <div className="dashboard-header">
             <div className="dashboard-heading">
-              <h1>{experienceView === 'active' ? 'Active Experiences' : 'Expired Experiences'}</h1>
-              <p className="dashboard-intro">
-                {experienceView === 'active'
-                  ? 'Manage, share, and preview your current experiences.'
-                  : 'Revive an expired experience with a new payment.'}
-              </p>
+              <h1>{heading.title}</h1>
+              <p className="dashboard-intro">{heading.intro}</p>
             </div>
           </div>
 
@@ -504,6 +581,8 @@ export default function Dashboard() {
                 Try again
               </button>
             </section>
+          ) : experienceView === 'replies' ? (
+            <RepliesList replies={replies} />
           ) : visibleExperiences.length > 0 ? (
             <section aria-label={experienceView === 'active' ? 'Active experiences' : 'Expired experiences'}>
               <div className="dashboard-gallery">

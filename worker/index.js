@@ -29,8 +29,13 @@ async function proxyToBackend(request, env) {
         const value = request.headers.get(name);
         if (value) headers.set(name, value);
     }
+    // The backend only sees Cloudflare's address, shared by every visitor. Forward the real one,
+    // with the shared secret that tells the backend this header came from us (rate limits use it).
     const clientIp = request.headers.get('cf-connecting-ip');
-    if (clientIp) headers.set('x-client-ip', clientIp);
+    if (clientIp && env.PROXY_SHARED_SECRET) {
+        headers.set('x-client-ip', clientIp);
+        headers.set('x-proxy-secret', env.PROXY_SHARED_SECRET);
+    }
 
     const hasBody = !['GET', 'HEAD'].includes(request.method);
 

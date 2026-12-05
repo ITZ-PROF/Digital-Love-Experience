@@ -1,6 +1,9 @@
 import { useNavigate, useParams } from 'react-router-dom';
 import BirthdayTemplate1 from '../../components/templates/birthdaytemplate1/BirthdayTemplate1';
 import BirthdayReveal from '../../components/templates/birthdaytemplate1/BirthdayReveal';
+import RecipientReply from '../../components/templates/birthdaytemplate1/RecipientReply';
+import MusicToggle from '../../components/templates/birthdaytemplate1/MusicToggle';
+import { useBackgroundMusic } from '../../components/templates/birthdaytemplate1/useBackgroundMusic';
 import LoadingPage from '../../components/loadingpage/loader';
 import { useSharedExperience } from '../../hooks/use-experiences';
 import { getApiErrorMessage } from '../../utils/apiError';
@@ -15,6 +18,7 @@ export default function SharedExperiencePage() {
     const { token = '' } = useParams();
     const navigate = useNavigate();
     const { data: experience, isPending, error, refetch } = useSharedExperience(token);
+    const music = useBackgroundMusic(Boolean(experience?.musicKey), experience?.occasion);
 
     if (isPending) return <LoadingPage />;
 
@@ -46,14 +50,50 @@ export default function SharedExperiencePage() {
 
     const themeClass = `experience-color-${experience.selectedColor} experience-theme-${experience.themeMode}`;
 
-    return (
-        <BirthdayReveal className={themeClass}>
+    const experiencePage = (
             <BirthdayTemplate1
                 className={themeClass}
-                data={toBirthdayTemplateData(experience)}
-                showCreateCta={false}
+                data={{
+                    ...toBirthdayTemplateData(experience),
+                    // Recipients are the people most likely to want to make one next.
+                    closingKicker: 'Touched by this?',
+                    closingTitle: 'Make one for someone you love.',
+                    buttonLabel: 'Create your own experience',
+                }}
+                onCreateExperience={() => navigate('/')}
                 showBackButton={false}
+                afterQuote={(
+                    <RecipientReply
+                        token={token}
+                        senderName={experience.creatorName || 'them'}
+                        reply={experience.recipientReply}
+                    />
+                )}
             />
+    );
+
+    // The "Make A Wish" reveal is for the recipient only. When the creator checks their own
+    // link they go straight to the page, with a "Play music" button instead of the tap.
+    if (experience.viewerIsCreator) {
+        return (
+            <>
+                {experiencePage}
+                {music.hasMusic && (
+                    <MusicToggle
+                        className={themeClass}
+                        state={music.state}
+                        onToggle={music.toggleMuted}
+                        onStart={() => music.start({ withGiftSound: false })}
+                    />
+                )}
+            </>
+        );
+    }
+
+    return (
+        <BirthdayReveal className={themeClass} onOpen={() => music.start()}>
+            {experiencePage}
+            <MusicToggle className={themeClass} state={music.state} onToggle={music.toggleMuted} />
         </BirthdayReveal>
     );
 }
