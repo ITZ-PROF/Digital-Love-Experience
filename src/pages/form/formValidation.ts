@@ -1,3 +1,5 @@
+import { MAX_LETTER_LINE_LENGTH } from '../../utils/letterPresets';
+
 export interface ExperienceFormValues {
     creatorName: string;
     occasion: string;
@@ -5,11 +7,14 @@ export interface ExperienceFormValues {
     recipientName: string;
     recipientRelationship: string;
     heartfeltMessage: string;
+    letterGreeting: string;
+    letterSignoff: string;
     quoteText: string;
     templateKey: string;
     selectedColor: string;
     themeMode: string;
     heroImageFile: File | null;
+    galleryImageFiles: File[];
     paymentProvider: string;
 }
 
@@ -20,6 +25,7 @@ const MAX_MESSAGE_LENGTH = 10000;
 const MAX_QUOTE_LENGTH = 1000;
 const MAX_RELATIONSHIP_LENGTH = 120;
 const MAX_MILESTONE_LENGTH = 60;
+export const MAX_GALLERY_IMAGES = 6;
 export const MAX_EXPERIENCE_IMAGE_BYTES = 5 * 1024 * 1024;
 const ALLOWED_EXPERIENCE_IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 
@@ -69,6 +75,13 @@ export function validateExperienceFormStep(
             errors.heartfeltMessage = `Your message must be no more than ${MAX_MESSAGE_LENGTH} characters.`;
         }
 
+        if (values.letterGreeting.trim().length > MAX_LETTER_LINE_LENGTH) {
+            errors.letterGreeting = `Use no more than ${MAX_LETTER_LINE_LENGTH} characters.`;
+        }
+        if (values.letterSignoff.trim().length > MAX_LETTER_LINE_LENGTH) {
+            errors.letterSignoff = `Use no more than ${MAX_LETTER_LINE_LENGTH} characters.`;
+        }
+
         if (values.milestone.trim().length > MAX_MILESTONE_LENGTH) {
             errors.milestone = `Use no more than ${MAX_MILESTONE_LENGTH} characters.`;
         }
@@ -94,6 +107,12 @@ export function validateExperienceFormStep(
         if (values.heroImageFile) {
             const imageError = validateExperienceImage(values.heroImageFile);
             if (imageError) errors.heroImageFile = imageError;
+        }
+        if (values.galleryImageFiles.length > MAX_GALLERY_IMAGES) {
+            errors.galleryImageFiles = `Add no more than ${MAX_GALLERY_IMAGES} memory photos.`;
+        } else {
+            const galleryError = values.galleryImageFiles.map(validateExperienceImage).find(Boolean);
+            if (galleryError) errors.galleryImageFiles = galleryError;
         }
     }
 

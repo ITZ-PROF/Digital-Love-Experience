@@ -9,6 +9,11 @@ import { useSaveExperienceDraft, useStartExperiencePayment } from '../../hooks/u
 import { getApiErrorMessage } from '../../utils/apiError';
 import { useAuth } from '../../stores/authstore';
 import { toBirthdayTemplateData } from '../../utils/experienceTemplateData';
+import { GREETING_PRESETS, SIGNOFF_PRESETS } from '../../utils/letterPresets';
+import LetterLinePicker from './LetterLinePicker';
+import TemplateProductPreview from '../../components/templates/birthdaytemplate1/TemplateProductPreview';
+import { getOccasionTrack, toMusicKey } from '../../utils/occasionMusic';
+import GalleryPicker, { GalleryPhoto } from './GalleryPicker';
 import BirthdayTemplate1, {
   BirthdayTemplateData,
 } from '../../components/templates/birthdaytemplate1/BirthdayTemplate1';
@@ -47,6 +52,7 @@ const THEME_COLORS = [
   { id: 'olive', name: 'Olive', preview: 'linear-gradient(135deg, #fbf6ef 0 42%, #666619 42% 62%, #a4a46f 62%)' },
 ];
 
+
 const TEMPLATES_BY_OCCASION: Record<string, TemplateOption[]> = {
   birthday: [
     {
@@ -75,7 +81,10 @@ interface PersistedFormDraft {
   recipientName: string;
   recipientRelationship: string;
   heartfeltMessage: string;
+  letterGreeting: string;
+  letterSignoff: string;
   quoteText: string;
+  addMusic: boolean;
   templateKey: string;
   selectedColor: string;
   themeMode: string;
@@ -123,7 +132,11 @@ function readFormDraft(creatorId: string): PersistedFormDraft | null {
       recipientName: draft.recipientName,
       recipientRelationship: draft.recipientRelationship,
       heartfeltMessage: draft.heartfeltMessage,
+      letterGreeting: typeof draft.letterGreeting === 'string' ? draft.letterGreeting : '',
+      letterSignoff: typeof draft.letterSignoff === 'string' ? draft.letterSignoff : '',
       quoteText: draft.quoteText,
+      // Music is on unless the creator said no (older drafts didn't have this choice).
+      addMusic: typeof draft.addMusic === 'boolean' ? draft.addMusic : true,
       templateKey: draft.templateKey,
       selectedColor: draft.selectedColor,
       themeMode: draft.themeMode,
@@ -148,12 +161,20 @@ export default function Form() {
   const [recipientName, setRecipientName] = useState(paymentReturn?.experience.recipientName ?? restoredDraft?.recipientName ?? '');
   const [recipientWhatsapp, setRecipientWhatsapp] = useState(paymentReturn?.experience.recipientRelationship ?? restoredDraft?.recipientRelationship ?? '');
   const [heartfeltMessage, setHeartfeltMessage] = useState(paymentReturn?.experience.heartfeltMessage ?? restoredDraft?.heartfeltMessage ?? '');
+  const [letterGreeting, setLetterGreeting] = useState(paymentReturn?.experience.letterGreeting ?? restoredDraft?.letterGreeting ?? '');
+  const [letterSignoff, setLetterSignoff] = useState(paymentReturn?.experience.letterSignoff ?? restoredDraft?.letterSignoff ?? '');
+  const [addMusic, setAddMusic] = useState(
+    paymentReturn ? Boolean(paymentReturn.experience.musicKey) : restoredDraft?.addMusic ?? true
+  );
   const [songLink, setSongLink] = useState(paymentReturn?.experience.quoteText ?? restoredDraft?.quoteText ?? '');
   const [templateKey, setTemplateKey] = useState(paymentReturn?.experience.templateKey ?? restoredDraft?.templateKey ?? '');
   const [templateBeingPreviewed, setTemplateBeingPreviewed] = useState('');
   const [selectedColor, setSelectedColor] = useState(paymentReturn?.experience.selectedColor ?? restoredDraft?.selectedColor ?? 'purple');
   const [themeMode, setThemeMode] = useState(paymentReturn?.experience.themeMode ?? restoredDraft?.themeMode ?? 'dark');
   const [heroImageFile, setHeroImageFile] = useState<File | null>(null);
+  const [galleryPhotos, setGalleryPhotos] = useState<GalleryPhoto[]>([]);
+  const galleryPhotosRef = useRef<GalleryPhoto[]>([]);
+  galleryPhotosRef.current = galleryPhotos;
   const [heroImagePreviewUrl, setHeroImagePreviewUrl] = useState(paymentReturn?.experience.heroImageUrl ?? '');
   const [fieldErrors, setFieldErrors] = useState<ExperienceFormErrors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -183,15 +204,17 @@ export default function Form() {
     recipientName,
     recipientRelationship: recipientWhatsapp,
     heartfeltMessage,
+    letterGreeting,
+    letterSignoff,
     quoteText: songLink,
     templateKey,
     selectedColor,
     themeMode,
     heroImageFile,
+    galleryImageFiles: galleryPhotos.map((photo) => photo.file),
   };
   const availableTemplates = occasion === 'birthday' ? TEMPLATES_BY_OCCASION.birthday : [];
   const previewedTemplate = availableTemplates.find((template) => template.id === templateBeingPreviewed);
-  const PreviewTemplate = previewedTemplate?.component ?? BirthdayTemplate1;
 
   useEffect(() => {
     if (!creatorId) return;
@@ -213,7 +236,10 @@ export default function Form() {
         recipientName,
         recipientRelationship: recipientWhatsapp,
         heartfeltMessage,
+        letterGreeting,
+        letterSignoff,
         quoteText: songLink,
+        addMusic,
         templateKey,
         selectedColor,
         themeMode,
@@ -230,7 +256,10 @@ export default function Form() {
     creatorId,
     creatorName,
     heartfeltMessage,
+    letterGreeting,
+    letterSignoff,
     milestone,
+    addMusic,
     occasion,
     paymentProvider,
     paymentReturn,
@@ -242,6 +271,11 @@ export default function Form() {
     templateKey,
     themeMode,
   ]);
+
+  // Free the gallery thumbnails' object URLs when leaving the form.
+  useEffect(() => () => {
+    galleryPhotosRef.current.forEach((photo) => URL.revokeObjectURL(photo.previewUrl));
+  }, []);
 
   useEffect(() => {
     if (!heroImagePreviewUrl) return;
@@ -312,12 +346,16 @@ export default function Form() {
         milestone,
         templateKey,
         heartfeltMessage,
+        letterGreeting,
+        letterSignoff,
         quoteText: songLink,
+        musicKey: toMusicKey(addMusic, occasion),
         selectedColor,
         themeMode,
         paymentProvider,
       },
       heroImageFile,
+      galleryImageFiles: galleryPhotos.map((photo) => photo.file),
     });
     setSavedExperienceId(experience.id);
     return experience.id;
@@ -343,7 +381,10 @@ export default function Form() {
       occasion,
       milestone,
       heroImageUrl: heroImagePreviewUrl || undefined,
+      galleryImageUrls: galleryPhotos.map((photo) => photo.previewUrl),
       heartfeltMessage,
+      letterGreeting,
+      letterSignoff,
       quoteText: songLink.trim(),
       createdAt: new Date().toISOString(),
     }),
@@ -458,13 +499,18 @@ export default function Form() {
     setRecipientName('');
     setRecipientWhatsapp('');
     setHeartfeltMessage('');
+    setLetterGreeting('');
+    setLetterSignoff('');
     setSongLink('');
+    setAddMusic(true);
     setTemplateKey('');
     setTemplateBeingPreviewed('');
     setSelectedColor('purple');
     setThemeMode('dark');
     setHeroImageFile(null);
     setHeroImagePreviewUrl('');
+    galleryPhotos.forEach((photo) => URL.revokeObjectURL(photo.previewUrl));
+    setGalleryPhotos([]);
     setFieldErrors({});
     setSavedExperienceId('');
     setPreviewUrl('');
@@ -646,6 +692,30 @@ export default function Form() {
                       clearFieldError('heartfeltMessage');
                     }}
                   />
+                  <LetterLinePicker
+                    label="How the letter opens"
+                    customLabel="Your opening, e.g. My sunshine,"
+                    presets={GREETING_PRESETS}
+                    value={letterGreeting}
+                    recipientName={recipientName}
+                    error={fieldErrors.letterGreeting}
+                    onChange={(value) => {
+                      setLetterGreeting(value);
+                      clearFieldError('letterGreeting');
+                    }}
+                  />
+                  <LetterLinePicker
+                    label="How the letter closes"
+                    customLabel="Your closing, e.g. Your partner in crime,"
+                    presets={SIGNOFF_PRESETS}
+                    value={letterSignoff}
+                    recipientName={recipientName}
+                    error={fieldErrors.letterSignoff}
+                    onChange={(value) => {
+                      setLetterSignoff(value);
+                      clearFieldError('letterSignoff');
+                    }}
+                  />
                 </div>
               )}
 
@@ -707,6 +777,18 @@ export default function Form() {
                     )}
                   </fieldset>
 
+                  <GalleryPicker
+                    photos={galleryPhotos}
+                    error={fieldErrors.galleryImageFiles}
+                    onChange={setGalleryPhotos}
+                    onError={(message) => setFieldErrors((current) => {
+                      const next = { ...current };
+                      if (message) next.galleryImageFiles = message;
+                      else delete next.galleryImageFiles;
+                      return next;
+                    })}
+                  />
+
                   <InputField
                     label="Send an inspirational quote(optional)"
                     multiline={false}
@@ -718,6 +800,29 @@ export default function Form() {
                       clearFieldError('quoteText');
                     }}
                   />
+
+                  <fieldset className="music-choice">
+                    <legend className="color-palette-label">Add background music?</legend>
+                    <p className="music-choice-hint">
+                      {getOccasionTrack(occasion)
+                        ? 'We’ll play a cheerful, royalty-free track that suits the occasion, starting when your recipient opens the present.'
+                        : 'Music isn’t available for this occasion yet.'}
+                    </p>
+                    <div className="theme-toggle-row">
+                      {([true, false] as const).map((choice) => (
+                        <label className="radio-option" key={String(choice)}>
+                          <input
+                            type="radio"
+                            name="addMusic"
+                            checked={addMusic === choice}
+                            onChange={() => setAddMusic(choice)}
+                          />
+                          <span className="custom-radio-circle" aria-hidden="true" />
+                          <span>{choice ? 'Yes, add music' : 'No music'}</span>
+                        </label>
+                      ))}
+                    </div>
+                  </fieldset>
 
                   <fieldset className="color-picker-fieldset">
                     <legend className="color-palette-label">Choose a color palette</legend>
@@ -916,10 +1021,12 @@ export default function Form() {
           >
             Close preview
           </button>
-          <PreviewTemplate
-            className={`template-picker-full-preview experience-color-${selectedColor} experience-theme-${themeMode}`}
-            showCreateCta={false}
-            onBack={() => setShowTemplatePreview(false)}
+          {/* Shows the template exactly as recipients get it (reveal, gift opening, music, photos,
+              reply), minus the "create your own" ending that only recipients see. */}
+          <TemplateProductPreview
+            className={`experience-color-${selectedColor} experience-theme-${themeMode}`}
+            occasion={occasion}
+            musicEnabled={addMusic}
           />
           <footer className="template-preview-footer">
             <div>

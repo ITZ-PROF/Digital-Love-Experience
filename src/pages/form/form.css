@@ -584,7 +584,8 @@
   position: sticky;
   top: 14px;
   left: 14px;
-  z-index: 20;
+  /* Above the template's "Make A Wish" reveal (z-index 1000), so the preview can always be closed. */
+  z-index: 1100;
   display: block;
   margin: 14px 14px -54px auto;
   padding: 10px 16px;
@@ -600,6 +601,14 @@
 
 .template-picker-full-preview {
   padding-top: 64px;
+}
+
+/* In the preview the sticky footer owns the bottom edge, so the music button sits top-left. */
+.template-preview-dialog .music-toggle {
+  top: 14px;
+  right: auto;
+  bottom: auto;
+  left: 14px;
 }
 
 .template-preview-footer {
@@ -782,6 +791,80 @@
 .color-card:focus-visible {
   outline: 2px solid #7d0b11;
   outline-offset: 3px;
+}
+
+/* ---------- "Our moments" gallery picker (step 3) ---------- */
+
+.gallery-picker {
+  margin-top: 22px;
+}
+
+.gallery-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gallery-picker-item {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1px solid #ead9d9;
+  background: #f6efee;
+}
+
+.gallery-picker-item img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.gallery-picker-remove {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  background: rgba(125, 11, 17, 0.9);
+  color: #ffffff;
+  cursor: pointer;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.gallery-picker-remove:focus-visible {
+  outline: 2px solid #7d0b11;
+  outline-offset: 2px;
+}
+
+.gallery-picker-count {
+  margin: 8px 0 0;
+  color: #7a6f6f;
+  font-size: 12px;
+}
+
+/* ---------- Background music yes/no (step 3) ---------- */
+
+.music-choice {
+  min-width: 0;
+  margin: 22px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.music-choice-hint {
+  margin: 4px 0 10px;
+  color: #7a6f6f;
+  font-size: 12px;
+  line-height: 1.45;
 }
 
 .visually-hidden {

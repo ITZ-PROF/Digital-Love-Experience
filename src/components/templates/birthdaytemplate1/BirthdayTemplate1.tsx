@@ -1,5 +1,6 @@
-import { CSSProperties, Fragment, RefObject, useEffect, useRef } from 'react';
+import { CSSProperties, Fragment, ReactNode, RefObject, useEffect, useRef } from 'react';
 import './birthdayTemplate1.css';
+import MomentsGallery, { GalleryImage } from './MomentsGallery';
 import confettiArt from '../../../assets/confetti.png';
 import templateImage from '../../../assets/templateimage.svg';
 import { useNavigate } from 'react-router-dom';
@@ -49,8 +50,11 @@ export interface BirthdayTemplateData {
   letterGreeting: string;
   letterParagraphs: string[];
   letterSignoff: string;
+  /** Extra "Our moments" photos shown after the letter; empty hides the section. */
+  galleryImages: GalleryImage[];
   quoteText: string;
   quoteAuthor: string;
+  closingKicker: string;
   closingTitle: string;
   buttonLabel: string;
   copyright: string[];
@@ -65,6 +69,8 @@ export interface BirthdayTemplateProps {
   showCreateCta?: boolean;
   /** Hidden on shared links: a recipient has nowhere to go "back" to. */
   showBackButton?: boolean;
+  /** Extra section placed after the quote, e.g. the recipient's reply on a shared link. */
+  afterQuote?: ReactNode;
 }
 
 const SAMPLE_DATA: BirthdayTemplateData = {
@@ -82,8 +88,10 @@ const SAMPLE_DATA: BirthdayTemplateData = {
     'Watching you grow, achieve your dreams, and navigate the world with such grace has been the greatest privilege of my life. You inspire me to be better every single day.',
   ],
   letterSignoff: 'With all my love and admiration,',
+  galleryImages: [],
   quoteText: 'The more you praise and celebrate your life, the more there is in life to celebrate.',
   quoteAuthor: 'Oprah Winfrey',
+  closingKicker: 'Want to surprise someone special?',
   closingTitle: 'Create a custom digital memory book and celebration space for the people you love.',
   buttonLabel: 'Create Experience',
   copyright: [
@@ -99,6 +107,7 @@ function BirthdayTemplate1({
   data,
   showCreateCta = true,
   showBackButton = true,
+  afterQuote,
 }: BirthdayTemplateProps) {
   const content: BirthdayTemplateData = {
     ...SAMPLE_DATA,
@@ -116,8 +125,10 @@ function BirthdayTemplate1({
     letterGreeting,
     letterParagraphs,
     letterSignoff,
+    galleryImages,
     quoteText,
     quoteAuthor,
+    closingKicker,
     closingTitle,
     buttonLabel,
     copyright,
@@ -204,6 +215,8 @@ function BirthdayTemplate1({
         </article>
       </section>
 
+      <MomentsGallery images={galleryImages} />
+
       {quoteText && (
         <section className="quote-section" aria-labelledby="birthday-quote" data-reveal>
           <span className="quote-index" aria-hidden="true" />
@@ -220,9 +233,11 @@ function BirthdayTemplate1({
         </section>
       )}
 
+      {afterQuote}
+
       {showCreateCta && (
         <section className="birthday-footer" data-reveal>
-          <p className="footer-kicker">Want to surprise someone special?</p>
+          <p className="footer-kicker">{closingKicker}</p>
           <h2>{closingTitle}</h2>
           <button className="btn-primary" type="button" onClick={() => {
             if (onCreateExperience) {

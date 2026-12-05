@@ -54,10 +54,12 @@ interface BirthdayRevealProps {
   className?: string;
   /** The experience, kept hidden and inert until the present is opened. */
   children: ReactNode;
+  /** Runs inside the recipient's tap, so it may start audio (browsers require a gesture). */
+  onOpen?: () => void;
 }
 
 /** "Make A Wish" screen shown before a shared birthday experience, opened like a gift box. */
-export default function BirthdayReveal({ className = '', children }: BirthdayRevealProps) {
+export default function BirthdayReveal({ className = '', children, onOpen }: BirthdayRevealProps) {
   const [phase, setPhase] = useState<RevealPhase>('closed');
   const experienceRef = useRef<HTMLDivElement>(null);
   const reducedMotion = useRef(prefersReducedMotion());
@@ -126,7 +128,10 @@ export default function BirthdayReveal({ className = '', children }: BirthdayRev
             <button
               type="button"
               className="reveal-open-button"
-              onClick={() => setPhase('unwrapping')}
+              onClick={() => {
+                setPhase('unwrapping');
+                onOpen?.();
+              }}
               disabled={phase !== 'closed'}
             >
               Open Your Present

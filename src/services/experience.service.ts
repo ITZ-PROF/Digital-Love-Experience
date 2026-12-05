@@ -14,8 +14,17 @@ export interface Experience {
     templateKey: string;
     heroImagePath: string | null;
     heroImageUrl?: string;
+    /** Up to 6 extra "Our moments" photos (storage paths). */
+    galleryImagePaths?: string[];
+    /** Short-lived view links for the gallery photos, in order. */
+    galleryImageUrls?: string[];
     heartfeltMessage: string;
+    /** Optional; "{name}" is replaced with the recipient's name. */
+    letterGreeting?: string | null;
+    letterSignoff?: string | null;
     quoteText: string | null;
+    /** Built-in tune key (see utils/birthdayTunes); null = no music. */
+    musicKey?: string | null;
     selectedColor: string;
     themeMode: string;
     paymentPhone: string | null;
@@ -28,6 +37,9 @@ export interface Experience {
     activatedAt?: string | null;
     /** First time the recipient opened the shared link; the letter is dated from this. */
     firstOpenedAt?: string | null;
+    /** The recipient's heart (and optional thank-you note), if they've sent one. */
+    recipientReplyAt?: string | null;
+    recipientReplyMessage?: string | null;
     createdAt: string;
     updatedAt: string;
 }
@@ -40,14 +52,27 @@ export type SharedExperience = Pick<
     | 'milestone'
     | 'templateKey'
     | 'heroImageUrl'
+    | 'galleryImageUrls'
     | 'heartfeltMessage'
+    | 'letterGreeting'
+    | 'letterSignoff'
     | 'quoteText'
+    | 'musicKey'
     | 'selectedColor'
     | 'themeMode'
     | 'createdAt'
     | 'activatedAt'
     | 'firstOpenedAt'
->;
+> & {
+    recipientReply?: RecipientReply | null;
+    /** True when the signed-in creator is viewing their own link: no "Make A Wish" reveal. */
+    viewerIsCreator?: boolean;
+};
+
+export interface RecipientReply {
+    message: string | null;
+    repliedAt: string;
+}
 
 export type ExperienceDraftInput = Pick<
     Experience,
@@ -63,7 +88,11 @@ export type ExperienceDraftInput = Pick<
     | 'paymentProvider'
 > & {
     milestone?: string;
+    letterGreeting?: string;
+    letterSignoff?: string;
+    musicKey?: string;
     heroImagePath?: string;
+    galleryImagePaths?: string[];
     paymentPhone?: string | null;
 };
 
@@ -202,6 +231,15 @@ export async function verifyPaystackCallback(reference: string): Promise<Paystac
         { reference }
     );
     return response.data.data;
+}
+
+/** Sends (or replaces) the recipient's heart with an optional thank-you note. */
+export async function sendExperienceReply(token: string, message: string): Promise<RecipientReply> {
+    const response = await api.post<{ status: string; data: { reply: RecipientReply } }>(
+        `/experiences/share/${encodeURIComponent(token)}/reply`,
+        { message }
+    );
+    return response.data.data.reply;
 }
 
 export async function getSharedExperience(token: string): Promise<SharedExperience> {

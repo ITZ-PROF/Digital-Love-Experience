@@ -12,11 +12,14 @@ const validForm: ExperienceFormValues = {
     recipientName: 'Sam Recipient',
     recipientRelationship: '',
     heartfeltMessage: 'Happy birthday, wishing you a wonderful year!',
+    letterGreeting: '',
+    letterSignoff: '',
     quoteText: '',
     templateKey: 'birthday-template-1',
     selectedColor: 'purple',
     themeMode: 'dark',
     heroImageFile: null,
+    galleryImageFiles: [],
     paymentProvider: 'momo',
 };
 
@@ -74,4 +77,15 @@ test('rejects unsupported, empty, and oversized images', () => {
     expect(validateExperienceFormStep(3, { ...validForm, heroImageFile: unsupported })).toHaveProperty('heroImageFile');
     expect(validateExperienceImage(empty)).toMatch(/not empty/);
     expect(validateExperienceImage(oversized)).toMatch(/smaller than 5 MB/);
+});
+
+test('allows up to 6 valid memory photos', () => {
+    const photo = () => new File(['x'], 'memory.jpg', { type: 'image/jpeg' });
+    const six = Array.from({ length: 6 }, photo);
+    expect(validateExperienceFormStep(3, { ...validForm, galleryImageFiles: six })).toEqual({});
+    expect(validateExperienceFormStep(3, { ...validForm, galleryImageFiles: [...six, photo()] })).toHaveProperty('galleryImageFiles');
+    expect(validateExperienceFormStep(3, {
+        ...validForm,
+        galleryImageFiles: [new File(['x'], 'notes.pdf', { type: 'application/pdf' })],
+    })).toHaveProperty('galleryImageFiles');
 });
