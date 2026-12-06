@@ -38,6 +38,32 @@ function useScrollReveals(containerRef: RefObject<HTMLElement | null>) {
 
 const indexStyle = (index: number) => ({ '--i': index } as CSSProperties);
 
+/**
+ * Splits the title around the recipient's name ("Happy Birthday, " / "Eleanor" / "!") so the
+ * name can be set large on its own line. Returns null when the name isn't in the title.
+ */
+function splitTitle(title: string, name: string) {
+  const at = name ? title.indexOf(name) : -1;
+  if (at < 0) return null;
+  return { lead: title.slice(0, at).trim(), name, tail: title.slice(at + name.length).trim() };
+}
+
+/** Confetti pieces scattered over the hero: position (%), colour slot, shape, size and drift delay. */
+const HERO_CONFETTI = [
+  { left: 6, top: 14, color: 1, shape: 'strip', delay: 0 },
+  { left: 18, top: 6, color: 2, shape: 'dot', delay: 1.1 },
+  { left: 34, top: 18, color: 3, shape: 'square', delay: 0.4 },
+  { left: 47, top: 8, color: 4, shape: 'strip', delay: 1.6 },
+  { left: 52, top: 42, color: 1, shape: 'dot', delay: 0.8 },
+  { left: 28, top: 88, color: 2, shape: 'strip', delay: 2.1 },
+  { left: 12, top: 62, color: 4, shape: 'square', delay: 1.3 },
+  { left: 56, top: 80, color: 3, shape: 'strip', delay: 0.2 },
+  { left: 92, top: 10, color: 2, shape: 'square', delay: 0.9 },
+  { left: 96, top: 52, color: 1, shape: 'strip', delay: 1.9 },
+  { left: 88, top: 90, color: 4, shape: 'dot', delay: 0.5 },
+  { left: 3, top: 36, color: 3, shape: 'dot', delay: 1.4 },
+];
+
 export interface BirthdayTemplateData {
   recipientName: string;
   senderName: string;
@@ -134,7 +160,8 @@ function BirthdayTemplate1({
     copyright,
   } = content;
   const senderInitial = senderName.charAt(0);
-  const titleWords = title.split(/\s+/).filter(Boolean);
+  const titleParts = splitTitle(title, recipientName);
+  const titleWords = (titleParts ? titleParts.lead : title).split(/\s+/).filter(Boolean);
   const isUploadedPhoto = content.heroImageUrl !== templateImage;
 
   const navigate = useNavigate();
@@ -160,28 +187,49 @@ function BirthdayTemplate1({
           </button>
         )}
         <img className="hero-template-art" src={confettiArt} alt="" aria-hidden="true" />
+        <div className="hero-confetti" aria-hidden="true">
+          {HERO_CONFETTI.map((piece) => (
+            <i
+              key={`${piece.left}-${piece.top}`}
+              className={`hero-confetti-piece is-${piece.shape} is-color-${piece.color}`}
+              style={{
+                left: `${piece.left}%`,
+                top: `${piece.top}%`,
+                ['--delay' as string]: `${piece.delay}s`,
+              }}
+            />
+          ))}
+        </div>
 
         <div className="hero-copy">
           <p className="hero-eyebrow">
             <span className="eyebrow-line" aria-hidden="true" />
             {occasionLabel}
           </p>
-          <h1 id="birthday-title">
-            {titleWords.map((word, index) => (
-              <Fragment key={`${word}-${index}`}>
-                <span className="hero-title-word" style={indexStyle(index)}>{word}</span>
-                {index < titleWords.length - 1 ? ' ' : null}
-              </Fragment>
-            ))}
+          <h1 id="birthday-title" className={titleParts ? 'has-name' : undefined}>
+            <span className="hero-title-lead">
+              {titleWords.map((word, index) => (
+                <Fragment key={`${word}-${index}`}>
+                  <span className="hero-title-word" style={indexStyle(index)}>{word}</span>
+                  {index < titleWords.length - 1 ? ' ' : null}
+                </Fragment>
+              ))}
+            </span>
+            {titleParts && (
+              <>
+                {' '}
+                <span className="hero-title-name" style={indexStyle(titleWords.length)}>
+                  {`${titleParts.name}${titleParts.tail}`}
+                </span>
+              </>
+            )}
           </h1>
+          {titleParts && <span className="hero-title-underline" aria-hidden="true" />}
           <p className="hero-byline">
             <span className="byline-initial" aria-hidden="true">{senderInitial}</span>
             <span>
               With all my love, <strong>{senderName}</strong>
             </span>
-          </p>
-          <p className="hero-summary">
-            A personal DLE celebration made to honor the people and moments you love.
           </p>
           <a className="scroll-prompt" href="#birthday-letter">
             Scroll down to read your message <span aria-hidden="true">∨</span>
@@ -196,11 +244,9 @@ function BirthdayTemplate1({
 
       <section className="letter-section" id="birthday-letter" aria-label={`A birthday letter for ${recipientName}`}>
         <article className="letter-card" data-reveal>
+          <span className="letter-seal" aria-hidden="true">{senderInitial}</span>
           <header className="letter-meta">
-            <span className="letter-greeting">
-              <span className="letter-initial" aria-hidden="true">{senderInitial}</span>
-              {letterGreeting}
-            </span>
+            <span className="letter-greeting">{letterGreeting}</span>
             <time dateTime={letterDateIso}>{letterDate}</time>
           </header>
           <div className="letter-content">
