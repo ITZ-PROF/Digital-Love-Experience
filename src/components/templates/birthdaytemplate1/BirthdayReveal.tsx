@@ -1,6 +1,7 @@
 import { ReactNode, useEffect, useRef, useState } from 'react';
 import cakeGlobe from '../../../assets/reveal_page/cake-globe.jpg';
 import floatCake from '../../../assets/reveal_page/Float_cake.svg';
+import { burstConfetti } from './confettiBurst';
 import './birthdayReveal.css';
 
 type RevealPhase = 'closed' | 'unwrapping' | 'opened';
@@ -8,6 +9,8 @@ type RevealPhase = 'closed' | 'unwrapping' | 'opened';
 /** Total length of the gift-box sequence; keep in sync with birthdayReveal.css. */
 export const UNWRAP_DURATION_MS = 2600;
 const REDUCED_MOTION_DURATION_MS = 400;
+/** When the lid pops off (1.4s in birthdayReveal.css), confetti bursts out of the present. */
+const CONFETTI_AT_MS = 1450;
 
 /** Scattered outline cakes from the reveal design: position (%), rotation (deg) and float delay (s). */
 const CAKES = [
@@ -72,6 +75,18 @@ export default function BirthdayReveal({ className = '', children, onOpen }: Bir
     return () => {
       document.body.style.overflow = previousOverflow;
     };
+  }, [phase]);
+
+  // The confetti outlives the unwrap phase, so it is only cancelled if the reveal unmounts.
+  const stopConfetti = useRef<() => void>(() => {});
+  useEffect(() => () => stopConfetti.current(), []);
+
+  useEffect(() => {
+    if (phase !== 'unwrapping' || reducedMotion.current) return undefined;
+    const timer = window.setTimeout(() => {
+      stopConfetti.current = burstConfetti();
+    }, CONFETTI_AT_MS);
+    return () => window.clearTimeout(timer);
   }, [phase]);
 
   useEffect(() => {

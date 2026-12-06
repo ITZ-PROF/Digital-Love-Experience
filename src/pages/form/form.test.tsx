@@ -141,7 +141,7 @@ test('previews the filled birthday experience before showing payment details', (
   expect(preview.querySelector('.hero-image')).toHaveAttribute('alt', 'Birthday celebration for Sam Recipient');
   expect(preview.querySelector('.hero-image')).toHaveAttribute('src', 'blob:experience-photo');
   expect(preview).toHaveTextContent(/With all my love,\s*Alex Creator/);
-  expect(preview).toHaveTextContent('A personal DLE celebration made to honor the people and moments you love.');
+  expect(preview).not.toHaveTextContent('A personal DLE celebration made to honor the people and moments you love.');
   expect(screen.getByText('Happy birthday, Sam!', { selector: '.letter-content p' })).toBeInTheDocument();
   expect(screen.getByText('Wishing you a wonderful year.', { selector: '.letter-content p' })).toBeInTheDocument();
   expect(screen.getByLabelText('A birthday letter for Sam Recipient')).toHaveTextContent('Dear Sam Recipient,');

@@ -32,6 +32,8 @@
   --font-primary: 'Poppins', sans-serif;
   --font-ui: 'Inter', sans-serif;
   --font-decorative: 'Smooch', cursive;
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-handwritten: 'Caveat', cursive;
 
   --font-size-h1: 61px;
   --line-height-h1: 1.2;
