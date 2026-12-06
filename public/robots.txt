@@ -1,0 +1,14 @@
+# https://www.robotstxt.org/robotstxt.html
+User-agent: *
+Allow: /
+
+# Private, account and transactional pages
+Disallow: /dashboard
+Disallow: /form
+Disallow: /experiences/
+Disallow: /payment/
+Disallow: /verify-email
+Disallow: /reset-password
+Disallow: /api/
+
+Sitemap: https://digitalloveexperience.live/sitemap.xml

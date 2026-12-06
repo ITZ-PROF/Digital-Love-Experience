@@ -1,0 +1,71 @@
+import { BirthdayTemplateData } from '../components/templates/birthdaytemplate1/BirthdayTemplate1';
+import { Experience } from '../services/experience.service';
+import { DEFAULT_GREETING, DEFAULT_SIGNOFF, formatLetterLine } from './letterPresets';
+
+type ExperienceTemplateSource = Pick<
+    Experience,
+    | 'recipientName'
+    | 'creatorName'
+    | 'occasion'
+    | 'milestone'
+    | 'heroImageUrl'
+    | 'galleryImageUrls'
+    | 'heartfeltMessage'
+    | 'letterGreeting'
+    | 'letterSignoff'
+    | 'quoteText'
+    | 'createdAt'
+    | 'firstOpenedAt'
+>;
+
+/** "Thirty years" -> "CELEBRATING THIRTY YEARS"; without a milestone, a fixed line per occasion. */
+function getOccasionLabel(occasion: string, milestone?: string | null): string {
+    const trimmedMilestone = milestone?.trim();
+    if (trimmedMilestone) return `Celebrating ${trimmedMilestone}`.toUpperCase();
+    return occasion.toLowerCase() === 'birthday'
+        ? 'A BIRTHDAY CELEBRATION'
+        : `A ${occasion} CELEBRATION`.toUpperCase();
+}
+
+export function toBirthdayTemplateData(
+    experience: ExperienceTemplateSource
+): Partial<BirthdayTemplateData> {
+    const recipientName = experience.recipientName || 'Someone special';
+    const senderName = experience.creatorName || 'Someone who cares';
+    const occasion = experience.occasion || 'special occasion';
+    const isBirthday = occasion.toLowerCase() === 'birthday';
+    // Dated the day the recipient first opened the link. Until then (drafts, the creator's own
+    // previews), show today: the date the recipient would see if they opened it now.
+    const letterDate = experience.firstOpenedAt ? new Date(experience.firstOpenedAt) : new Date();
+    const message = experience.heartfeltMessage.trim();
+
+    return {
+        recipientName,
+        senderName,
+        occasionLabel: getOccasionLabel(occasion, experience.milestone),
+        title: isBirthday
+            ? `Happy Birthday, ${recipientName}!`
+            : `Celebrating you, ${recipientName}!`,
+        heroImageUrl: experience.heroImageUrl || undefined,
+        heroImageAlt: experience.heroImageUrl
+            ? `Photo for ${recipientName}`
+            : 'Celebration illustration',
+        letterDate: letterDate.toLocaleDateString(undefined, {
+            month: 'long',
+            day: 'numeric',
+            year: 'numeric',
+        }),
+        letterDateIso: letterDate.toISOString().slice(0, 10),
+        letterGreeting: formatLetterLine(experience.letterGreeting, DEFAULT_GREETING, recipientName),
+        letterParagraphs: message ? message.split(/\n{2,}/).filter(Boolean) : ['A message made with love.'],
+        letterSignoff: formatLetterLine(experience.letterSignoff, DEFAULT_SIGNOFF, recipientName),
+        galleryImages: (experience.galleryImageUrls ?? []).map((url, index) => ({
+            url,
+            alt: `Memory ${index + 1} with ${recipientName}`,
+        })),
+        quoteText: experience.quoteText || '',
+        quoteAuthor: '',
+        closingTitle: `A special moment made for ${recipientName}.`,
+        copyright: [`Made with love for ${recipientName}.`],
+    };
+}
