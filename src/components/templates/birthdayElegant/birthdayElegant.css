@@ -1,0 +1,377 @@
+/* "Elegant" birthday template. Builds on the shared tokens in birthdayTemplate1.css and
+   restyles the shared tail (gallery, quote, reply, footer) for a quieter, editorial look. */
+
+.birthday-template-container.bt-elegant {
+  --birthday-paper: #f7f4ee;
+  --birthday-card: #fffdf9;
+  --birthday-rule: #e4ddd2;
+  --birthday-soft: #efe9df;
+  --elegant-hairline: color-mix(in srgb, var(--birthday-gold) 70%, transparent);
+}
+
+.birthday-template-container.bt-elegant.experience-theme-dark {
+  --birthday-paper: #16151b;
+  --birthday-card: #1f1e25;
+  --birthday-soft: #1c1b22;
+  --birthday-rule: #34323c;
+}
+
+/* ---------- Hero ---------- */
+
+.bt-elegant .elegant-hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  align-items: center;
+  gap: clamp(32px, 6vw, 96px);
+  width: 100%;
+  max-width: 1280px;
+  min-height: min(100svh, 860px);
+  margin: 0 auto;
+  padding: clamp(72px, 9vw, 120px) clamp(20px, 7vw, 96px) clamp(48px, 6vw, 80px);
+}
+
+.bt-elegant .hero-back-button {
+  left: clamp(20px, 7vw, 96px);
+}
+
+.bt-elegant .elegant-hero-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.bt-elegant .elegant-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 0 clamp(20px, 3vw, 32px);
+  color: var(--birthday-accent);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  animation: elegant-fade 1.2s ease 0.1s both;
+}
+
+.bt-elegant .elegant-eyebrow span {
+  display: block;
+  width: 36px;
+  height: 1px;
+  background: var(--elegant-hairline);
+}
+
+.bt-elegant .elegant-title {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  color: var(--birthday-ink);
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  line-height: 0.98;
+}
+
+.bt-elegant .elegant-title-lead {
+  font-size: clamp(40px, 6.4vw, 92px);
+  animation: elegant-rise 1.4s cubic-bezier(0.2, 0.7, 0.2, 1) 0.25s both;
+}
+
+.bt-elegant .elegant-title-name {
+  color: var(--birthday-accent);
+  font-size: clamp(48px, 8vw, 120px);
+  font-style: italic;
+  font-weight: 300;
+  animation: elegant-rise 1.4s cubic-bezier(0.2, 0.7, 0.2, 1) 0.55s both;
+}
+
+.bt-elegant .elegant-byline {
+  margin: clamp(24px, 3vw, 36px) 0 0;
+  padding-top: 18px;
+  border-top: 1px solid var(--elegant-hairline);
+  color: var(--birthday-muted);
+  font-family: var(--font-display);
+  font-size: clamp(16px, 1.5vw, 20px);
+  font-style: italic;
+  animation: elegant-fade 1.2s ease 0.9s both;
+}
+
+.bt-elegant .elegant-byline strong {
+  color: var(--birthday-ink);
+  font-style: normal;
+  font-weight: 500;
+}
+
+.bt-elegant .elegant-scroll {
+  display: inline-flex;
+  gap: 10px;
+  margin-top: clamp(32px, 5vw, 56px);
+  color: var(--birthday-ink);
+  font-size: 12px;
+  letter-spacing: 0.24em;
+  text-decoration: none;
+  text-transform: uppercase;
+  animation: elegant-fade 1.2s ease 1.2s both;
+}
+
+.bt-elegant .elegant-scroll:hover,
+.bt-elegant .elegant-scroll:focus-visible {
+  color: var(--birthday-accent);
+}
+
+.bt-elegant .elegant-scroll:focus-visible {
+  outline: 2px solid var(--birthday-accent);
+  outline-offset: 6px;
+}
+
+/* Arched portrait with a gold hairline offset behind it. */
+.bt-elegant .elegant-arch {
+  position: relative;
+  justify-self: end;
+  width: min(100%, 440px);
+  aspect-ratio: 3 / 4;
+  margin: 0;
+  animation: elegant-fade 1.6s ease 0.4s both;
+}
+
+.bt-elegant .elegant-arch::before {
+  content: '';
+  position: absolute;
+  inset: -14px 14px 14px -14px;
+  border: 1px solid var(--elegant-hairline);
+  border-radius: 999px 999px 4px 4px;
+}
+
+.bt-elegant .elegant-arch img {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 999px 999px 4px 4px;
+  background: var(--birthday-card);
+  object-fit: cover;
+  box-shadow: 0 30px 60px -30px rgba(40, 30, 20, 0.45);
+}
+
+/* The sample illustration is drawn on a transparent canvas; keep it whole. */
+.bt-elegant .elegant-arch:not(.is-photo) img {
+  padding: 12%;
+  object-fit: contain;
+}
+
+/* ---------- Letter ---------- */
+
+.bt-elegant .elegant-letter {
+  width: 100%;
+  border-block: 1px solid var(--birthday-rule);
+  background: var(--birthday-card);
+}
+
+.bt-elegant .elegant-letter-inner {
+  display: grid;
+  grid-template-columns: minmax(160px, 0.35fr) minmax(0, 1fr);
+  gap: clamp(32px, 6vw, 96px);
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: clamp(64px, 9vw, 128px) clamp(20px, 6vw, 72px);
+}
+
+.bt-elegant .elegant-letter-aside {
+  position: sticky;
+  top: 32px;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.bt-elegant .elegant-letter-label {
+  margin: 0;
+  color: var(--birthday-accent);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+}
+
+.bt-elegant .elegant-letter-aside time {
+  color: var(--birthday-muted);
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-style: italic;
+}
+
+.bt-elegant .elegant-monogram {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin-top: 18px;
+  border: 1px solid var(--elegant-hairline);
+  border-radius: 50%;
+  color: var(--birthday-gold);
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-style: italic;
+}
+
+.bt-elegant .elegant-letter-body {
+  max-width: 62ch;
+  color: var(--birthday-body);
+  font-family: var(--font-display);
+  font-size: clamp(17px, 1.45vw, 20px);
+  line-height: 1.85;
+}
+
+.bt-elegant .elegant-greeting {
+  margin: 0 0 28px;
+  color: var(--birthday-ink);
+  font-size: clamp(24px, 2.4vw, 32px);
+  font-style: italic;
+  line-height: 1.3;
+}
+
+.bt-elegant .elegant-paragraph {
+  margin: 0 0 1.4em;
+  white-space: pre-line;
+}
+
+.bt-elegant .elegant-paragraph.has-drop-cap::first-letter {
+  float: left;
+  margin: 0.08em 0.12em 0 0;
+  color: var(--birthday-accent);
+  font-size: 3.6em;
+  font-weight: 400;
+  line-height: 0.8;
+}
+
+.bt-elegant .elegant-signoff {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 40px 0 0;
+  padding-top: 24px;
+  border-top: 1px solid var(--elegant-hairline);
+  font-style: italic;
+}
+
+.bt-elegant .elegant-signoff strong {
+  color: var(--birthday-ink);
+  font-size: 1.4em;
+  font-weight: 500;
+}
+
+.bt-elegant.has-scroll-reveals .elegant-letter-inner .elegant-greeting,
+.bt-elegant.has-scroll-reveals .elegant-letter-inner .elegant-paragraph,
+.bt-elegant.has-scroll-reveals .elegant-letter-inner .elegant-signoff {
+  transition: opacity 1.1s ease calc(0.2s + var(--i, 0) * 0.18s), transform 1.1s ease calc(0.2s + var(--i, 0) * 0.18s);
+}
+
+.bt-elegant.has-scroll-reveals .elegant-letter-inner:not(.is-visible) .elegant-greeting,
+.bt-elegant.has-scroll-reveals .elegant-letter-inner:not(.is-visible) .elegant-paragraph,
+.bt-elegant.has-scroll-reveals .elegant-letter-inner:not(.is-visible) .elegant-signoff {
+  opacity: 0;
+  transform: translateY(12px);
+}
+
+/* ---------- Shared tail, restyled ---------- */
+
+/* Gallery: clean framed prints in a straight grid, no tape or tilt. */
+.birthday-template-container.bt-elegant .moments-kicker {
+  letter-spacing: 0.32em;
+}
+
+.birthday-template-container.bt-elegant .moments-title {
+  font-weight: 300;
+}
+
+.birthday-template-container.bt-elegant .moments-item::before {
+  display: none;
+}
+
+.birthday-template-container.bt-elegant .moments-tile {
+  padding: 0;
+  border: 1px solid var(--birthday-rule);
+  border-radius: 2px;
+  background: var(--birthday-card);
+  box-shadow: none;
+  rotate: none;
+}
+
+.birthday-template-container.bt-elegant .moments-tile:hover,
+.birthday-template-container.bt-elegant .moments-tile:focus-visible {
+  translate: 0 -4px;
+  box-shadow: 0 18px 36px -20px rgba(40, 30, 20, 0.4);
+}
+
+.birthday-template-container.bt-elegant .quote-section blockquote > p {
+  font-weight: 300;
+}
+
+.birthday-template-container.bt-elegant .birthday-footer {
+  border-top: 1px solid var(--birthday-rule);
+  background: transparent;
+}
+
+.birthday-template-container.bt-elegant .btn-primary {
+  border-radius: 2px;
+  font-size: 13px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+/* ---------- Small screens ---------- */
+
+@media (max-width: 760px) {
+  .bt-elegant .elegant-hero {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+    text-align: center;
+  }
+
+  .bt-elegant .elegant-hero-copy {
+    align-items: center;
+  }
+
+  .bt-elegant .elegant-arch {
+    grid-row: 1;
+    justify-self: center;
+    width: min(72vw, 320px);
+    margin-top: 24px;
+  }
+
+  .bt-elegant .elegant-letter-inner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bt-elegant .elegant-letter-aside {
+    position: static;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 16px;
+  }
+
+  .bt-elegant .elegant-monogram {
+    display: none;
+  }
+}
+
+@keyframes elegant-fade {
+  from { opacity: 0; }
+}
+
+@keyframes elegant-rise {
+  from { opacity: 0; transform: translateY(18px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bt-elegant .elegant-eyebrow,
+  .bt-elegant .elegant-title-lead,
+  .bt-elegant .elegant-title-name,
+  .bt-elegant .elegant-byline,
+  .bt-elegant .elegant-scroll,
+  .bt-elegant .elegant-arch {
+    animation: none;
+  }
+}

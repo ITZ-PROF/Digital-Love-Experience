@@ -1,5 +1,5 @@
 import { useNavigate, useParams } from 'react-router-dom';
-import BirthdayTemplate1 from '../../components/templates/birthdaytemplate1/BirthdayTemplate1';
+import { getBirthdayTemplate } from '../../components/templates/birthdayTemplates';
 import BirthdayReveal from '../../components/templates/birthdaytemplate1/BirthdayReveal';
 import RecipientReply from '../../components/templates/birthdaytemplate1/RecipientReply';
 import MusicToggle from '../../components/templates/birthdaytemplate1/MusicToggle';
@@ -20,14 +20,11 @@ export default function SharedExperiencePage() {
     const { data: experience, isPending, error, refetch } = useSharedExperience(token);
     const music = useBackgroundMusic(Boolean(experience?.musicKey), experience?.occasion);
 
+    const template = experience?.occasion === 'birthday' ? getBirthdayTemplate(experience.templateKey) : undefined;
+
     if (isPending) return <LoadingPage />;
 
-    if (
-        error
-        || !experience
-        || experience.occasion !== 'birthday'
-        || experience.templateKey !== 'birthday-template-1'
-    ) {
+    if (error || !experience || !template) {
         return (
             <main className="dashboard-page">
                 <section className="dashboard-preview-error" role="alert">
@@ -50,8 +47,9 @@ export default function SharedExperiencePage() {
 
     const themeClass = `experience-color-${experience.selectedColor} experience-theme-${experience.themeMode}`;
 
+    const Template = template.component;
     const experiencePage = (
-            <BirthdayTemplate1
+            <Template
                 className={themeClass}
                 data={{
                     ...toBirthdayTemplateData(experience),

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 500" fill="none">
+  <rect width="390" height="500" fill="#f7f4ee"/>
+  <rect x="40" y="70" width="58" height="1.5" fill="#c5a880"/>
+  <rect x="40" y="96" width="150" height="20" rx="3" fill="#282525"/>
+  <rect x="40" y="126" width="120" height="26" rx="3" fill="#841d1d"/>
+  <rect x="40" y="172" width="110" height="1" fill="#c5a880"/>
+  <rect x="40" y="184" width="86" height="8" rx="4" fill="#766e68"/>
+  <path d="M215 225V120a70 70 0 0 1 140 0v105z" fill="none" stroke="#c5a880" transform="translate(-10 -10)"/>
+  <path d="M215 225V120a70 70 0 0 1 140 0v105z" fill="#e7d9c6"/>
+  <circle cx="285" cy="145" r="22" fill="#cdb79a"/>
+  <path d="M235 225c10-38 30-52 50-52s40 14 50 52z" fill="#cdb79a"/>
+  <rect y="265" width="390" height="235" fill="#fffdf9"/>
+  <rect y="265" width="390" height="1" fill="#e4ddd2"/>
+  <rect x="40" y="300" width="60" height="6" rx="3" fill="#841d1d"/>
+  <circle cx="62" cy="345" r="20" stroke="#c5a880"/>
+  <text x="54" y="352" font-family="Georgia,serif" font-style="italic" font-size="20" fill="#c5a880">T</text>
+  <text x="140" y="330" font-family="Georgia,serif" font-size="40" fill="#841d1d">O</text>
+  <rect x="172" y="306" width="178" height="6" rx="3" fill="#bdb3ab"/>
+  <rect x="172" y="320" width="160" height="6" rx="3" fill="#bdb3ab"/>
+  <rect x="140" y="342" width="210" height="6" rx="3" fill="#bdb3ab"/>
+  <rect x="140" y="356" width="196" height="6" rx="3" fill="#bdb3ab"/>
+  <rect x="140" y="384" width="210" height="6" rx="3" fill="#bdb3ab"/>
+  <rect x="140" y="398" width="150" height="6" rx="3" fill="#bdb3ab"/>
+  <rect x="140" y="430" width="210" height="1" fill="#c5a880"/>
+  <rect x="140" y="444" width="90" height="10" rx="5" fill="#282525"/>
+</svg>

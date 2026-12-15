@@ -1,4 +1,5 @@
-import BirthdayTemplate1 from './BirthdayTemplate1';
+import { ComponentType } from 'react';
+import BirthdayTemplate1, { BirthdayTemplateProps } from './BirthdayTemplate1';
 import MusicToggle from './MusicToggle';
 import RecipientReply from './RecipientReply';
 import { useBackgroundMusic } from './useBackgroundMusic';
@@ -16,6 +17,8 @@ const SAMPLE_GALLERY = [
 ];
 
 interface TemplateProductPreviewProps {
+  /** The template to show; defaults to the original birthday letter. */
+  template?: ComponentType<BirthdayTemplateProps>;
   /** Palette/theme classes, e.g. "experience-color-green experience-theme-dark". */
   className: string;
   occasion: string;
@@ -27,12 +30,17 @@ interface TemplateProductPreviewProps {
  * It leaves out the recipient-only parts: the "Make A Wish" reveal and the "create your own"
  * ending. Music starts from a "Play music" button; replies here are never sent.
  */
-export default function TemplateProductPreview({ className, occasion, musicEnabled }: TemplateProductPreviewProps) {
+export default function TemplateProductPreview({
+  template: Template = BirthdayTemplate1,
+  className,
+  occasion,
+  musicEnabled,
+}: TemplateProductPreviewProps) {
   const music = useBackgroundMusic(musicEnabled, occasion);
 
   return (
     <>
-      <BirthdayTemplate1
+      <Template
         className={`template-picker-full-preview ${className}`}
         data={{
           galleryImages: SAMPLE_GALLERY,
