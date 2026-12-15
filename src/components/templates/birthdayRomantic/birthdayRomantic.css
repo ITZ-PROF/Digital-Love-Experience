@@ -1,0 +1,390 @@
+/* "Romantic" birthday template. Builds on the shared tokens in birthdayTemplate1.css; the
+   palette colour tints the rose glow, envelope and seal. */
+
+.birthday-template-container.bt-romantic {
+  --birthday-paper: #fbf0ed;
+  --birthday-card: #fffaf7;
+  --birthday-soft: #f6e2dd;
+  --birthday-rule: #efd9d3;
+  --birthday-letter-paper: #fffbf6;
+  --romantic-rose: color-mix(in srgb, var(--birthday-red) 55%, #ee8fa4);
+  --romantic-glow: color-mix(in srgb, var(--romantic-rose) 35%, transparent);
+  --romantic-envelope: color-mix(in srgb, var(--birthday-red) 18%, #f4dcd4);
+  --romantic-envelope-shade: color-mix(in srgb, var(--birthday-red) 28%, #e7c3b8);
+  --romantic-line: color-mix(in srgb, var(--romantic-rose) 22%, transparent);
+}
+
+.birthday-template-container.bt-romantic.experience-theme-dark {
+  --birthday-paper: #1b1119;
+  --birthday-card: #251823;
+  --birthday-soft: #22151f;
+  --birthday-rule: #3d2a37;
+  --birthday-letter-paper: #2a1d27;
+  --romantic-glow: color-mix(in srgb, var(--romantic-rose) 28%, transparent);
+  --romantic-envelope: color-mix(in srgb, var(--birthday-red) 45%, #3a2532);
+  --romantic-envelope-shade: color-mix(in srgb, var(--birthday-red) 55%, #2c1a26);
+}
+
+/* ---------- Hero ---------- */
+
+.bt-romantic .romantic-hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: min(100svh, 920px);
+  padding: clamp(80px, 10vw, 120px) 20px clamp(56px, 7vw, 88px);
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 30%, var(--romantic-glow), transparent 62%),
+    var(--birthday-paper);
+  text-align: center;
+}
+
+.bt-romantic .hero-back-button {
+  left: clamp(20px, 6vw, 72px);
+}
+
+.bt-romantic .romantic-petals {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+}
+
+.bt-romantic .romantic-petal {
+  position: absolute;
+  top: -40px;
+  width: 16px;
+  height: 20px;
+  border-radius: 150% 0 150% 0;
+  background: linear-gradient(135deg, var(--romantic-rose), color-mix(in srgb, var(--romantic-rose) 45%, #fff));
+  opacity: 0.75;
+  transform: scale(var(--scale, 1));
+  animation: romantic-petal-fall var(--duration, 14s) linear var(--delay, 0s) infinite both;
+}
+
+.bt-romantic .romantic-portrait {
+  position: relative;
+  width: clamp(180px, 26vw, 300px);
+  aspect-ratio: 1;
+  margin: 0 0 clamp(28px, 4vw, 44px);
+  animation: romantic-bloom 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) 0.1s both;
+}
+
+.bt-romantic .romantic-portrait::before {
+  content: '';
+  position: absolute;
+  inset: -12px;
+  border: 1px solid color-mix(in srgb, var(--romantic-rose) 55%, transparent);
+  border-radius: 50%;
+  box-shadow: 0 0 60px 10px var(--romantic-glow);
+}
+
+.bt-romantic .romantic-portrait img {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: var(--birthday-card);
+  object-fit: cover;
+}
+
+.bt-romantic .romantic-portrait:not(.is-photo) img {
+  padding: 14%;
+  object-fit: contain;
+}
+
+.bt-romantic .romantic-eyebrow {
+  margin: 0 0 12px;
+  color: var(--birthday-accent);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  animation: romantic-fade 1.2s ease 0.6s both;
+}
+
+.bt-romantic .romantic-title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0;
+  color: var(--birthday-ink);
+  font-weight: 400;
+  line-height: 1;
+}
+
+.bt-romantic .romantic-title-lead {
+  color: var(--birthday-accent);
+  font-family: var(--font-handwritten);
+  font-size: clamp(36px, 5vw, 64px);
+  font-weight: 600;
+  rotate: -3deg;
+  animation: romantic-fade 1.2s ease 0.8s both;
+}
+
+.bt-romantic .romantic-title-name {
+  margin-top: 4px;
+  font-family: var(--font-display);
+  font-size: clamp(52px, 9vw, 128px);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  animation: romantic-rise 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) 1s both;
+}
+
+.bt-romantic .romantic-byline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: clamp(20px, 3vw, 32px) 0 0;
+  color: var(--birthday-muted);
+  font-size: 16px;
+  animation: romantic-fade 1.2s ease 1.4s both;
+}
+
+.bt-romantic .romantic-byline strong {
+  color: var(--birthday-ink);
+  font-weight: 600;
+}
+
+.bt-romantic .romantic-heart {
+  color: var(--romantic-rose);
+  animation: romantic-beat 1.6s ease-in-out 2s infinite;
+}
+
+.bt-romantic .romantic-scroll {
+  display: inline-flex;
+  gap: 8px;
+  margin-top: clamp(32px, 5vw, 52px);
+  color: var(--birthday-accent);
+  font-family: var(--font-handwritten);
+  font-size: 24px;
+  text-decoration: none;
+  animation: romantic-fade 1.2s ease 1.8s both;
+}
+
+.bt-romantic .romantic-scroll:focus-visible {
+  outline: 2px solid var(--birthday-accent);
+  outline-offset: 6px;
+}
+
+/* ---------- Envelope and letter ---------- */
+
+.bt-romantic .romantic-letter {
+  width: 100%;
+  padding: clamp(96px, 12vw, 150px) 16px clamp(64px, 8vw, 110px);
+  background: linear-gradient(var(--birthday-paper), var(--birthday-soft));
+}
+
+.bt-romantic .romantic-envelope {
+  --pocket-height: clamp(150px, 26vw, 230px);
+  position: relative;
+  width: min(100%, 680px);
+  margin: 0 auto;
+  perspective: 1200px;
+}
+
+.bt-romantic .romantic-pocket {
+  position: relative;
+  z-index: 1;
+  display: block;
+  height: var(--pocket-height);
+  border-radius: 6px 6px 0 0;
+  background: var(--romantic-envelope-shade);
+}
+
+/* The flap rests open (pointing up) unless scroll reveals have closed it. */
+.bt-romantic .romantic-flap {
+  position: absolute;
+  z-index: 4;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 62%;
+  background: var(--romantic-envelope-shade);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform: rotateX(180deg);
+  transform-origin: top center;
+  transition: transform 0.9s cubic-bezier(0.5, 0, 0.3, 1) 0.2s;
+}
+
+/* The front of the envelope, with a V cut where the letter shows through. */
+.bt-romantic .romantic-front {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  background: var(--romantic-envelope);
+  clip-path: polygon(0 0, 50% 58%, 100% 0, 100% 100%, 0 100%);
+  filter: drop-shadow(0 -1px 0 rgba(0, 0, 0, 0.06));
+}
+
+.bt-romantic .romantic-seal {
+  position: absolute;
+  z-index: 5;
+  top: 52%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  margin: -29px 0 0 -29px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--birthday-red) 70%, #fff), var(--birthday-red) 60%);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25), inset 0 0 0 4px color-mix(in srgb, var(--birthday-red) 80%, #000);
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-style: italic;
+}
+
+/* The paper starts inside the pocket, so its top is tucked behind the envelope front. */
+.bt-romantic .romantic-paper {
+  position: relative;
+  z-index: 2;
+  width: 92%;
+  margin: calc(var(--pocket-height) * -0.8) auto 0;
+  padding: calc(var(--pocket-height) * 0.8 + 32px) clamp(22px, 6vw, 64px) clamp(40px, 6vw, 64px);
+  border-radius: 0 0 6px 6px;
+  background-color: var(--birthday-letter-paper);
+  background-image: repeating-linear-gradient(transparent 0 37px, var(--romantic-line) 37px 38px);
+  background-origin: content-box;
+  background-clip: padding-box;
+  box-shadow: 0 24px 50px -24px rgba(60, 20, 30, 0.35);
+  color: var(--birthday-body);
+  font-family: var(--font-handwritten);
+  font-size: clamp(22px, 2.2vw, 26px);
+  line-height: 38px;
+  transition: transform 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) 0.9s, opacity 0.8s ease 0.9s;
+}
+
+.bt-romantic .romantic-paper-meta {
+  display: flex;
+  justify-content: flex-end;
+  color: var(--birthday-muted);
+}
+
+.bt-romantic .romantic-greeting {
+  margin: 0 0 38px;
+  color: var(--birthday-ink);
+  font-size: 1.25em;
+  font-weight: 600;
+}
+
+.bt-romantic .romantic-paragraph {
+  margin: 0 0 38px;
+  white-space: pre-line;
+}
+
+.bt-romantic .romantic-signoff {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  margin: 0;
+  text-align: right;
+}
+
+.bt-romantic .romantic-signoff strong {
+  color: var(--birthday-accent);
+  font-size: 1.4em;
+  font-weight: 700;
+}
+
+/* Closed until it scrolls into view: flap down, letter tucked away. */
+.bt-romantic.has-scroll-reveals .romantic-envelope:not(.is-visible) .romantic-flap {
+  transform: rotateX(0deg);
+}
+
+.bt-romantic.has-scroll-reveals .romantic-envelope:not(.is-visible) .romantic-paper {
+  opacity: 0;
+  transform: translateY(calc(var(--pocket-height) * -0.5)) scale(0.96);
+}
+
+/* ---------- Shared tail, restyled ---------- */
+
+.birthday-template-container.bt-romantic .moments-title {
+  font-family: var(--font-handwritten);
+  font-style: normal;
+  font-weight: 600;
+  font-size: clamp(38px, 4.4vw, 58px);
+}
+
+.birthday-template-container.bt-romantic .moments-item::before {
+  display: none;
+}
+
+.birthday-template-container.bt-romantic .moments-tile {
+  padding: 0;
+  border-radius: 20px;
+  box-shadow: 0 18px 40px -18px color-mix(in srgb, var(--romantic-rose) 70%, transparent);
+  rotate: none;
+}
+
+.birthday-template-container.bt-romantic .moments-tile img {
+  border-radius: 20px;
+}
+
+.birthday-template-container.bt-romantic .quote-section blockquote > p {
+  font-family: var(--font-handwritten);
+  font-style: normal;
+}
+
+.birthday-template-container.bt-romantic .birthday-footer {
+  background:
+    radial-gradient(ellipse at 50% 100%, var(--romantic-glow), transparent 70%),
+    var(--birthday-soft);
+}
+
+/* ---------- Motion ---------- */
+
+@keyframes romantic-petal-fall {
+  0% { transform: translate(0, 0) rotate(0deg) scale(var(--scale, 1)); opacity: 0; }
+  10% { opacity: 0.75; }
+  50% { transform: translate(40px, 50vh) rotate(200deg) scale(var(--scale, 1)); }
+  90% { opacity: 0.6; }
+  100% { transform: translate(-20px, 105vh) rotate(400deg) scale(var(--scale, 1)); opacity: 0; }
+}
+
+@keyframes romantic-bloom {
+  from { opacity: 0; transform: scale(0.85); }
+}
+
+@keyframes romantic-fade {
+  from { opacity: 0; }
+}
+
+@keyframes romantic-rise {
+  from { opacity: 0; transform: translateY(20px); filter: blur(6px); }
+}
+
+@keyframes romantic-beat {
+  0%, 100% { transform: scale(1); }
+  15% { transform: scale(1.25); }
+  30% { transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bt-romantic .romantic-petals {
+    display: none;
+  }
+
+  .bt-romantic .romantic-portrait,
+  .bt-romantic .romantic-eyebrow,
+  .bt-romantic .romantic-title-lead,
+  .bt-romantic .romantic-title-name,
+  .bt-romantic .romantic-byline,
+  .bt-romantic .romantic-heart,
+  .bt-romantic .romantic-scroll {
+    animation: none;
+  }
+
+  .bt-romantic .romantic-flap,
+  .bt-romantic .romantic-paper {
+    transition: none;
+  }
+}

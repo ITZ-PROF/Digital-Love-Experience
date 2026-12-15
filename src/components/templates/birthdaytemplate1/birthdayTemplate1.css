@@ -15,6 +15,13 @@
   --birthday-soft: #faece8;
   --birthday-footnote: #82776e;
   --birthday-art-opacity: 1;
+  /* Festive accents for decoration only (confetti, tape, underline), never for body text. */
+  --confetti-1: #ff6b6b;
+  --confetti-2: #ffc94d;
+  --confetti-3: #2ec4b6;
+  --confetti-4: #ff8fc7;
+  --birthday-letter-paper: #fffdf8;
+  --birthday-polaroid: #ffffff;
 
   display: flex;
   flex-direction: column;
@@ -52,6 +59,8 @@
   --birthday-accent: #f0a6a6;
   --birthday-accent-hover: #ffc9c9;
   --birthday-art-opacity: 0.35;
+  --birthday-letter-paper: #2b2833;
+  --birthday-polaroid: #f4efe8;
   color-scheme: dark;
 }
 
@@ -96,6 +105,7 @@
   margin: 0 auto;
   padding: 24px 8.33%;
   overflow: hidden;
+
 }
 
 .birthday-template-container .hero-back-button {
@@ -132,9 +142,9 @@
 .birthday-template-container .hero-template-art {
   position: absolute;
   z-index: -1;
-  bottom: -41%;
-  left: 0;
-  width: 37.5%;
+  bottom: -22%;
+  left: -4%;
+  width: 34%;
   aspect-ratio: 5 / 6;
   object-fit: contain;
   opacity: var(--birthday-art-opacity);
@@ -167,11 +177,90 @@
 .birthday-template-container .hero-copy h1 {
   margin: 0;
   color: var(--birthday-accent);
-  font-size: clamp(23px, 3.2vw, 46px);
-  font-weight: 400;
-  letter-spacing: -0.06em;
-  line-height: 1.2;
+  font-family: var(--font-display);
+  font-size: clamp(28px, 3.6vw, 52px);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
 }
+
+/* With the name split out: a smaller italic lead line, then the name set very large. */
+.birthday-template-container .hero-copy h1.has-name .hero-title-lead {
+  display: block;
+  color: var(--birthday-ink);
+  font-size: clamp(22px, 2.5vw, 36px);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+.birthday-template-container .hero-title-name {
+  display: inline-block;
+  margin-top: 0.08em;
+  color: var(--birthday-accent);
+  font-size: clamp(56px, 8.4vw, 128px);
+  font-weight: 600;
+  font-variation-settings: 'opsz' 144;
+  letter-spacing: -0.035em;
+  line-height: 0.95;
+}
+
+/* Wavy multicolour underline beneath the name. */
+.birthday-template-container .hero-title-underline {
+  display: block;
+  width: clamp(150px, 20vw, 300px);
+  height: 14px;
+  margin-top: 10px;
+  background: linear-gradient(90deg, var(--confetti-1), var(--confetti-2), var(--confetti-3), var(--confetti-4));
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 14'%3E%3Cpath d='M2 8 Q 9.5 1 17 8 T 32 8 T 47 8 T 62 8 T 77 8 T 92 8 T 107 8 T 118 6' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E") left center / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 14'%3E%3Cpath d='M2 8 Q 9.5 1 17 8 T 32 8 T 47 8 T 62 8 T 77 8 T 92 8 T 107 8 T 118 6' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E") left center / 100% 100% no-repeat;
+}
+
+/* ---------- Hero confetti ---------- */
+
+.birthday-template-container .hero-confetti {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+}
+
+.birthday-template-container .hero-confetti-piece {
+  position: absolute;
+  display: block;
+  width: 10px;
+  height: 10px;
+  background: var(--piece-color);
+  opacity: 0.85;
+  animation:
+    birthday-fade-in 0.8s ease calc(var(--entrance-delay, 0s) + 0.3s + var(--delay) * 0.3s) both,
+    birthday-confetti-drift 7s ease-in-out calc(var(--delay) * 1s) infinite alternate;
+}
+
+.birthday-template-container .hero-confetti-piece.is-strip {
+  width: 6px;
+  height: 18px;
+  border-radius: 3px;
+  rotate: 28deg;
+}
+
+.birthday-template-container .hero-confetti-piece.is-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+}
+
+.birthday-template-container .hero-confetti-piece.is-square {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  rotate: -18deg;
+}
+
+.birthday-template-container .hero-confetti-piece.is-color-1 { --piece-color: var(--confetti-1); }
+.birthday-template-container .hero-confetti-piece.is-color-2 { --piece-color: var(--confetti-2); }
+.birthday-template-container .hero-confetti-piece.is-color-3 { --piece-color: var(--confetti-3); }
+.birthday-template-container .hero-confetti-piece.is-color-4 { --piece-color: var(--confetti-4); }
 
 .birthday-template-container .hero-byline {
   display: flex;
@@ -194,18 +283,11 @@
   font-weight: 600;
 }
 
-.birthday-template-container .hero-summary {
-  max-width: 640px;
-  margin: 30px 0 32px;
-  color: var(--birthday-body);
-  font-size: 14px;
-  line-height: 1.5;
-}
-
 .birthday-template-container .scroll-prompt {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  margin-top: 36px;
   color: var(--birthday-accent);
   font-size: 14px;
   text-decoration: none;
@@ -275,16 +357,76 @@
 }
 
 .birthday-template-container .letter-card {
-  width: min(70.3vw, 1012px);
+  position: relative;
+  width: min(64vw, 900px);
   max-width: 100%;
   min-width: 0;
-  min-height: min(47.4vw, 683px);
-  padding: clamp(24px, 4.5vw, 65px);
-  border-radius: 7px;
-  background: var(--birthday-card);
-  box-shadow: 0 12px 30px rgba(40, 13, 13, 0.08);
+  min-height: min(44vw, 640px);
+  padding: clamp(56px, 6vw, 84px) clamp(24px, 5.5vw, 80px) clamp(32px, 5vw, 72px);
+  border-radius: 4px;
+  /* Writing paper: a warm sheet with a faint grain and a soft margin rule. */
+  background:
+    linear-gradient(90deg, transparent clamp(14px, 3.2vw, 46px), color-mix(in srgb, var(--confetti-1) 22%, transparent) 0 calc(clamp(14px, 3.2vw, 46px) + 1px), transparent 0),
+    radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.5), transparent 60%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.35 0 0 0 0 0.25 0 0 0 0.06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    var(--birthday-letter-paper);
+  box-shadow:
+    0 1px 2px rgba(40, 13, 13, 0.08),
+    0 24px 48px rgba(40, 13, 13, 0.22);
+  rotate: -0.8deg;
   --letter-card-shift: 32px;
   transform: translateY(var(--letter-card-shift));
+}
+
+/* Two strips of washi tape holding the letter down. */
+.birthday-template-container .letter-card::before,
+.birthday-template-container .letter-card::after {
+  content: '';
+  position: absolute;
+  top: -14px;
+  width: clamp(80px, 10vw, 128px);
+  height: 30px;
+  opacity: 0.82;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+.birthday-template-container .letter-card::before {
+  left: clamp(-18px, -1.4vw, -10px);
+  background: repeating-linear-gradient(45deg, var(--confetti-2) 0 8px, color-mix(in srgb, var(--confetti-2) 70%, #fff) 8px 16px);
+  rotate: -32deg;
+}
+
+.birthday-template-container .letter-card::after {
+  right: clamp(-18px, -1.4vw, -10px);
+  background: repeating-linear-gradient(-45deg, var(--confetti-4) 0 8px, color-mix(in srgb, var(--confetti-4) 70%, #fff) 8px 16px);
+  rotate: 30deg;
+}
+
+/* Wax seal stamped with the sender's initial. */
+.birthday-template-container .letter-seal {
+  position: absolute;
+  top: clamp(-34px, -2.6vw, -26px);
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: clamp(56px, 5.4vw, 74px);
+  aspect-ratio: 1;
+  margin-left: calc(clamp(56px, 5.4vw, 74px) / -2);
+  border-radius: 48% 52% 46% 54% / 52% 47% 53% 48%;
+  background:
+    radial-gradient(circle at 34% 30%, color-mix(in srgb, var(--birthday-red) 55%, #fff) 0, transparent 42%),
+    radial-gradient(circle, var(--birthday-red) 58%, color-mix(in srgb, var(--birthday-red) 80%, #000) 100%);
+  box-shadow:
+    inset 0 0 0 5px color-mix(in srgb, var(--birthday-red) 85%, #000),
+    inset 0 0 0 6px color-mix(in srgb, var(--birthday-red) 70%, #fff),
+    0 6px 14px rgba(40, 13, 13, 0.3);
+  color: rgba(255, 255, 255, 0.92);
+  font-family: var(--font-display);
+  font-size: clamp(24px, 2.4vw, 32px);
+  font-style: italic;
+  font-weight: 600;
+  line-height: 1;
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.35);
 }
 
 .birthday-template-container .letter-meta {
@@ -298,32 +440,37 @@
 }
 
 .birthday-template-container .letter-greeting {
-  display: inline-flex;
-  align-items: center;
-  gap: 14px;
   min-width: 0;
-  color: var(--birthday-ink);
-  font-size: 16px;
+  color: var(--birthday-accent);
+  font-family: var(--font-handwritten);
+  font-size: clamp(30px, 2.8vw, 40px);
   font-weight: 600;
+  line-height: 1.1;
 }
 
-.birthday-template-container .letter-initial {
-  flex: none;
-  display: inline-grid;
-  place-items: center;
-  width: 22px;
-  height: 22px;
-  border: 1px solid var(--birthday-gold);
-  border-radius: 5px;
-  color: var(--birthday-gold);
-  font-size: 13px;
-  font-weight: 400;
+.birthday-template-container .letter-meta time {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
 }
 
 .birthday-template-container .letter-content {
-  margin-top: 40px;
-  font-size: 14px;
-  line-height: 1.5;
+  margin-top: 32px;
+  color: var(--birthday-body);
+  font-family: var(--font-display);
+  font-size: clamp(17px, 1.3vw, 19px);
+  line-height: 1.75;
+}
+
+/* Drop cap on the opening paragraph. */
+.birthday-template-container .letter-paragraph:first-child::first-letter {
+  float: left;
+  margin: 0.08em 0.1em 0 0;
+  color: var(--birthday-accent);
+  font-size: 3.4em;
+  font-weight: 600;
+  line-height: 0.8;
 }
 
 .birthday-template-container .letter-content p {
@@ -331,19 +478,25 @@
 }
 
 .birthday-template-container .letter-content .letter-signoff {
-  margin: 38px 0 0;
-  padding-top: 40px;
-  border-top: 1px solid var(--birthday-rule);
+  margin: 40px 0 0;
+  padding-top: 32px;
+  border-top: 1px dashed color-mix(in srgb, var(--birthday-gold) 60%, transparent);
   color: var(--birthday-muted);
+  font-style: italic;
   line-height: 1.3;
+  text-align: right;
 }
 
 .birthday-template-container .letter-signoff strong {
   display: block;
+  margin-top: 6px;
   color: var(--birthday-accent);
-  font-size: 28px;
-  font-weight: 600;
-  line-height: 1.2;
+  font-family: var(--font-handwritten);
+  font-size: clamp(40px, 3.6vw, 54px);
+  font-style: normal;
+  font-weight: 700;
+  line-height: 1;
+  rotate: -3deg;
 }
 
 /* ---------- Quote ---------- */
@@ -365,7 +518,7 @@
   width: 44px;
   height: 44px;
   margin: 0 0 24px;
-  background: var(--birthday-gold);
+  background: linear-gradient(135deg, var(--confetti-1), var(--confetti-2));
   -webkit-mask: url('../../../assets/quotes.svg') center / contain no-repeat;
   mask: url('../../../assets/quotes.svg') center / contain no-repeat;
 }
@@ -376,11 +529,11 @@
 }
 
 .birthday-template-container .quote-section blockquote > p {
-  margin: 0 0 12px;
+  margin: 0 0 20px;
   color: var(--birthday-accent);
-  font-size: clamp(26px, 3.4vw, 49px);
-  letter-spacing: -0.055em;
-  line-height: 0.97;
+  font-size: clamp(26px, 3.2vw, 46px);
+  letter-spacing: -0.02em;
+  line-height: 1.18;
 }
 
 .birthday-template-container .quote-attribution {
@@ -497,7 +650,7 @@
     bottom: -55px;
     left: -65px;
     width: 245px;
-    opacity: 0.16;
+    opacity: calc(var(--birthday-art-opacity) * 0.4);
   }
 
   .birthday-template-container .hero-copy {
@@ -511,17 +664,29 @@
   }
 
   .birthday-template-container .hero-copy h1 {
-    font-size: clamp(18px, 4vw, 32px);
+    font-size: clamp(22px, 4vw, 34px);
+  }
+
+  .birthday-template-container .hero-copy h1.has-name .hero-title-lead {
+    font-size: clamp(16px, 2.8vw, 24px);
+  }
+
+  .birthday-template-container .hero-title-name {
+    font-size: clamp(40px, 8vw, 72px);
+  }
+
+  .birthday-template-container .hero-title-underline {
+    height: 11px;
+    margin-top: 6px;
+  }
+
+  .birthday-template-container .scroll-prompt {
+    margin-top: 18px;
   }
 
   .birthday-template-container .hero-byline,
   .birthday-template-container .scroll-prompt {
-    font-size: clamp(9px, 1.7vw, 13px);
-  }
-
-  .birthday-template-container .hero-summary {
-    margin: 12px 0 14px;
-    font-size: clamp(9px, 1.7vw, 13px);
+    font-size: clamp(12px, 1.8vw, 14px);
   }
 
   .birthday-template-container .hero-image-frame {
@@ -536,10 +701,15 @@
     padding: 42px 18px;
   }
 
+  .birthday-template-container .letter-section {
+    padding-top: 60px;
+  }
+
   .birthday-template-container .letter-card {
     width: 100%;
     min-height: 0;
-    padding: 26px 22px 32px;
+    padding: 52px 22px 32px;
+    rotate: -0.5deg;
     --letter-card-shift: 0px;
   }
 
@@ -549,12 +719,13 @@
   }
 
   .birthday-template-container .letter-greeting {
-    font-size: 15px;
+    font-size: 30px;
   }
 
   .birthday-template-container .letter-content {
-    margin-top: 24px;
-    font-size: 13px;
+    margin-top: 20px;
+    font-size: 16px;
+    line-height: 1.7;
   }
 
   .birthday-template-container .letter-content .letter-signoff {
@@ -563,7 +734,7 @@
   }
 
   .birthday-template-container .letter-signoff strong {
-    font-size: 24px;
+    font-size: 38px;
   }
 
   .birthday-template-container .quote-section {
@@ -635,20 +806,24 @@
   }
 
   .birthday-template-container .hero-copy h1 {
-    font-size: clamp(17px, 5vw, 23px);
+    font-size: clamp(24px, 7vw, 32px);
+  }
+
+  .birthday-template-container .hero-copy h1.has-name .hero-title-lead {
+    font-size: clamp(20px, 6vw, 26px);
+  }
+
+  .birthday-template-container .hero-title-name {
+    font-size: clamp(48px, 15vw, 72px);
   }
 
   .birthday-template-container .hero-byline {
     gap: 6px;
   }
 
-  .birthday-template-container .hero-summary {
-    line-height: 1.4;
-  }
-
   .birthday-template-container .scroll-prompt {
     gap: 4px;
-    font-size: 9px;
+    font-size: 13px;
   }
 
   .birthday-template-container .hero-image-frame {
@@ -678,19 +853,21 @@
 }
 
 .birthday-template-container .moments-title {
-  margin: 8px 0 clamp(24px, 4vw, 40px);
+  margin: 8px 0 clamp(36px, 5vw, 56px);
   color: var(--birthday-ink);
-  font-size: clamp(26px, 3.2vw, 42px);
+  font-family: var(--font-display);
+  font-size: clamp(30px, 3.6vw, 48px);
+  font-style: italic;
   font-weight: 500;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.02em;
   line-height: 1.1;
 }
 
 .birthday-template-container .moments-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-auto-rows: clamp(150px, 19vw, 260px);
-  gap: clamp(10px, 1.4vw, 18px);
+  grid-auto-rows: clamp(170px, 21vw, 290px);
+  gap: clamp(20px, 2.6vw, 36px);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -723,37 +900,77 @@
 }
 
 .birthday-template-container .moments-item {
+  position: relative;
   min-width: 0;
   min-height: 0;
 }
 
+/* Polaroids: a white print with a deep bottom edge, each at its own slight angle. */
 .birthday-template-container .moments-tile {
   display: block;
   width: 100%;
   height: 100%;
-  padding: 0;
+  padding: clamp(7px, 0.9vw, 12px) clamp(7px, 0.9vw, 12px) clamp(28px, 3.2vw, 46px);
   overflow: hidden;
   border: 0;
-  border-radius: 14px;
-  background: var(--birthday-rule);
-  box-shadow: 0 10px 26px rgba(74, 50, 37, 0.12);
+  border-radius: 3px;
+  background: var(--birthday-polaroid);
+  box-shadow:
+    0 1px 2px rgba(74, 50, 37, 0.12),
+    0 14px 30px rgba(74, 50, 37, 0.18);
   cursor: zoom-in;
+  rotate: var(--tilt, -1.5deg);
+  transition: rotate 300ms ease, translate 300ms ease, box-shadow 300ms ease;
+}
+
+.birthday-template-container .moments-item:nth-child(4n + 2) .moments-tile { --tilt: 1.8deg; }
+.birthday-template-container .moments-item:nth-child(4n + 3) .moments-tile { --tilt: -2.4deg; }
+.birthday-template-container .moments-item:nth-child(4n + 4) .moments-tile { --tilt: 1.2deg; }
+
+.birthday-template-container .moments-tile:hover,
+.birthday-template-container .moments-tile:focus-visible {
+  rotate: 0deg;
+  translate: 0 -6px;
+  box-shadow:
+    0 2px 4px rgba(74, 50, 37, 0.12),
+    0 22px 40px rgba(74, 50, 37, 0.24);
 }
 
 .birthday-template-container.experience-theme-dark .moments-tile {
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.5);
 }
+
+/* A strip of tape across the top of each print, cycling through the confetti colours. */
+.birthday-template-container .moments-item::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: -11px;
+  left: 50%;
+  width: clamp(56px, 6vw, 84px);
+  height: 22px;
+  margin-left: calc(clamp(56px, 6vw, 84px) / -2);
+  background: color-mix(in srgb, var(--tape, var(--confetti-2)) 75%, transparent);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+  rotate: -4deg;
+  pointer-events: none;
+}
+
+.birthday-template-container .moments-item:nth-child(4n + 2)::before { --tape: var(--confetti-3); rotate: 3deg; }
+.birthday-template-container .moments-item:nth-child(4n + 3)::before { --tape: var(--confetti-4); rotate: -2deg; }
+.birthday-template-container .moments-item:nth-child(4n + 4)::before { --tape: var(--confetti-1); rotate: 5deg; }
 
 .birthday-template-container .moments-tile img {
   display: block;
   width: 100%;
   height: 100%;
+  border-radius: 1px;
   object-fit: cover;
   transition: transform 500ms ease;
 }
 
 .birthday-template-container .moments-tile:hover img {
-  transform: scale(1.05);
+  transform: scale(1.04);
 }
 
 .birthday-template-container .moments-tile:focus-visible {
@@ -1079,8 +1296,13 @@
   animation: birthday-fade-up 0.6s ease calc(var(--entrance-delay, 0s) + 0.6s) both;
 }
 
-.birthday-template-container .hero-summary {
-  animation: birthday-fade-up 0.6s ease calc(var(--entrance-delay, 0s) + 0.72s) both;
+.birthday-template-container .hero-title-name {
+  animation: birthday-name-pop 0.9s cubic-bezier(0.34, 1.4, 0.64, 1)
+    calc(var(--entrance-delay, 0s) + 0.3s + var(--i, 0) * 0.12s) both;
+}
+
+.birthday-template-container .hero-title-underline {
+  animation: birthday-underline-draw 0.9s cubic-bezier(0.65, 0, 0.35, 1) calc(var(--entrance-delay, 0s) + 0.9s) both;
 }
 
 .birthday-template-container .scroll-prompt {
@@ -1199,6 +1421,20 @@
   from { opacity: 0; transform: translateY(0.7em) rotate(4deg); }
 }
 
+@keyframes birthday-name-pop {
+  from { opacity: 0; transform: translateY(0.25em) scale(0.86) rotate(-3deg); }
+}
+
+@keyframes birthday-underline-draw {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+
+@keyframes birthday-confetti-drift {
+  from { transform: translate(0, 0) rotate(0deg); }
+  to { transform: translate(6px, 14px) rotate(160deg); }
+}
+
 @keyframes birthday-photo-in {
   from {
     opacity: 0;
@@ -1208,7 +1444,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .birthday-template-container .btn-primary,
-  .birthday-template-container .scroll-prompt span {
+  .birthday-template-container .scroll-prompt span,
+  .birthday-template-container .moments-tile {
     transition: none;
   }
 
@@ -1218,7 +1455,9 @@
   .birthday-template-container .eyebrow-line,
   .birthday-template-container .hero-title-word,
   .birthday-template-container .hero-byline,
-  .birthday-template-container .hero-summary,
+  .birthday-template-container .hero-title-name,
+  .birthday-template-container .hero-title-underline,
+  .birthday-template-container .hero-confetti-piece,
   .birthday-template-container .scroll-prompt,
   .birthday-template-container .hero-image-frame {
     animation: none;

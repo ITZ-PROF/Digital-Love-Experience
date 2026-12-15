@@ -5,10 +5,11 @@ import { useAuth } from '../../stores/authstore';
 
 const mockNavigate = jest.fn();
 let mockLocationState: unknown = null;
+let mockPathname = '/form';
 
 jest.mock('react-router-dom', () => ({
   useNavigate: () => mockNavigate,
-  useLocation: () => ({ state: mockLocationState }),
+  useLocation: () => ({ pathname: mockPathname, state: mockLocationState }),
 }));
 
 const originalShowModal = HTMLDialogElement.prototype.showModal;
@@ -17,6 +18,9 @@ const originalClose = HTMLDialogElement.prototype.close;
 beforeEach(() => {
   mockNavigate.mockClear();
   mockLocationState = null;
+  mockPathname = '/form';
+  window.scrollTo = jest.fn();
+  Element.prototype.scrollIntoView = jest.fn();
   window.localStorage.clear();
   useAuth.getState().setAuthenticated({
     id: 'creator-id',
@@ -141,7 +145,7 @@ test('previews the filled birthday experience before showing payment details', (
   expect(preview.querySelector('.hero-image')).toHaveAttribute('alt', 'Birthday celebration for Sam Recipient');
   expect(preview.querySelector('.hero-image')).toHaveAttribute('src', 'blob:experience-photo');
   expect(preview).toHaveTextContent(/With all my love,\s*Alex Creator/);
-  expect(preview).toHaveTextContent('A personal DLE celebration made to honor the people and moments you love.');
+  expect(preview).not.toHaveTextContent('A personal DLE celebration made to honor the people and moments you love.');
   expect(screen.getByText('Happy birthday, Sam!', { selector: '.letter-content p' })).toBeInTheDocument();
   expect(screen.getByText('Wishing you a wonderful year.', { selector: '.letter-content p' })).toBeInTheDocument();
   expect(screen.getByLabelText('A birthday letter for Sam Recipient')).toHaveTextContent('Dear Sam Recipient,');
@@ -201,4 +205,77 @@ test('returns paid experience to the payment step with its public share link', (
 
   fireEvent.click(screen.getByRole('button', { name: 'Open share page' }));
   expect(mockNavigate).toHaveBeenCalledWith('/share/share-token');
+});
+
+const STEP_3_DRAFT = {
+  activeStep: 3,
+  creatorName: 'Alex Creator',
+  paymentProvider: '',
+  occasion: 'birthday',
+  milestone: '',
+  recipientName: 'Sam Recipient',
+  recipientRelationship: '',
+  heartfeltMessage: 'Happy birthday, Sam!',
+  letterGreeting: '',
+  letterSignoff: '',
+  quoteText: '',
+  addMusic: false,
+  templateKey: '',
+  selectedColor: 'purple',
+  themeMode: 'dark',
+  savedExperienceId: '',
+};
+
+function renderForm() {
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const tree = () => (
+    <QueryClientProvider client={queryClient}>
+      <Form />
+    </QueryClientProvider>
+  );
+  const utils = render(tree());
+  return { ...utils, rerenderForm: () => utils.rerender(tree()) };
+}
+
+const templateCardNames = () => screen.getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent);
+
+test('step 3 shows three templates and links to the full list for the occasion', () => {
+  window.localStorage.setItem('dle.experienceFormDraft.creator-id', JSON.stringify(STEP_3_DRAFT));
+  renderForm();
+
+  expect(templateCardNames()).toEqual(['Birthday Letter', 'Elegant', 'Romantic']);
+  fireEvent.click(screen.getByRole('button', { name: 'View more templates' }));
+  expect(mockNavigate).toHaveBeenCalledWith('/form/templates', { state: { fromForm: true } });
+});
+
+test('choosing from the full templates page selects it and keeps it visible on step 3', () => {
+  window.localStorage.setItem('dle.experienceFormDraft.creator-id', JSON.stringify(STEP_3_DRAFT));
+  mockPathname = '/form/templates';
+  mockLocationState = { fromForm: true };
+  const { rerenderForm } = renderForm();
+
+  expect(screen.getByRole('heading', { level: 1, name: 'Birthday templates' })).toBeInTheDocument();
+  expect(screen.getByText('4 templates')).toBeInTheDocument();
+  expect(templateCardNames()).toEqual(['Birthday Letter', 'Elegant', 'Romantic', 'Memory Book']);
+
+  fireEvent.click(screen.getByRole('button', { name: /view the full memory book template/i }));
+  fireEvent.click(screen.getByRole('button', { name: 'Use this template' }));
+  expect(mockNavigate).toHaveBeenCalledWith(-1);
+
+  // The router takes the creator back to /form; the picker now includes their choice.
+  mockPathname = '/form';
+  rerenderForm();
+  expect(templateCardNames()).toEqual(['Birthday Letter', 'Elegant', 'Memory Book']);
+  expect(screen.getByText('Selected')).toBeInTheDocument();
+  expect(JSON.parse(window.localStorage.getItem('dle.experienceFormDraft.creator-id') ?? '{}').templateKey)
+    .toBe('birthday-memory-book');
+});
+
+test('a direct visit to the templates page goes back to the form without leaving the app', () => {
+  mockPathname = '/form/templates';
+  renderForm();
+
+  expect(screen.getByText(/choose an occasion in your experience first/i)).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: /back to your experience/i }));
+  expect(mockNavigate).toHaveBeenCalledWith('/form', { replace: true });
 });

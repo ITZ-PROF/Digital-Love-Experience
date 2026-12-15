@@ -1,0 +1,526 @@
+/* "Memory Book" birthday template. Builds on the shared tokens in birthdayTemplate1.css; the
+   palette colour becomes the cloth cover and the page accents. */
+
+.birthday-template-container.bt-memory {
+  --birthday-paper: #f3ece1;
+  --birthday-soft: #ebe2d4;
+  --memory-page: #fffcf5;
+  --memory-page-edge: #e9dfcf;
+  --memory-gutter: rgba(90, 60, 30, 0.16);
+  --memory-foil: color-mix(in srgb, var(--birthday-gold) 65%, #fff3d6);
+  --memory-dot-grid: color-mix(in srgb, var(--birthday-gold) 28%, transparent);
+}
+
+.birthday-template-container.bt-memory.experience-theme-dark {
+  --birthday-paper: #17151c;
+  --birthday-soft: #1d1a22;
+  --memory-page: #2a2631;
+  --memory-page-edge: #39343f;
+  --memory-gutter: rgba(0, 0, 0, 0.45);
+  --memory-dot-grid: color-mix(in srgb, var(--birthday-gold) 18%, transparent);
+}
+
+/* ---------- Cover ---------- */
+
+.bt-memory .memory-cover {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(28px, 4vw, 44px);
+  width: 100%;
+  min-height: min(100svh, 900px);
+  padding: clamp(80px, 10vw, 120px) 20px clamp(48px, 6vw, 72px);
+  background: radial-gradient(ellipse at 50% 40%, var(--birthday-soft), var(--birthday-paper) 70%);
+}
+
+.bt-memory .hero-back-button {
+  left: clamp(20px, 6vw, 72px);
+}
+
+.bt-memory .memory-cover-book {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: min(100%, 460px);
+  aspect-ratio: 4 / 5;
+  padding: 48px 40px 48px 64px;
+  border-radius: 4px 14px 14px 4px;
+  background:
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.035) 0 2px, transparent 2px 5px),
+    repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.05) 0 2px, transparent 2px 5px),
+    linear-gradient(120deg, color-mix(in srgb, var(--birthday-red) 88%, #fff), var(--birthday-red) 45%, color-mix(in srgb, var(--birthday-red) 75%, #000));
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+    6px 6px 0 -1px var(--memory-page),
+    7px 7px 0 0 var(--memory-page-edge),
+    12px 12px 0 -1px var(--memory-page),
+    13px 13px 0 0 var(--memory-page-edge),
+    0 40px 70px -30px rgba(30, 15, 10, 0.6);
+  color: var(--memory-foil);
+  text-align: center;
+  animation: memory-cover-in 1.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.bt-memory .memory-cover-spine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 26px;
+  border-radius: 4px 0 0 4px;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.35), rgba(255, 255, 255, 0.08) 60%, rgba(0, 0, 0, 0.2));
+}
+
+/* Foil corner brackets. */
+.bt-memory .memory-cover-corner {
+  position: absolute;
+  right: 20px;
+  width: 44px;
+  height: 44px;
+  border: 1.5px solid var(--memory-foil);
+  opacity: 0.7;
+}
+
+.bt-memory .memory-cover-corner.is-top {
+  top: 20px;
+  border-bottom: 0;
+  border-left: 0;
+}
+
+.bt-memory .memory-cover-corner.is-bottom {
+  bottom: 20px;
+  border-top: 0;
+  border-left: 0;
+}
+
+.bt-memory .memory-cover-eyebrow {
+  margin: 0 0 20px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+
+.bt-memory .memory-cover-title {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 1.05;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.25);
+}
+
+.bt-memory .memory-cover-lead {
+  font-size: clamp(22px, 3vw, 30px);
+  font-style: italic;
+}
+
+.bt-memory .memory-cover-name {
+  margin-top: 6px;
+  font-size: clamp(40px, 6vw, 64px);
+  letter-spacing: -0.02em;
+}
+
+.bt-memory .memory-cover-byline {
+  margin: 28px 0 0;
+  padding-top: 18px;
+  border-top: 1px solid color-mix(in srgb, var(--memory-foil) 50%, transparent);
+  font-family: var(--font-handwritten);
+  font-size: 22px;
+}
+
+.bt-memory .memory-open-link {
+  display: inline-flex;
+  gap: 10px;
+  padding: 14px 28px;
+  border: 1px solid var(--birthday-rule);
+  border-radius: 999px;
+  background: var(--birthday-card);
+  color: var(--birthday-ink);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  animation: memory-fade 1s ease 1s both;
+}
+
+.bt-memory .memory-open-link:hover,
+.bt-memory .memory-open-link:focus-visible {
+  border-color: var(--birthday-accent);
+  color: var(--birthday-accent);
+}
+
+.bt-memory .memory-open-link:focus-visible {
+  outline: 2px solid var(--birthday-accent);
+  outline-offset: 4px;
+}
+
+/* ---------- Book ---------- */
+
+.bt-memory .memory-book {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding: clamp(56px, 8vw, 110px) 16px clamp(48px, 6vw, 80px);
+  scroll-margin-top: 16px;
+}
+
+.bt-memory .memory-spread {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: min(100%, 1040px);
+  min-height: clamp(420px, 44vw, 560px);
+  border-radius: 6px;
+  background:
+    linear-gradient(90deg, transparent calc(50% - 30px), var(--memory-gutter) 50%, transparent calc(50% + 30px)),
+    var(--memory-page);
+  box-shadow:
+    0 1px 0 var(--memory-page-edge),
+    0 3px 0 -1px var(--memory-page),
+    0 4px 0 -1px var(--memory-page-edge),
+    0 30px 60px -30px rgba(40, 25, 15, 0.45);
+  perspective: 1600px;
+}
+
+.bt-memory .memory-spread.is-turning-forward {
+  animation: memory-turn-forward 0.7s cubic-bezier(0.3, 0.6, 0.2, 1) both;
+}
+
+.bt-memory .memory-spread.is-turning-back {
+  animation: memory-turn-back 0.7s cubic-bezier(0.3, 0.6, 0.2, 1) both;
+}
+
+.bt-memory .memory-page {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  padding: clamp(28px, 5vw, 64px);
+}
+
+.bt-memory .memory-page-left {
+  align-items: center;
+}
+
+/* Dot-grid journal paper on the writing side. */
+.bt-memory .memory-page-right {
+  background-image: radial-gradient(var(--memory-dot-grid) 1.2px, transparent 1.4px);
+  background-size: 22px 22px;
+  background-position: 11px 11px;
+}
+
+.bt-memory .memory-page-full {
+  grid-column: 1 / -1;
+  align-items: center;
+}
+
+.bt-memory .memory-photo {
+  position: relative;
+  width: min(100%, 360px);
+  margin: 0;
+  padding: 12px 12px 48px;
+  border-radius: 3px;
+  background: var(--birthday-polaroid);
+  box-shadow: 0 2px 4px rgba(60, 40, 20, 0.12), 0 18px 32px -14px rgba(60, 40, 20, 0.4);
+  rotate: -2.5deg;
+}
+
+.bt-memory .memory-photo::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: -12px;
+  left: 50%;
+  width: 96px;
+  height: 24px;
+  margin-left: -48px;
+  background: color-mix(in srgb, var(--birthday-gold) 55%, transparent);
+  rotate: 3deg;
+}
+
+.bt-memory .memory-photo img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+}
+
+.bt-memory .memory-photo.is-sample-art img {
+  padding: 10%;
+  object-fit: contain;
+}
+
+.bt-memory .memory-sticker {
+  display: grid;
+  place-items: center;
+  width: clamp(120px, 16vw, 180px);
+  aspect-ratio: 1;
+  border: 2px dashed color-mix(in srgb, var(--birthday-accent) 45%, transparent);
+  border-radius: 50%;
+  color: var(--birthday-accent);
+  font-family: var(--font-display);
+  font-size: clamp(56px, 8vw, 88px);
+  font-style: italic;
+  rotate: -6deg;
+}
+
+.bt-memory .memory-sticker.is-heart {
+  border-style: solid;
+  background: color-mix(in srgb, var(--birthday-accent) 10%, transparent);
+  font-style: normal;
+}
+
+.bt-memory .memory-page-kicker {
+  margin: 0 0 14px;
+  color: var(--birthday-accent);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+
+.bt-memory .memory-page-heading {
+  margin: 0;
+  color: var(--birthday-ink);
+  font-family: var(--font-display);
+  font-size: clamp(30px, 3.6vw, 46px);
+  font-style: italic;
+  line-height: 1.15;
+}
+
+.bt-memory .memory-page-date {
+  margin-top: 16px;
+  color: var(--birthday-muted);
+  font-family: var(--font-handwritten);
+  font-size: 22px;
+}
+
+.bt-memory .memory-page-hint {
+  margin: 40px 0 0;
+  color: var(--birthday-muted);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+}
+
+.bt-memory .memory-page-text {
+  margin: 0;
+  color: var(--birthday-body);
+  font-family: var(--font-handwritten);
+  font-size: clamp(24px, 2.4vw, 30px);
+  line-height: 1.45;
+  white-space: pre-line;
+}
+
+.bt-memory .memory-page-signature {
+  margin: 18px 0 28px;
+  color: var(--birthday-accent);
+  font-family: var(--font-handwritten);
+  font-size: clamp(40px, 4.6vw, 56px);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.bt-memory .memory-collage {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(20px, 3vw, 36px);
+  width: 100%;
+  max-width: 760px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bt-memory .memory-collage-1 {
+  grid-template-columns: minmax(0, 360px);
+  justify-content: center;
+}
+
+.bt-memory .memory-collage-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.bt-memory .memory-collage li {
+  display: flex;
+  justify-content: center;
+}
+
+.bt-memory .memory-collage li:nth-child(even) .memory-photo {
+  rotate: 2deg;
+}
+
+.bt-memory .memory-collage .memory-photo {
+  padding-bottom: 28px;
+}
+
+.bt-memory .memory-page-number {
+  position: absolute;
+  right: 22px;
+  bottom: 16px;
+  color: var(--birthday-muted);
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-style: italic;
+}
+
+/* ---------- Controls ---------- */
+
+.bt-memory .memory-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(12px, 3vw, 28px);
+  margin-top: 32px;
+}
+
+.bt-memory .memory-turn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 22px;
+  border: 1px solid var(--birthday-rule);
+  border-radius: 999px;
+  background: var(--birthday-card);
+  color: var(--birthday-ink);
+  cursor: pointer;
+  font: inherit;
+  font-size: 14px;
+  transition: border-color 180ms ease, color 180ms ease, transform 180ms ease;
+}
+
+.bt-memory .memory-turn.is-next:not(:disabled) {
+  border-color: var(--birthday-red);
+  background: var(--birthday-red);
+  color: #fff;
+}
+
+.bt-memory .memory-turn:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+
+.bt-memory .memory-turn:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.bt-memory .memory-turn:focus-visible,
+.bt-memory .memory-dot:focus-visible {
+  outline: 2px solid var(--birthday-accent);
+  outline-offset: 3px;
+}
+
+.bt-memory .memory-page-status {
+  margin: 0;
+  color: var(--birthday-muted);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.bt-memory .memory-dots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Small dot, large tap target. */
+.bt-memory .memory-dot {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.bt-memory .memory-dot::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--birthday-rule);
+  transition: background-color 180ms ease, transform 180ms ease;
+}
+
+.bt-memory .memory-dot[aria-current='page']::after {
+  background: var(--birthday-accent);
+  transform: scale(1.35);
+}
+
+/* ---------- Small screens ---------- */
+
+@media (max-width: 720px) {
+  .bt-memory .memory-spread {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+    background: var(--memory-page);
+  }
+
+  .bt-memory .memory-page-left {
+    padding-bottom: 0;
+  }
+
+  .bt-memory .memory-photo {
+    width: min(100%, 280px);
+  }
+
+  .bt-memory .memory-collage-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .bt-memory .memory-turn {
+    padding: 0 16px;
+  }
+
+  .bt-memory .memory-turn .memory-turn-label {
+    display: none;
+  }
+}
+
+/* ---------- Motion ---------- */
+
+@keyframes memory-cover-in {
+  from { opacity: 0; transform: translateY(24px) rotate(-2deg); }
+}
+
+@keyframes memory-fade {
+  from { opacity: 0; }
+}
+
+@keyframes memory-turn-forward {
+  from { opacity: 0; transform: rotateY(-14deg) translateX(40px); transform-origin: left center; }
+}
+
+@keyframes memory-turn-back {
+  from { opacity: 0; transform: rotateY(14deg) translateX(-40px); transform-origin: right center; }
+}
+
+.bt-memory.has-scroll-reveals .memory-book {
+  transition: opacity 0.9s ease, transform 0.9s ease;
+}
+
+.bt-memory.has-scroll-reveals .memory-book:not(.is-visible) {
+  opacity: 0;
+  transform: translateY(32px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bt-memory .memory-cover-book,
+  .bt-memory .memory-open-link,
+  .bt-memory .memory-spread.is-turning-forward,
+  .bt-memory .memory-spread.is-turning-back {
+    animation: none;
+  }
+}

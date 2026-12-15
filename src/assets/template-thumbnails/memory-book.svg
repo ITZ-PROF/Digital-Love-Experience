@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 500" fill="none">
+  <rect width="390" height="500" fill="#f3ece1"/>
+  <rect x="113" y="44" width="170" height="200" rx="6" fill="#e9dfcf"/>
+  <rect x="108" y="40" width="170" height="200" rx="6" fill="#fffcf5"/>
+  <rect x="100" y="34" width="170" height="200" rx="6" fill="#841d1d"/>
+  <rect x="100" y="34" width="12" height="200" fill="#000" opacity=".22"/>
+  <path d="M244 50h12v12M244 218h12v-12" stroke="#ecd9b8" stroke-width="1.5"/>
+  <rect x="150" y="100" width="80" height="6" rx="3" fill="#ecd9b8" opacity=".8"/>
+  <text x="190" y="142" text-anchor="middle" font-family="Georgia,serif" font-size="28" fill="#ecd9b8">Eleanor</text>
+  <rect x="146" y="160" width="88" height="1" fill="#ecd9b8" opacity=".6"/>
+  <rect x="156" y="172" width="68" height="6" rx="3" fill="#ecd9b8" opacity=".7"/>
+  <rect x="24" y="280" width="342" height="190" rx="5" fill="#fffcf5"/>
+  <rect x="190" y="280" width="10" height="190" fill="#5a3c1e" opacity=".12"/>
+  <g transform="rotate(-4 105 375)">
+    <rect x="52" y="300" width="106" height="140" rx="2" fill="#fff" stroke="#e9dfcf"/>
+    <rect x="60" y="308" width="90" height="102" fill="#e7cfb8"/>
+    <circle cx="105" cy="345" r="14" fill="#cfae92"/>
+    <path d="M80 410c6-24 16-34 25-34s19 10 25 34z" fill="#cfae92"/>
+    <rect x="82" y="292" width="46" height="14" fill="#c5a880" opacity=".6"/>
+  </g>
+  <g fill="#e2d4bc"><circle cx="222" cy="310" r="1.5"/><circle cx="244" cy="310" r="1.5"/><circle cx="266" cy="310" r="1.5"/><circle cx="288" cy="310" r="1.5"/><circle cx="310" cy="310" r="1.5"/><circle cx="332" cy="310" r="1.5"/></g>
+  <path d="M220 335c20-6 40 4 60-2s40 4 60-2" stroke="#8a7a70" stroke-width="3" stroke-linecap="round"/>
+  <path d="M220 358c20-6 40 4 60-2s30 4 50-2" stroke="#8a7a70" stroke-width="3" stroke-linecap="round"/>
+  <path d="M220 381c20-6 40 4 60-2" stroke="#8a7a70" stroke-width="3" stroke-linecap="round"/>
+  <text x="348" y="458" font-family="Georgia,serif" font-style="italic" font-size="12" fill="#8a7a70">2</text>
+  <circle cx="178" cy="486" r="3" fill="#841d1d"/><circle cx="192" cy="486" r="3" fill="#d8cbb8"/><circle cx="206" cy="486" r="3" fill="#d8cbb8"/>
+</svg>

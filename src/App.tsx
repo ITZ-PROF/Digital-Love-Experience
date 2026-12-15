@@ -74,7 +74,7 @@ function Applive() {
             } 
           />
           <Route
-            path="/form" 
+            path="/form/*"
             element={
               <RequireAuth>
                 <div className={`home-transition ${transitioning ? 'is-visible' : ''}`}>

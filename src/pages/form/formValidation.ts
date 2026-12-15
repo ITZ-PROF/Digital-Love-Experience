@@ -1,4 +1,5 @@
 import { MAX_LETTER_LINE_LENGTH } from '../../utils/letterPresets';
+import { isBirthdayTemplateKey } from '../../components/templates/birthdayTemplateKeys';
 
 export interface ExperienceFormValues {
     creatorName: string;
@@ -101,8 +102,8 @@ export function validateExperienceFormStep(
         if (values.quoteText.length > MAX_QUOTE_LENGTH) {
             errors.quoteText = `The quote must be no more than ${MAX_QUOTE_LENGTH} characters.`;
         }
-        if (values.templateKey !== 'birthday-template-1') {
-            errors.templateKey = 'Preview and select the birthday template to continue.';
+        if (!isBirthdayTemplateKey(values.templateKey)) {
+            errors.templateKey = 'Preview and select a birthday template to continue.';
         }
         if (values.heroImageFile) {
             const imageError = validateExperienceImage(values.heroImageFile);
