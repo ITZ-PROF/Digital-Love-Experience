@@ -1,5 +1,5 @@
 import { useNavigate, useParams } from 'react-router-dom';
-import BirthdayTemplate1 from '../../components/templates/birthdaytemplate1/BirthdayTemplate1';
+import { getBirthdayTemplate } from '../../components/templates/birthdayTemplates';
 import LoadingPage from '../../components/loadingpage/loader';
 import { useExperience } from '../../hooks/use-experiences';
 import { getApiErrorMessage } from '../../utils/apiError';
@@ -50,7 +50,8 @@ export default function ExperiencePreview() {
         );
     }
 
-    if (experience.templateKey !== 'birthday-template-1' || experience.occasion !== 'birthday') {
+    const template = experience.occasion === 'birthday' ? getBirthdayTemplate(experience.templateKey) : undefined;
+    if (!template) {
         return (
             <main className="dashboard-page">
                 <section className="dashboard-preview-error" role="status">
@@ -66,8 +67,9 @@ export default function ExperiencePreview() {
 
     const themeClass = `experience-color-${experience.selectedColor} experience-theme-${experience.themeMode}`;
 
+    const Template = template.component;
     return (
-        <BirthdayTemplate1
+        <Template
             className={themeClass}
             data={toBirthdayTemplateData(experience)}
             showCreateCta={false}

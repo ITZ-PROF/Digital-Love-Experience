@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 500" fill="none">
+  <defs>
+    <radialGradient id="g" cx="50%" cy="28%" r="60%"><stop offset="0" stop-color="#f3b9c4"/><stop offset="1" stop-color="#fbf0ed"/></radialGradient>
+  </defs>
+  <rect width="390" height="500" fill="url(#g)"/>
+  <g fill="#e48ea2" opacity=".75">
+    <path d="M40 60c8-10 20-6 16 6s-20 8-16-6z"/><path d="M330 40c8-10 20-6 16 6s-20 8-16-6z"/>
+    <path d="M300 170c8-10 20-6 16 6s-20 8-16-6z"/><path d="M70 190c8-10 20-6 16 6s-20 8-16-6z"/>
+  </g>
+  <circle cx="195" cy="92" r="52" stroke="#e48ea2" stroke-opacity=".6"/>
+  <circle cx="195" cy="92" r="44" fill="#ecd2cc"/>
+  <circle cx="195" cy="80" r="15" fill="#d9b1a8"/>
+  <path d="M167 125c6-20 16-28 28-28s22 8 28 28z" fill="#d9b1a8"/>
+  <text x="195" y="172" text-anchor="middle" font-family="cursive" font-size="22" fill="#b04a5f">Happy Birthday,</text>
+  <text x="195" y="210" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="36" fill="#282525">Eleanor</text>
+  <rect x="70" y="250" width="250" height="88" rx="4" fill="#d9a597"/>
+  <path d="M70 250l125 52 125-52v88H70z" fill="#efcfc5"/>
+  <path d="M70 250h250l-125-60z" fill="#d9a597"/>
+  <circle cx="195" cy="300" r="16" fill="#841d1d"/>
+  <rect x="84" y="320" width="222" height="150" fill="#fffbf6"/>
+  <g fill="#f0cdd5"><rect x="100" y="360" width="190" height="1"/><rect x="100" y="380" width="190" height="1"/><rect x="100" y="400" width="190" height="1"/><rect x="100" y="420" width="190" height="1"/><rect x="100" y="440" width="190" height="1"/></g>
+  <path d="M104 355c20-6 40 4 60-2s40 4 60-2" stroke="#8a7a80" stroke-width="3" stroke-linecap="round"/>
+  <path d="M104 375c30-6 50 4 80-2s40 4 80-2" stroke="#8a7a80" stroke-width="3" stroke-linecap="round"/>
+  <path d="M104 395c30-6 50 4 70-2" stroke="#8a7a80" stroke-width="3" stroke-linecap="round"/>
+  <path d="M220 455c12-6 24 4 40-2" stroke="#b04a5f" stroke-width="4" stroke-linecap="round"/>
+</svg>

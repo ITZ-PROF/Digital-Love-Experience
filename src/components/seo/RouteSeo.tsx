@@ -4,7 +4,7 @@ import { useLocation } from 'react-router-dom';
 export const SITE_URL = 'https://digitalloveexperience.live';
 const SITE_NAME = 'Digital Love Experience';
 const DEFAULT_DESCRIPTION =
-  'Turn your memories, your journey, and your unspoken feelings into a beautiful digital experience made just for them. Create a personalized birthday page with photos, a heartfelt letter, and a shareable link.';
+  'Turn your memories, your journey, and your unspoken feelings into a beautiful digital experience made just for them. Create a personalized page for any special moment, with photos, a heartfelt letter, and one shareable link.';
 
 interface PageSeo {
   title: string;
@@ -15,7 +15,7 @@ interface PageSeo {
 
 const PUBLIC_PAGES: Record<string, PageSeo> = {
   '/': {
-    title: `${SITE_NAME} | Personalized Digital Birthday Experiences`,
+    title: `${SITE_NAME} | Personalized Experiences for Every Occasion`,
   },
   '/birthday': {
     title: `Birthday Experience Template | ${SITE_NAME}`,
@@ -35,6 +35,7 @@ function getPageSeo(pathname: string): PageSeo {
   if (PUBLIC_PAGES[pathname]) return PUBLIC_PAGES[pathname];
   if (pathname === '/dashboard') return { title: `My Experiences | ${SITE_NAME}`, noindex: true };
   if (pathname === '/form') return { title: `Create an Experience | ${SITE_NAME}`, noindex: true };
+  if (pathname === '/form/templates') return { title: `Choose a Template | ${SITE_NAME}`, noindex: true };
   // Shared experiences are personal pages behind unlisted links; keep them out of search results.
   if (pathname.startsWith('/share/')) return { title: `A Special Experience For You | ${SITE_NAME}`, noindex: true };
   return { title: SITE_NAME, noindex: true };

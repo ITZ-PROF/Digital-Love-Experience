@@ -14,10 +14,14 @@ import LetterLinePicker from './LetterLinePicker';
 import TemplateProductPreview from '../../components/templates/birthdaytemplate1/TemplateProductPreview';
 import { getOccasionTrack, toMusicKey } from '../../utils/occasionMusic';
 import GalleryPicker, { GalleryPhoto } from './GalleryPicker';
-import BirthdayTemplate1, {
-  BirthdayTemplateData,
-} from '../../components/templates/birthdaytemplate1/BirthdayTemplate1';
-import birthdayTemplateThumbnail from '../../assets/templateimage.svg';
+import TemplateCard from './TemplateCard';
+import TemplateGallery from './TemplateGallery';
+import { BirthdayTemplateData } from '../../components/templates/birthdaytemplate1/BirthdayTemplate1';
+import {
+  BIRTHDAY_TEMPLATES,
+  BirthdayTemplateOption,
+  getBirthdayTemplate,
+} from '../../components/templates/birthdayTemplates';
 import {
   ExperienceFormErrors,
   ExperienceFormValues,
@@ -29,14 +33,6 @@ interface StepConfig {
   id: number;
   title: string;
   subtitle: string;
-}
-
-interface TemplateOption {
-  id: string;
-  name: string;
-  description: string;
-  thumbnail: string;
-  component: typeof BirthdayTemplate1;
 }
 
 const STEPS: StepConfig[] = [
@@ -53,17 +49,34 @@ const THEME_COLORS = [
 ];
 
 
-const TEMPLATES_BY_OCCASION: Record<string, TemplateOption[]> = {
-  birthday: [
-    {
-      id: 'birthday-template-1',
-      name: 'Birthday Letter',
-      description: 'A warm, letter-style birthday celebration.',
-      thumbnail: birthdayTemplateThumbnail,
-      component: BirthdayTemplate1,
-    },
-  ],
+const TEMPLATES_BY_OCCASION: Record<string, BirthdayTemplateOption[]> = {
+  birthday: BIRTHDAY_TEMPLATES,
 };
+
+const OCCASION_LABELS: Record<string, string> = {
+  birthday: 'Birthday',
+};
+
+/** Step 3 shows this many templates; the rest are on the full templates page. */
+const INLINE_TEMPLATE_COUNT = 3;
+
+/**
+ * Nested under /form (not its own top-level page) so the form stays mounted while the creator
+ * browses: photos they picked are only held in memory and would otherwise be lost.
+ */
+export const TEMPLATE_GALLERY_PATH = '/form/templates';
+
+interface TemplateGalleryLocationState {
+  fromForm?: boolean;
+}
+
+/** The first few templates, swapping the last for the chosen one if it came from the full list. */
+function getInlineTemplates(templates: BirthdayTemplateOption[], selectedKey: string) {
+  const inline = templates.slice(0, INLINE_TEMPLATE_COUNT);
+  const selected = templates.find((template) => template.id === selectedKey);
+  if (!selected || inline.includes(selected)) return inline;
+  return [...inline.slice(0, INLINE_TEMPLATE_COUNT - 1), selected];
+}
 
 interface PaymentReturnLocationState {
   paymentReturn?: {
@@ -150,6 +163,7 @@ function readFormDraft(creatorId: string): PersistedFormDraft | null {
 
 export default function Form() {
   const location = useLocation();
+  const isTemplateGallery = (location.pathname ?? '').replace(/\/+$/, '') === TEMPLATE_GALLERY_PATH;
   const paymentReturn = (location.state as PaymentReturnLocationState | null)?.paymentReturn;
   const creatorId = useAuth((state) => state.user?.id);
   const [restoredDraft] = useState(() => creatorId && !paymentReturn ? readFormDraft(creatorId) : null);
@@ -192,6 +206,8 @@ export default function Form() {
   const [persistenceError, setPersistenceError] = useState('');
   const navigate = useNavigate();
   const templatePreviewRef = useRef<HTMLDialogElement>(null);
+  const templatePickerRef = useRef<HTMLFieldSetElement>(null);
+  const wasTemplateGallery = useRef(isTemplateGallery);
   const experiencePreviewRef = useRef<HTMLDialogElement>(null);
   const heroImageInputRef = useRef<HTMLInputElement>(null);
   const { mutateAsync: saveExperienceDraft } = useSaveExperienceDraft();
@@ -213,8 +229,13 @@ export default function Form() {
     heroImageFile,
     galleryImageFiles: galleryPhotos.map((photo) => photo.file),
   };
-  const availableTemplates = occasion === 'birthday' ? TEMPLATES_BY_OCCASION.birthday : [];
+  const availableTemplates = TEMPLATES_BY_OCCASION[occasion] ?? [];
+  const inlineTemplates = getInlineTemplates(availableTemplates, templateKey);
+  const hasMoreTemplates = availableTemplates.length > INLINE_TEMPLATE_COUNT;
+  const occasionLabel = OCCASION_LABELS[occasion] ?? '';
   const previewedTemplate = availableTemplates.find((template) => template.id === templateBeingPreviewed);
+  // The creator's own preview uses the template they picked (validation ensures there is one).
+  const SelectedTemplate = (getBirthdayTemplate(templateKey) ?? BIRTHDAY_TEMPLATES[0]).component;
 
   useEffect(() => {
     if (!creatorId) return;
@@ -281,6 +302,16 @@ export default function Form() {
     if (!heroImagePreviewUrl) return;
     return () => URL.revokeObjectURL(heroImagePreviewUrl);
   }, [heroImagePreviewUrl]);
+
+  // Start the templates page at the top, and land back on the picker when returning from it.
+  useEffect(() => {
+    if (isTemplateGallery) {
+      window.scrollTo(0, 0);
+    } else if (wasTemplateGallery.current) {
+      templatePickerRef.current?.scrollIntoView({ block: 'start' });
+    }
+    wasTemplateGallery.current = isTemplateGallery;
+  }, [isTemplateGallery]);
 
   useEffect(() => {
     const dialog = templatePreviewRef.current;
@@ -523,16 +554,41 @@ export default function Form() {
     setShowTemplatePreview(true);
   };
 
+  const openTemplateGallery = () => {
+    const state: TemplateGalleryLocationState = { fromForm: true };
+    navigate(TEMPLATE_GALLERY_PATH, { state });
+  };
+
+  const closeTemplateGallery = () => {
+    // Step back through history when we came from the form, so the browser's Back button and
+    // ours agree; a direct visit (e.g. a refresh) replaces the entry instead.
+    if ((location.state as TemplateGalleryLocationState | null)?.fromForm) {
+      navigate(-1);
+    } else {
+      navigate('/form', { replace: true });
+    }
+  };
+
   const selectPreviewedTemplate = () => {
     if (!previewedTemplate) return;
     setTemplateKey(previewedTemplate.id);
     clearFieldError('templateKey');
     setShowTemplatePreview(false);
+    if (isTemplateGallery) closeTemplateGallery();
   };
 
   return (
     // 🌸 Main page container with floral framing styles applied
     <div className="stepper-window-frame">
+      {isTemplateGallery ? (
+        <TemplateGallery
+          occasionLabel={occasionLabel}
+          templates={availableTemplates}
+          selectedTemplateKey={templateKey}
+          onPreview={openTemplatePreview}
+          onBack={closeTemplateGallery}
+        />
+      ) : (
       <div className="stepper-page-container">
         
         {/* 🧭 LEFT SIDEBAR */}
@@ -871,34 +927,28 @@ export default function Form() {
                     {fieldErrors.themeMode && <p className="form-field-error" role="alert">{fieldErrors.themeMode}</p>}
                   </fieldset>
 
-                  <fieldset className="template-picker">
-                    <legend className="color-palette-label">Choose a birthday template</legend>
-                    {availableTemplates.length > 0 ? (
-                      <div className="template-cards-grid">
-                        {availableTemplates.map((template) => (
-                          <article
-                            key={template.id}
-                            className={`template-option ${templateKey === template.id ? 'selected' : ''}`}
-                          >
-                            <button
-                              type="button"
-                              className="template-snapshot"
-                              onClick={() => openTemplatePreview(template.id)}
-                              aria-label={`View the full ${template.name} template before selecting it`}
-                            >
-                              <img src={template.thumbnail} alt="" />
-                              <span>Preview template</span>
-                            </button>
-                            <div className="template-option-details">
-                              <h3>{template.name}</h3>
-                              <p>{template.description}</p>
-                              <span className="template-selection-status" aria-live="polite">
-                                {templateKey === template.id ? 'Selected' : 'Preview to select'}
-                              </span>
-                            </div>
-                          </article>
-                        ))}
-                      </div>
+                  <fieldset className="template-picker" ref={templatePickerRef}>
+                    <legend className="color-palette-label">
+                      {occasionLabel ? `Choose a ${occasionLabel.toLowerCase()} template` : 'Choose a template'}
+                    </legend>
+                    {inlineTemplates.length > 0 ? (
+                      <>
+                        <div className="template-cards-grid">
+                          {inlineTemplates.map((template) => (
+                            <TemplateCard
+                              key={template.id}
+                              template={template}
+                              selected={templateKey === template.id}
+                              onPreview={openTemplatePreview}
+                            />
+                          ))}
+                        </div>
+                        {hasMoreTemplates && (
+                          <button type="button" className="template-view-more" onClick={openTemplateGallery}>
+                            View more templates <span aria-hidden="true">→</span>
+                          </button>
+                        )}
+                      </>
                     ) : (
                       <p className="template-empty-state">Choose an occasion to see its available templates.</p>
                     )}
@@ -1005,6 +1055,7 @@ export default function Form() {
           </div>
         </main>
       </div>
+      )}
 
       {showTemplatePreview && (
         <dialog
@@ -1024,6 +1075,7 @@ export default function Form() {
           {/* Shows the template exactly as recipients get it (reveal, gift opening, music, photos,
               reply), minus the "create your own" ending that only recipients see. */}
           <TemplateProductPreview
+            template={previewedTemplate?.component}
             className={`experience-color-${selectedColor} experience-theme-${themeMode}`}
             occasion={occasion}
             musicEnabled={addMusic}
@@ -1055,7 +1107,7 @@ export default function Form() {
           >
             Close preview
           </button>
-          <BirthdayTemplate1
+          <SelectedTemplate
             className={`template-picker-full-preview experience-color-${selectedColor} experience-theme-${themeMode}`}
             heroImageUrl={heroImagePreviewUrl || undefined}
             data={getExperiencePreviewData()}
