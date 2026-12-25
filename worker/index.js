@@ -60,7 +60,17 @@ async function proxyToBackend(request, env) {
 const SHARE_PATH = /^\/share\/([A-Za-z0-9_-]{1,200})\/?$/;
 const SHARE_LOOKUP_TIMEOUT_MS = 2500;
 const SHARE_LOOKUP_CACHE_SECONDS = 600;
-const BIRTHDAY_PREVIEW_IMAGE = '/og-birthday-reveal.png?v=1';
+/** Link-preview wording (and image, if the occasion has one) for each occasion. */
+const SHARE_PREVIEWS = {
+    birthday: {
+        title: (recipient) => `A birthday surprise for ${recipient} 🎁`,
+        image: '/og-birthday-reveal.png?v=1',
+        imageAlt: 'Make A Wish: a birthday present waiting to be opened',
+    },
+    christmas: {
+        title: (recipient) => `A Christmas surprise for ${recipient} 🎄`,
+    },
+};
 
 /** Fetches the public shared experience, cached briefly so repeated unfurls don't hit the backend. */
 async function lookupSharedExperience(token, env, ctx) {
@@ -106,22 +116,29 @@ async function serveSharePage(request, env, ctx, token) {
     if (!page.ok || !isHtml) return page;
 
     const experience = await lookupSharedExperience(token, env, ctx);
-    if (!experience || experience.occasion !== 'birthday') return page;
+    const occasion = String(experience?.occasion || '').toLowerCase();
+    const preview = Object.hasOwn(SHARE_PREVIEWS, occasion) ? SHARE_PREVIEWS[occasion] : null;
+    if (!preview) return page;
 
     const url = new URL(request.url);
     const recipient = String(experience.recipientName || '').trim().slice(0, 80) || 'someone special';
     const sender = String(experience.creatorName || '').trim().slice(0, 80);
-    const title = `A birthday surprise for ${recipient} 🎁`;
+    const title = preview.title(recipient);
     const description = `${sender || 'Someone'} made something special for you. Tap to open your present.`;
-    const image = new URL(BIRTHDAY_PREVIEW_IMAGE, url.origin).toString();
     const pageUrl = `${url.origin}${url.pathname}`;
 
-    const rewritten = new HTMLRewriter()
+    let rewriter = new HTMLRewriter()
         .on('title', { element: (element) => element.setInnerContent(title) })
         .on('meta[property="og:title"], meta[name="twitter:title"]', setContent(title))
-        .on('meta[name="description"], meta[property="og:description"], meta[name="twitter:description"]', setContent(description))
-        .on('meta[property="og:image"], meta[property="og:image:secure_url"], meta[name="twitter:image"]', setContent(image))
-        .on('meta[property="og:image:alt"], meta[name="twitter:image:alt"]', setContent('Make A Wish: a birthday present waiting to be opened'))
+        .on('meta[name="description"], meta[property="og:description"], meta[name="twitter:description"]', setContent(description));
+    // Occasions without their own preview image keep the site's default one.
+    if (preview.image) {
+        const image = new URL(preview.image, url.origin).toString();
+        rewriter = rewriter
+            .on('meta[property="og:image"], meta[property="og:image:secure_url"], meta[name="twitter:image"]', setContent(image))
+            .on('meta[property="og:image:alt"], meta[name="twitter:image:alt"]', setContent(preview.imageAlt));
+    }
+    const rewritten = rewriter
         .on('meta[property="og:url"]', setContent(pageUrl))
         .on('link[rel="canonical"]', { element: (element) => element.setAttribute('href', pageUrl) })
         .transform(page);

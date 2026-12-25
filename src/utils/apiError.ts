@@ -15,6 +15,11 @@ export function getApiErrorCode(error: unknown): string | undefined {
   return undefined;
 }
 
+/** Checkout refused because that experience has already been paid for. */
+export function isAlreadyPaidError(error: unknown): boolean {
+  return getApiErrorCode(error) === 'EXPERIENCE_ALREADY_PAID';
+}
+
 export function isUnauthorizedError(error: unknown): boolean {
   return axios.isAxiosError(error) && error.response?.status === 401;
 }

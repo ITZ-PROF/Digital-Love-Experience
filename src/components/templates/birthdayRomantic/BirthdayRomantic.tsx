@@ -104,7 +104,7 @@ export default function BirthdayRomantic({
         </a>
       </section>
 
-      <section className="romantic-letter" id="birthday-letter" aria-label={`A birthday letter for ${recipientName}`}>
+      <section className="romantic-letter" id="birthday-letter" aria-label={`A letter for ${recipientName}`}>
         <div className="romantic-envelope" data-reveal>
           <div className="romantic-pocket" aria-hidden="true">
             <span className="romantic-flap" />

@@ -6,7 +6,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import LoadingPage from '../../components/loadingpage/loader';
 import { Experience } from '../../services/experience.service';
 import { useSaveExperienceDraft, useStartExperiencePayment } from '../../hooks/use-experiences';
-import { getApiErrorMessage } from '../../utils/apiError';
+import { getApiErrorMessage, isAlreadyPaidError } from '../../utils/apiError';
 import { useAuth } from '../../stores/authstore';
 import { toBirthdayTemplateData } from '../../utils/experienceTemplateData';
 import { GREETING_PRESETS, SIGNOFF_PRESETS } from '../../utils/letterPresets';
@@ -20,8 +20,9 @@ import { BirthdayTemplateData } from '../../components/templates/birthdaytemplat
 import {
   BIRTHDAY_TEMPLATES,
   BirthdayTemplateOption,
-  getBirthdayTemplate,
 } from '../../components/templates/birthdayTemplates';
+import { getOccasionConfig, OCCASION_CONFIGS } from '../../occasions/occasionConfig';
+import { getOccasionTemplate, getOccasionTemplates } from '../../occasions/occasionTemplates';
 import {
   ExperienceFormErrors,
   ExperienceFormValues,
@@ -48,14 +49,6 @@ const THEME_COLORS = [
   { id: 'olive', name: 'Olive', preview: 'linear-gradient(135deg, #fbf6ef 0 42%, #666619 42% 62%, #a4a46f 62%)' },
 ];
 
-
-const TEMPLATES_BY_OCCASION: Record<string, BirthdayTemplateOption[]> = {
-  birthday: BIRTHDAY_TEMPLATES,
-};
-
-const OCCASION_LABELS: Record<string, string> = {
-  birthday: 'Birthday',
-};
 
 /** Step 3 shows this many templates; the rest are on the full templates page. */
 const INLINE_TEMPLATE_COUNT = 3;
@@ -102,7 +95,12 @@ interface PersistedFormDraft {
   selectedColor: string;
   themeMode: string;
   savedExperienceId: string;
+  /** The details that experience was saved with; any change means it needs saving again. */
+  savedDraftSignature: string;
 }
+
+/** Identifies a chosen photo without its contents (Files can't be stored). */
+const describePhoto = (file: File | null) => (file ? `${file.name}:${file.size}:${file.lastModified}` : '');
 
 const getFormDraftStorageKey = (creatorId: string) => `dle.experienceFormDraft.${creatorId}`;
 
@@ -154,6 +152,8 @@ function readFormDraft(creatorId: string): PersistedFormDraft | null {
       selectedColor: draft.selectedColor,
       themeMode: draft.themeMode,
       savedExperienceId: draft.savedExperienceId,
+      // Older drafts didn't record this, so their saved experience is treated as out of date.
+      savedDraftSignature: typeof draft.savedDraftSignature === 'string' ? draft.savedDraftSignature : '',
     };
   } catch (error) {
     console.error('Unable to restore the saved experience form:', error);
@@ -200,6 +200,7 @@ export default function Form() {
   const [shareToken, setShareToken] = useState(paymentReturn?.experience.shareToken ?? '');
   const [previewUrl, setPreviewUrl] = useState('');
   const [savedExperienceId, setSavedExperienceId] = useState(paymentReturn?.experience.id ?? restoredDraft?.savedExperienceId ?? '');
+  const [savedDraftSignature, setSavedDraftSignature] = useState(restoredDraft?.savedDraftSignature ?? '');
   const [linkCopied, setLinkCopied] = useState(false);
   const [copyError, setCopyError] = useState('');
   const [submitError, setSubmitError] = useState('');
@@ -229,13 +230,17 @@ export default function Form() {
     heroImageFile,
     galleryImageFiles: galleryPhotos.map((photo) => photo.file),
   };
-  const availableTemplates = TEMPLATES_BY_OCCASION[occasion] ?? [];
+  const occasionConfig = getOccasionConfig(occasion);
+  const availableTemplates = getOccasionTemplates(occasion);
   const inlineTemplates = getInlineTemplates(availableTemplates, templateKey);
   const hasMoreTemplates = availableTemplates.length > INLINE_TEMPLATE_COUNT;
-  const occasionLabel = OCCASION_LABELS[occasion] ?? '';
+  const occasionLabel = occasionConfig?.label ?? '';
   const previewedTemplate = availableTemplates.find((template) => template.id === templateBeingPreviewed);
+  const hasMusicTrack = Boolean(getOccasionTrack(occasion));
   // The creator's own preview uses the template they picked (validation ensures there is one).
-  const SelectedTemplate = (getBirthdayTemplate(templateKey) ?? BIRTHDAY_TEMPLATES[0]).component;
+  const SelectedTemplate = (
+    getOccasionTemplate(occasion, templateKey) ?? availableTemplates[0] ?? BIRTHDAY_TEMPLATES[0]
+  ).component;
 
   useEffect(() => {
     if (!creatorId) return;
@@ -265,6 +270,7 @@ export default function Form() {
         selectedColor,
         themeMode,
         savedExperienceId,
+        savedDraftSignature,
       };
       window.localStorage.setItem(storageKey, JSON.stringify(draft));
       setPersistenceError('');
@@ -286,6 +292,7 @@ export default function Form() {
     paymentReturn,
     recipientName,
     recipientWhatsapp,
+    savedDraftSignature,
     savedExperienceId,
     selectedColor,
     songLink,
@@ -365,30 +372,38 @@ export default function Form() {
     });
   };
 
-  const ensureDraftSaved = async () => {
-    if (savedExperienceId) return savedExperienceId;
-
-    const experience = await saveExperienceDraft({
-      draft: {
-        creatorName,
-        recipientName,
-        recipientRelationship: recipientWhatsapp,
-        occasion,
-        milestone,
-        templateKey,
-        heartfeltMessage,
-        letterGreeting,
-        letterSignoff,
-        quoteText: songLink,
-        musicKey: toMusicKey(addMusic, occasion),
-        selectedColor,
-        themeMode,
-        paymentProvider,
-      },
-      heroImageFile,
-      galleryImageFiles: galleryPhotos.map((photo) => photo.file),
+  /**
+   * Saves the experience as it is now and returns its ID. The last saved experience is reused
+   * only while nothing has changed since; otherwise (or with `forceNew`) a new one is saved, so
+   * checkout always charges for exactly what the creator sees.
+   */
+  const ensureDraftSaved = async ({ forceNew = false } = {}) => {
+    const draft = {
+      creatorName,
+      recipientName,
+      recipientRelationship: recipientWhatsapp,
+      occasion,
+      milestone,
+      templateKey,
+      heartfeltMessage,
+      letterGreeting,
+      letterSignoff,
+      quoteText: songLink,
+      musicKey: toMusicKey(addMusic, occasion),
+      selectedColor,
+      themeMode,
+      paymentProvider,
+    };
+    const galleryImageFiles = galleryPhotos.map((photo) => photo.file);
+    const signature = JSON.stringify({
+      draft,
+      photos: [heroImageFile, ...galleryImageFiles].map(describePhoto),
     });
+    if (!forceNew && savedExperienceId && savedDraftSignature === signature) return savedExperienceId;
+
+    const experience = await saveExperienceDraft({ draft, heroImageFile, galleryImageFiles });
     setSavedExperienceId(experience.id);
+    setSavedDraftSignature(signature);
     return experience.id;
   };
 
@@ -405,8 +420,8 @@ export default function Form() {
   };
 
   // Same mapping as the shared page, dated today: the day it would go live if paid now.
-  const getExperiencePreviewData = (): Partial<BirthdayTemplateData> => ({
-    ...toBirthdayTemplateData({
+  const getExperiencePreviewData = (): Partial<BirthdayTemplateData> => {
+    const data: Partial<BirthdayTemplateData> = toBirthdayTemplateData({
       recipientName,
       creatorName,
       occasion,
@@ -418,9 +433,15 @@ export default function Form() {
       letterSignoff,
       quoteText: songLink.trim(),
       createdAt: new Date().toISOString(),
-    }),
-    heroImageAlt: heroImageFile ? `Birthday celebration for ${recipientName}` : 'Birthday celebration illustration',
-  });
+    });
+    // Without a photo the template shows its own artwork, so keep that artwork's description.
+    if (heroImageFile) {
+      data.heroImageAlt = `${occasionLabel || 'Celebration'} photo for ${recipientName}`;
+    } else {
+      delete data.heroImageAlt;
+    }
+    return data;
+  };
 
   const continueToPaymentDetails = () => {
     setShowExperiencePreview(false);
@@ -494,7 +515,14 @@ export default function Form() {
     setIsSubmitting(true);
     try {
       const experienceId = await ensureDraftSaved();
-      await startExperiencePayment(experienceId);
+      try {
+        await startExperiencePayment(experienceId);
+      } catch (error) {
+        // The remembered experience was already paid for (e.g. checkout finished in another tab
+        // or the return from Paystack never reached this page). Save these details as a new one.
+        if (!isAlreadyPaidError(error)) throw error;
+        await startExperiencePayment(await ensureDraftSaved({ forceNew: true }));
+      }
     } catch (error) {
       setSubmitError(getApiErrorMessage(
         error,
@@ -544,6 +572,7 @@ export default function Form() {
     setGalleryPhotos([]);
     setFieldErrors({});
     setSavedExperienceId('');
+    setSavedDraftSignature('');
     setPreviewUrl('');
     setSubmitError('');
     setCopyError('');
@@ -685,12 +714,16 @@ export default function Form() {
                       onChange={(event) => {
                         setOccasion(event.target.value);
                         setTemplateKey('');
+                        // A milestone ("Thirty years") only makes sense for some occasions.
+                        if (!getOccasionConfig(event.target.value)?.hasMilestone) setMilestone('');
                         clearFieldError('occasion');
                         clearFieldError('templateKey');
                       }}
                     >
                       <option value="" disabled hidden></option>
-                      <option value="birthday">Birthday</option>
+                      {OCCASION_CONFIGS.map((config) => (
+                        <option key={config.id} value={config.id}>{config.label}</option>
+                      ))}
                     </select>
                     <label className="select-floating-label">Select Occasion</label>
                     <div className="select-arrow-icon">&#x25BC;</div>
@@ -713,17 +746,19 @@ export default function Form() {
                       clearFieldError('recipientName');
                     }}
                   />
-                  <InputField
-                    label="Milestone, e.g. Thirty years (optional)"
-                    multiline={false}
-                    value={milestone}
-                    maxLength={60}
-                    error={fieldErrors.milestone}
-                    onChange={(event) => {
-                      setMilestone(event.target.value);
-                      clearFieldError('milestone');
-                    }}
-                  />
+                  {occasionConfig?.hasMilestone !== false && (
+                    <InputField
+                      label="Milestone, e.g. Thirty years (optional)"
+                      multiline={false}
+                      value={milestone}
+                      maxLength={60}
+                      error={fieldErrors.milestone}
+                      onChange={(event) => {
+                        setMilestone(event.target.value);
+                        clearFieldError('milestone');
+                      }}
+                    />
+                  )}
                   <InputField
                     label="Relation With Recipient (optional)"
                     multiline={false}
@@ -780,14 +815,14 @@ export default function Form() {
                   <fieldset className="experience-image-upload">
                     <legend className="color-palette-label">Add a photo (optional)</legend>
                     <p id="hero-image-help" className="experience-image-help">
-                      This photo will appear in the birthday template. Use a JPEG, PNG, or WebP image up to 5 MB.
+                      This photo will appear at the top of your template. Use a JPEG, PNG, or WebP image up to 5 MB.
                     </p>
                     <input
                       ref={heroImageInputRef}
                       id="experience-hero-image"
                       type="file"
                       accept="image/jpeg,image/png,image/webp"
-                      aria-label="Upload a birthday photo"
+                      aria-label="Upload a photo"
                       aria-invalid={Boolean(fieldErrors.heroImageFile)}
                       aria-describedby={fieldErrors.heroImageFile ? 'hero-image-error' : 'hero-image-help'}
                       onChange={(event) => {
@@ -857,12 +892,12 @@ export default function Form() {
                     }}
                   />
 
+                  {/* Only offered for occasions that have a track (none for Christmas yet). */}
+                  {hasMusicTrack && (
                   <fieldset className="music-choice">
                     <legend className="color-palette-label">Add background music?</legend>
                     <p className="music-choice-hint">
-                      {getOccasionTrack(occasion)
-                        ? 'We’ll play a cheerful, royalty-free track that suits the occasion, starting when your recipient opens the present.'
-                        : 'Music isn’t available for this occasion yet.'}
+                      We’ll play a cheerful, royalty-free track that suits the occasion, starting when your recipient opens the present.
                     </p>
                     <div className="theme-toggle-row">
                       {([true, false] as const).map((choice) => (
@@ -879,6 +914,7 @@ export default function Form() {
                       ))}
                     </div>
                   </fieldset>
+                  )}
 
                   <fieldset className="color-picker-fieldset">
                     <legend className="color-palette-label">Choose a color palette</legend>
@@ -1082,7 +1118,7 @@ export default function Form() {
           />
           <footer className="template-preview-footer">
             <div>
-              <h2 id="template-preview-title">{previewedTemplate?.name || 'Birthday template'}</h2>
+              <h2 id="template-preview-title">{previewedTemplate?.name || 'Template'}</h2>
               <p>Review the complete template, then choose it for your experience.</p>
             </div>
             <button type="button" className="template-select-button" onClick={selectPreviewedTemplate}>
@@ -1116,7 +1152,7 @@ export default function Form() {
           />
           <footer className="template-preview-footer">
             <div>
-              <h2 id="experience-preview-title">Your birthday experience</h2>
+              <h2 id="experience-preview-title">Your {occasionLabel ? occasionLabel.toLowerCase() : ''} experience</h2>
               <p>Review your message and design before continuing to payment details.</p>
             </div>
             <button type="button" className="template-select-button" onClick={continueToPaymentDetails}>

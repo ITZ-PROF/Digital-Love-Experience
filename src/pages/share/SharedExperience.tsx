@@ -1,5 +1,5 @@
 import { useNavigate, useParams } from 'react-router-dom';
-import { getBirthdayTemplate } from '../../components/templates/birthdayTemplates';
+import { getOccasionTemplate } from '../../occasions/occasionTemplates';
 import BirthdayReveal from '../../components/templates/birthdaytemplate1/BirthdayReveal';
 import RecipientReply from '../../components/templates/birthdaytemplate1/RecipientReply';
 import MusicToggle from '../../components/templates/birthdaytemplate1/MusicToggle';
@@ -20,7 +20,7 @@ export default function SharedExperiencePage() {
     const { data: experience, isPending, error, refetch } = useSharedExperience(token);
     const music = useBackgroundMusic(Boolean(experience?.musicKey), experience?.occasion);
 
-    const template = experience?.occasion === 'birthday' ? getBirthdayTemplate(experience.templateKey) : undefined;
+    const template = getOccasionTemplate(experience?.occasion, experience?.templateKey);
 
     if (isPending) return <LoadingPage />;
 
@@ -89,7 +89,12 @@ export default function SharedExperiencePage() {
     }
 
     return (
-        <BirthdayReveal className={themeClass} onOpen={() => music.start()}>
+        <BirthdayReveal
+            className={themeClass}
+            occasion={experience.occasion}
+            recipientName={experience.recipientName}
+            onOpen={() => music.start()}
+        >
             {experiencePage}
             <MusicToggle className={themeClass} state={music.state} onToggle={music.toggleMuted} />
         </BirthdayReveal>

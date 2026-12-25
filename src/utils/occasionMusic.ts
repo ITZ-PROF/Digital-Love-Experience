@@ -23,5 +23,7 @@ export function getOccasionTrack(occasion: string | null | undefined): OccasionT
     return occasion ? TRACKS_BY_OCCASION[occasion.toLowerCase()] : undefined;
 }
 
-/** What the form stores: the occasion when music is on, '' when it's off. */
-export const toMusicKey = (addMusic: boolean, occasion: string) => (addMusic ? occasion : '');
+/** What the form stores: the occasion when music is on, '' when it's off or the occasion has no track. */
+export const toMusicKey = (addMusic: boolean, occasion: string) => (
+    addMusic && getOccasionTrack(occasion) ? occasion : ''
+);
