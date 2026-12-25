@@ -1,0 +1,748 @@
+/* "Paper Winter" Christmas template: a papercraft scene in icy blues. Builds on the shared base
+   in birthdayTemplate1.css (tokens, back button, tail) and restyles it.
+   Light theme: a bright winter day. Dark theme: the same paper scene at night.
+   --birthday-red (the chosen colour) paints the sign, ribbons and buttons. */
+
+.birthday-template-container.pw-paper {
+  --birthday-paper: #eaf4fb;
+  --birthday-card: #ffffff;
+  --birthday-rule: #cfe2f0;
+  --birthday-soft: #dcebf6;
+  --birthday-ink: #183049;
+  --birthday-body: #3d5670;
+  --birthday-muted: #5b7289;
+  --birthday-footnote: #5b7289;
+  --birthday-gold: #d8b25c;
+  --pw-sky-top: #2f86c9;
+  --pw-sky-bottom: #a8d4f0;
+  --pw-cloud-back: #cfe5f5;
+  --pw-cloud-mid: #e4f1fa;
+  --pw-cloud-front: var(--birthday-paper);
+  --pw-tree-lit: #4b98d6;
+  --pw-tree-shade: #2a6ea8;
+  --pw-white-lit: #ffffff;
+  --pw-white-shade: #d5e6f3;
+  --pw-hero-ink: #10304d;
+  --pw-hero-body: #173d5f;
+  --pw-string: rgba(255, 255, 255, 0.85);
+  --pw-shadow: rgba(18, 60, 100, 0.28);
+  --pw-sleigh: #c42a2a;
+}
+
+.birthday-template-container.pw-paper.experience-theme-dark {
+  --birthday-paper: #0d1b2e;
+  --birthday-card: #142640;
+  --birthday-rule: #23395a;
+  --birthday-soft: #112239;
+  --birthday-ink: #eef5fc;
+  --birthday-body: #c6d6e6;
+  --birthday-muted: #9fb3c8;
+  --birthday-footnote: #8fa4ba;
+  --pw-sky-top: #050d1c;
+  --pw-sky-bottom: #1c3d66;
+  --pw-cloud-back: #1a3354;
+  --pw-cloud-mid: #142a47;
+  --pw-tree-lit: #3d7fb8;
+  --pw-tree-shade: #22527f;
+  --pw-white-lit: #dce9f5;
+  --pw-white-shade: #9fb9d2;
+  --pw-hero-ink: #ffffff;
+  --pw-hero-body: #d9e8f6;
+  --pw-string: rgba(220, 235, 250, 0.6);
+  --pw-shadow: rgba(0, 0, 0, 0.5);
+  --pw-sleigh: #ff6b6b;
+}
+
+/* ---------- Hero ---------- */
+
+.pw-paper .pw-hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  min-height: clamp(720px, 100svh, 960px);
+  padding: clamp(72px, 8vw, 110px) 20px 0;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 50% 40% at 50% 62%, rgba(255, 255, 255, 0.45), transparent 70%),
+    linear-gradient(180deg, var(--pw-sky-top), var(--pw-sky-bottom));
+  text-align: center;
+}
+
+.pw-paper.experience-theme-dark .pw-hero {
+  background:
+    radial-gradient(ellipse 45% 35% at 50% 64%, rgba(255, 214, 140, 0.18), transparent 70%),
+    linear-gradient(180deg, var(--pw-sky-top), var(--pw-sky-bottom));
+}
+
+.pw-paper .hero-back-button {
+  z-index: 4;
+  left: 20px;
+  color: #ffffff;
+}
+
+/* Hanging baubles and paper snowflakes */
+
+.pw-paper .pw-hangings {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  height: 260px;
+  pointer-events: none;
+}
+
+.pw-paper .pw-strand {
+  position: absolute;
+  top: 0;
+  width: 1px;
+  height: var(--drop);
+  background: var(--pw-string);
+  transform-origin: top center;
+  animation: pw-sway 5s ease-in-out calc(var(--i) * -0.7s) infinite;
+}
+
+.pw-paper .pw-strand::after {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  content: '';
+}
+
+.pw-paper .pw-strand.is-ball-blue::after,
+.pw-paper .pw-strand.is-ball-silver::after {
+  width: 34px;
+  height: 38px;
+  margin-left: -17px;
+  border-radius: 50%;
+  border-top: 6px solid #d9b45f;
+  box-shadow: 0 8px 14px -6px var(--pw-shadow);
+}
+
+.pw-paper .pw-strand.is-ball-blue::after {
+  background: radial-gradient(circle at 35% 35%, #e8f5ff 0 6%, #4fa3e3 30%, #155a9a 85%);
+}
+
+.pw-paper .pw-strand.is-ball-silver::after {
+  background: radial-gradient(circle at 35% 35%, #ffffff 0 6%, #d4dbe2 35%, #8792a0 90%);
+}
+
+.pw-paper .pw-strand.is-flake::after {
+  width: 42px;
+  height: 42px;
+  margin-left: -21px;
+  background: #ffffff;
+  -webkit-mask: url('../../../assets/christmas/snowflake.svg') center / contain no-repeat;
+  mask: url('../../../assets/christmas/snowflake.svg') center / contain no-repeat;
+  filter: drop-shadow(0 2px 2px var(--pw-shadow));
+}
+
+/* Santa's sleigh crossing the sky */
+
+.pw-paper .pw-sleigh {
+  position: absolute;
+  z-index: 1;
+  top: 44%;
+  left: 0;
+  width: clamp(150px, 20vw, 260px);
+  animation: pw-fly 22s linear 1s infinite;
+  translate: -120% 0;
+}
+
+.pw-paper .pw-sleigh svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 3px 2px var(--pw-shadow));
+}
+
+.pw-paper .pw-sleigh path,
+.pw-paper .pw-sleigh circle {
+  fill: var(--pw-sleigh);
+}
+
+.pw-paper .pw-reindeer path:nth-child(even),
+.pw-paper .pw-reins {
+  fill: none !important;
+  stroke: var(--pw-sleigh);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.pw-paper .pw-sleigh-body {
+  stroke: var(--pw-sleigh);
+  stroke-width: 3;
+}
+
+/* Copy and the hanging sign */
+
+.pw-paper .pw-hero-copy {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 760px;
+}
+
+.pw-paper .pw-eyebrow {
+  margin: 0 0 6px;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  animation: pw-rise 0.9s ease 0.1s both;
+}
+
+.pw-paper .pw-title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0;
+  font-weight: 400;
+}
+
+.pw-paper .pw-sign {
+  position: relative;
+  display: block;
+  padding-top: clamp(48px, 7vw, 80px);
+  transform-origin: 50% 0;
+  animation: pw-sign-drop 1.3s cubic-bezier(0.25, 1.4, 0.5, 1) 0.2s both, pw-sign-swing 7s ease-in-out 1.6s infinite;
+}
+
+/* Chains: little links drawn with a repeating gradient. */
+/* Chains run from above the top edge (clipped by the hero) down into the top of the letters. */
+.pw-paper .pw-chain {
+  position: absolute;
+  top: -320px;
+  width: 12px;
+  height: calc(320px + clamp(48px, 7vw, 80px) + 10px);
+  margin-left: -6px;
+  background: radial-gradient(ellipse 5px 7px at 50% 50%, transparent 55%, var(--birthday-red) 60% 95%, transparent 100%) 0 0 / 12px 14px repeat-y;
+  filter: drop-shadow(0 2px 2px var(--pw-shadow));
+}
+
+.pw-paper .pw-chain.is-left { left: 22%; }
+.pw-paper .pw-chain.is-right { left: 78%; }
+
+.pw-paper .pw-sign-text {
+  display: block;
+  /* Red glitter: fine sparkles over a deep red, clipped to the letters. */
+  background:
+    radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.45) 0 0.6px, transparent 1.2px) 0 0 / 9px 8px,
+    radial-gradient(circle at 70% 60%, rgba(255, 190, 190, 0.35) 0 0.6px, transparent 1.2px) 0 0 / 13px 11px,
+    linear-gradient(180deg, color-mix(in srgb, var(--birthday-red) 70%, #ff5a5a), var(--birthday-red) 60%, color-mix(in srgb, var(--birthday-red) 75%, #000));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-family: var(--font-display);
+  font-size: clamp(44px, 8.4vw, 112px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 0.95;
+  text-transform: uppercase;
+  filter: drop-shadow(0 2px 0 rgba(255, 255, 255, 0.6)) drop-shadow(0 8px 10px var(--pw-shadow));
+}
+
+.pw-paper.experience-color-green .pw-sign-text,
+.pw-paper.experience-color-olive .pw-sign-text {
+  filter: drop-shadow(0 2px 0 rgba(255, 255, 255, 0.7)) drop-shadow(0 8px 10px var(--pw-shadow));
+}
+
+/* The name on a white paper ribbon with notched ends. */
+.pw-paper .pw-banner {
+  position: relative;
+  display: block;
+  margin-top: 14px;
+  padding: 8px clamp(36px, 5vw, 56px);
+  background: #ffffff;
+  color: var(--birthday-red);
+  font-family: var(--font-handwritten);
+  font-size: clamp(34px, 5vw, 60px);
+  font-weight: 700;
+  line-height: 1.1;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 18px) 50%, 100% 100%, 0 100%, 18px 50%);
+  filter: drop-shadow(0 6px 8px var(--pw-shadow));
+  animation: pw-rise 0.9s ease 0.9s both;
+}
+
+.pw-paper .pw-byline {
+  margin: 18px 0 0;
+  color: var(--pw-hero-body);
+  font-size: 17px;
+  font-weight: 500;
+  animation: pw-rise 0.9s ease 1.05s both;
+}
+
+.pw-paper .pw-byline strong {
+  color: var(--pw-hero-ink);
+}
+
+.pw-paper .pw-countdown {
+  margin: 10px 0 0;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.55);
+  color: #10304d;
+  font-size: 13px;
+  font-weight: 600;
+  animation: pw-rise 0.9s ease 1.15s both;
+}
+
+.pw-paper.experience-theme-dark .pw-countdown {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+.pw-paper .pw-explore {
+  margin-top: 20px;
+  padding: 12px 28px;
+  border: 2px solid #ffffff;
+  border-radius: 6px;
+  background: var(--birthday-red);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: 0 10px 18px -10px var(--pw-shadow);
+  transition: transform 180ms ease;
+  animation: pw-rise 0.9s ease 1.25s both;
+}
+
+.pw-paper .pw-explore:hover {
+  transform: translateY(-2px);
+}
+
+.pw-paper .pw-explore:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 4px;
+}
+
+/* Paper scene along the bottom */
+
+.pw-paper .pw-scene {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: clamp(240px, 30vw, 400px);
+  margin-top: auto;
+  margin-inline: -20px;
+  width: calc(100% + 40px);
+  pointer-events: none;
+}
+
+.pw-paper .pw-clouds {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  filter: drop-shadow(0 -4px 6px var(--pw-shadow));
+}
+
+.pw-paper .pw-clouds.is-back { height: 72%; }
+.pw-paper .pw-clouds.is-mid { height: 52%; }
+.pw-paper .pw-clouds.is-front { height: 30%; filter: drop-shadow(0 -3px 4px var(--pw-shadow)); }
+
+.pw-paper .pw-clouds.is-back path { fill: var(--pw-cloud-back); }
+.pw-paper .pw-clouds.is-mid path { fill: var(--pw-cloud-mid); }
+.pw-paper .pw-clouds.is-front path { fill: var(--pw-cloud-front); }
+
+.pw-paper .pw-tree {
+  position: absolute;
+  bottom: 22%;
+  overflow: visible;
+  filter: drop-shadow(4px 6px 5px var(--pw-shadow));
+}
+
+.pw-paper .pw-tree-lit { fill: var(--pw-tree-lit); }
+.pw-paper .pw-tree-shade { fill: var(--pw-tree-shade); }
+.pw-paper .pw-tree-trunk { fill: #6d8aa6; }
+.pw-paper .pw-tree.is-white .pw-tree-lit { fill: var(--pw-white-lit); }
+.pw-paper .pw-tree.is-white .pw-tree-shade { fill: var(--pw-white-shade); }
+
+.pw-paper .pw-tree.is-left-1 { left: 8%; width: clamp(80px, 10vw, 150px); bottom: 26%; }
+.pw-paper .pw-tree.is-left-2 { left: 16%; width: clamp(60px, 7vw, 110px); bottom: 18%; }
+.pw-paper .pw-tree.is-left-3 { left: 2%; width: clamp(56px, 6vw, 96px); bottom: 16%; }
+.pw-paper .pw-tree.is-right-1 { right: 9%; width: clamp(90px, 11vw, 160px); bottom: 26%; }
+.pw-paper .pw-tree.is-right-2 { right: 3%; width: clamp(60px, 7vw, 110px); bottom: 18%; }
+.pw-paper .pw-tree.is-right-3 { right: 18%; width: clamp(56px, 6vw, 96px); bottom: 17%; }
+
+.pw-paper .pw-centre-tree {
+  position: absolute;
+  bottom: 16%;
+  left: 50%;
+  width: clamp(150px, 16vw, 230px);
+  translate: -50% 0;
+}
+
+.pw-paper .pw-tree.is-centre {
+  position: relative;
+  bottom: 0;
+  display: block;
+  width: 100%;
+  --pw-tree-lit: #3f9a57;
+  --pw-tree-shade: #24703a;
+}
+
+.pw-paper .pw-tree.is-centre .pw-tree-lit { fill: #3f9a57; }
+.pw-paper .pw-tree.is-centre .pw-tree-shade { fill: #24703a; }
+
+.pw-paper .pw-star {
+  position: absolute;
+  z-index: 1;
+  top: -9%;
+  left: 50%;
+  width: 26%;
+  aspect-ratio: 1;
+  translate: -50% 0;
+  background: linear-gradient(135deg, #ffe7a0, #e0a92e);
+  clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+  filter: drop-shadow(0 0 10px rgba(255, 210, 110, 0.9));
+  animation: pw-star 3s ease-in-out infinite;
+}
+
+/* Fairy lights dotted over the tree. */
+.pw-paper .pw-tree-lights {
+  position: absolute;
+  inset: 12% 14% 22%;
+  background:
+    radial-gradient(circle, #ffe9a6 0 2px, transparent 3px) 0 0 / 22px 19px,
+    radial-gradient(circle, #ff9b9b 0 2px, transparent 3px) 11px 9px / 22px 19px;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  animation: pw-twinkle 1.8s steps(2) infinite;
+}
+
+.pw-paper .pw-gift {
+  position: absolute;
+  bottom: 0;
+  border-radius: 2px;
+  box-shadow: 2px 4px 6px var(--pw-shadow);
+}
+
+.pw-paper .pw-gift::before,
+.pw-paper .pw-gift::after {
+  position: absolute;
+  content: '';
+}
+
+/* Ribbon cross. */
+.pw-paper .pw-gift::before {
+  inset: 0;
+  background:
+    linear-gradient(90deg, transparent 43%, var(--ribbon) 43% 57%, transparent 57%),
+    linear-gradient(180deg, transparent 30%, var(--ribbon) 30% 42%, transparent 42%);
+}
+
+/* Bow. */
+.pw-paper .pw-gift::after {
+  top: -9px;
+  left: 50%;
+  width: 22px;
+  height: 11px;
+  margin-left: -11px;
+  background:
+    radial-gradient(ellipse 6px 5px at 28% 60%, var(--ribbon) 98%, transparent),
+    radial-gradient(ellipse 6px 5px at 72% 60%, var(--ribbon) 98%, transparent);
+}
+
+.pw-paper .pw-gift.is-a { --ribbon: #ffffff; left: -34%; width: 44%; height: 30%; background: #3d8fd6; }
+.pw-paper .pw-gift.is-b { --ribbon: #d8b25c; left: -10%; width: 30%; height: 18%; background: #ffffff; }
+.pw-paper .pw-gift.is-c { --ribbon: #ffffff; right: -30%; width: 40%; height: 24%; background: var(--birthday-red); }
+
+/* ---------- Letter ---------- */
+
+.pw-paper .pw-letter-section {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  padding: clamp(40px, 7vw, 100px) clamp(16px, 5vw, 64px);
+}
+
+.pw-paper .pw-letter-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  align-items: center;
+  gap: clamp(28px, 5vw, 72px);
+  width: 100%;
+  max-width: 1100px;
+}
+
+/* Photo in a scalloped paper frame. */
+.pw-paper .pw-photo {
+  position: relative;
+  margin: 0;
+  padding: 18px;
+  background: #ffffff;
+  -webkit-mask:
+    radial-gradient(circle 9px at 50% 0, transparent 98%, #000) 0 0 / 22px 51% repeat-x,
+    radial-gradient(circle 9px at 50% 100%, transparent 98%, #000) 0 100% / 22px 51% repeat-x;
+  mask:
+    radial-gradient(circle 9px at 50% 0, transparent 98%, #000) 0 0 / 22px 51% repeat-x,
+    radial-gradient(circle 9px at 50% 100%, transparent 98%, #000) 0 100% / 22px 51% repeat-x;
+  rotate: -3deg;
+}
+
+.pw-paper .pw-photo img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+}
+
+.pw-paper .pw-letter-grid {
+  filter: drop-shadow(0 18px 24px var(--pw-shadow));
+}
+
+.pw-paper .pw-tape {
+  position: absolute;
+  z-index: 1;
+  top: 22px;
+  left: 50%;
+  width: 90px;
+  height: 22px;
+  margin-left: -45px;
+  background: color-mix(in srgb, var(--birthday-red) 55%, transparent);
+  rotate: 4deg;
+}
+
+/* Letter on a stack of paper sheets. */
+.pw-paper .pw-letter {
+  position: relative;
+  padding: clamp(28px, 4vw, 52px);
+  border-radius: 4px;
+  background: #ffffff;
+  color: #20364d;
+}
+
+.pw-paper .pw-letter::before,
+.pw-paper .pw-letter::after {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: 4px;
+  content: '';
+}
+
+.pw-paper .pw-letter::before {
+  background: #d4e8f7;
+  rotate: 2.5deg;
+}
+
+.pw-paper .pw-letter::after {
+  background: #b5d5ee;
+  rotate: -2deg;
+}
+
+.pw-paper .pw-letter-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+  padding-bottom: 14px;
+  border-bottom: 2px dotted #b9d3e8;
+  color: #5b7289;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.pw-paper .pw-letter-flake {
+  width: 28px;
+  height: 28px;
+  background: #3d8fd6;
+  -webkit-mask: url('../../../assets/christmas/snowflake.svg') center / contain no-repeat;
+  mask: url('../../../assets/christmas/snowflake.svg') center / contain no-repeat;
+}
+
+.pw-paper .pw-greeting {
+  margin: 0 0 14px;
+  color: var(--birthday-red);
+  font-family: var(--font-handwritten);
+  font-size: clamp(30px, 3vw, 40px);
+  font-weight: 700;
+}
+
+.pw-paper .pw-paragraph {
+  margin: 0 0 14px;
+  color: #3d5670;
+  font-size: clamp(15px, 1.25vw, 17px);
+  line-height: 1.8;
+}
+
+.pw-paper .pw-signoff {
+  display: flex;
+  flex-direction: column;
+  margin: 22px 0 0;
+  color: #5b7289;
+  font-style: italic;
+}
+
+.pw-paper .pw-signoff strong {
+  color: #20364d;
+  font-family: var(--font-handwritten);
+  font-size: 32px;
+  font-style: normal;
+}
+
+.pw-paper.has-scroll-reveals .pw-letter-grid {
+  transition: opacity 0.9s ease, transform 0.9s ease;
+}
+
+.pw-paper.has-scroll-reveals .pw-letter-grid:not(.is-visible) {
+  opacity: 0;
+  transform: translateY(30px);
+}
+
+/* ---------- Shared tail, restyled ---------- */
+
+.birthday-template-container.pw-paper .moments-kicker {
+  color: var(--birthday-red);
+}
+
+.birthday-template-container.pw-paper.experience-theme-dark .moments-kicker {
+  color: #9fd0f5;
+}
+
+.birthday-template-container.pw-paper .moments-item::before {
+  display: none;
+}
+
+.birthday-template-container.pw-paper .moments-tile {
+  border-radius: 4px;
+  background: #ffffff;
+}
+
+.birthday-template-container.pw-paper .quote-index {
+  width: 44px;
+  height: 44px;
+  background: #3d8fd6;
+  -webkit-mask: url('../../../assets/christmas/snowflake.svg') center / contain no-repeat;
+  mask: url('../../../assets/christmas/snowflake.svg') center / contain no-repeat;
+}
+
+.birthday-template-container.pw-paper .quote-section blockquote > p {
+  color: var(--birthday-ink);
+  font-family: var(--font-display);
+  font-weight: 400;
+}
+
+.birthday-template-container.pw-paper .quote-attribution span {
+  background: #3d8fd6;
+}
+
+.birthday-template-container.pw-paper .btn-primary {
+  border-radius: 6px;
+}
+
+.birthday-template-container.pw-paper .btn-primary:hover {
+  background: color-mix(in srgb, var(--birthday-red) 80%, #000);
+}
+
+.birthday-template-container.pw-paper .footer-kicker {
+  color: var(--birthday-red);
+}
+
+.birthday-template-container.pw-paper.experience-theme-dark .footer-kicker {
+  color: #9fd0f5;
+}
+
+/* ---------- Small screens ---------- */
+
+@media (max-width: 760px) {
+  .pw-paper .pw-hero {
+    min-height: 0;
+    padding-top: 84px;
+  }
+
+  .pw-paper .pw-strand:nth-child(even) {
+    display: none;
+  }
+
+  .pw-paper .pw-chain.is-left { left: 14%; }
+  .pw-paper .pw-chain.is-right { left: 86%; }
+
+  .pw-paper .pw-scene {
+    height: 240px;
+    margin-top: 24px;
+  }
+
+  .pw-paper .pw-tree.is-left-3,
+  .pw-paper .pw-tree.is-right-3 {
+    display: none;
+  }
+
+  .pw-paper .pw-centre-tree {
+    width: 130px;
+  }
+
+  .pw-paper .pw-sleigh {
+    top: 52%;
+  }
+
+  .pw-paper .pw-letter-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pw-paper .pw-photo {
+    justify-self: center;
+    width: min(76vw, 300px);
+  }
+}
+
+/* ---------- Motion ---------- */
+
+@keyframes pw-rise {
+  from { opacity: 0; transform: translateY(14px); }
+}
+
+@keyframes pw-sway {
+  0%, 100% { rotate: -3deg; }
+  50% { rotate: 3deg; }
+}
+
+@keyframes pw-sign-drop {
+  from { opacity: 0; transform: translateY(-120px); }
+}
+
+@keyframes pw-sign-swing {
+  0%, 100% { transform: rotate(-1deg); }
+  50% { transform: rotate(1deg); }
+}
+
+@keyframes pw-fly {
+  0% { translate: -120% 30px; }
+  50% { translate: 50vw -20px; }
+  100% { translate: 110vw 10px; }
+}
+
+@keyframes pw-star {
+  50% { filter: drop-shadow(0 0 18px rgba(255, 210, 110, 1)); }
+}
+
+@keyframes pw-twinkle {
+  50% { opacity: 0.45; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pw-paper .pw-strand,
+  .pw-paper .pw-eyebrow,
+  .pw-paper .pw-sign,
+  .pw-paper .pw-banner,
+  .pw-paper .pw-byline,
+  .pw-paper .pw-countdown,
+  .pw-paper .pw-explore,
+  .pw-paper .pw-star,
+  .pw-paper .pw-tree-lights {
+    animation: none;
+  }
+
+  /* Park the sleigh in the sky instead of flying it. */
+  .pw-paper .pw-sleigh {
+    left: 14%;
+    animation: none;
+    translate: 0 0;
+  }
+}

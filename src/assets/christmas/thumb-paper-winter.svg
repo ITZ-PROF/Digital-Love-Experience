@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" fill="none">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2f86c9"/>
+      <stop offset="1" stop-color="#a8d4f0"/>
+    </linearGradient>
+    <linearGradient id="glitter" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e0413f"/>
+      <stop offset="1" stop-color="#8f1717"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#sky)"/>
+  <g stroke="#ffffff" stroke-opacity="0.85">
+    <line x1="24" y1="0" x2="24" y2="50"/><line x1="52" y1="0" x2="52" y2="80"/><line x1="80" y1="0" x2="80" y2="36"/>
+    <line x1="320" y1="0" x2="320" y2="40"/><line x1="348" y1="0" x2="348" y2="74"/><line x1="376" y1="0" x2="376" y2="48"/>
+  </g>
+  <circle cx="24" cy="60" r="10" fill="#4fa3e3"/><circle cx="52" cy="90" r="10" fill="#d4dbe2"/><circle cx="80" cy="46" r="10" fill="#4fa3e3"/>
+  <circle cx="320" cy="50" r="10" fill="#d4dbe2"/><circle cx="348" cy="84" r="10" fill="#4fa3e3"/><circle cx="376" cy="58" r="10" fill="#d4dbe2"/>
+  <line x1="150" y1="0" x2="150" y2="62" stroke="#a81f1f" stroke-width="4" stroke-dasharray="6 3"/>
+  <line x1="250" y1="0" x2="250" y2="62" stroke="#a81f1f" stroke-width="4" stroke-dasharray="6 3"/>
+  <text x="200" y="98" text-anchor="middle" fill="url(#glitter)" font-family="Georgia, serif" font-weight="800" font-size="40">MERRY</text>
+  <text x="200" y="136" text-anchor="middle" fill="url(#glitter)" font-family="Georgia, serif" font-weight="800" font-size="40">CHRISTMAS</text>
+  <path d="M130 148 h140 l-10 14 l10 14 h-140 l10 -14 z" fill="#ffffff"/>
+  <text x="200" y="169" text-anchor="middle" fill="#a81f1f" font-family="cursive" font-weight="700" font-size="18">Eleanor!</text>
+  <path d="M0 230 q40 -40 80 0 q40 -50 80 0 q40 -40 80 0 q40 -50 80 0 q40 -40 80 0 V300 H0 Z" fill="#cfe5f5"/>
+  <path d="M60 236 l22 -60 l22 60 z" fill="#4b98d6"/><path d="M82 176 l22 60 h-22 z" fill="#2a6ea8"/>
+  <path d="M300 236 l22 -60 l22 60 z" fill="#ffffff"/><path d="M322 176 l22 60 h-22 z" fill="#d5e6f3"/>
+  <path d="M200 176 l34 84 h-68 z" fill="#3f9a57"/><path d="M200 176 l34 84 h-34 z" fill="#24703a"/>
+  <circle cx="200" cy="176" r="7" fill="#f2c04a"/>
+  <path d="M0 270 q50 -30 100 0 q50 -36 100 0 q50 -30 100 0 q50 -36 100 0 V300 H0 Z" fill="#eaf4fb"/>
+</svg>

@@ -1,0 +1,41 @@
+/* Falling snow over a Christmas page. */
+
+.christmas-template {
+  /* .App is a centred flex column; without this the page shrinks to its content width. */
+  width: 100%;
+}
+
+.christmas-snow {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.christmas-snow span {
+  position: absolute;
+  top: -12px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 0 3px rgba(120, 100, 80, 0.35);
+  opacity: 0.85;
+  animation-name: christmas-snowfall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes christmas-snowfall {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(var(--snow-drift, 0px), 105vh, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .christmas-snow {
+    display: none;
+  }
+}

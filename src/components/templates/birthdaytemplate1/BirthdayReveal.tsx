@@ -1,6 +1,8 @@
 import { ReactNode, useEffect, useRef, useState } from 'react';
 import cakeGlobe from '../../../assets/reveal_page/cake-globe.jpg';
 import floatCake from '../../../assets/reveal_page/Float_cake.svg';
+import christmasScene from '../../../assets/christmas/christmas-hero.svg';
+import snowflake from '../../../assets/christmas/snowflake.svg';
 import { burstConfetti } from './confettiBurst';
 import './birthdayReveal.css';
 
@@ -52,7 +54,78 @@ function GiftBox() {
   );
 }
 
+/** What the reveal shows for each occasion; anything unlisted gets the birthday version. */
+const REVEAL_VARIANTS: Record<string, RevealVariant> = {
+  birthday: {
+    style: 'gift',
+    buttonLabel: 'Open Your Present',
+    hint: 'Tap to unwrap your digital gift',
+    eyebrow: 'A Special Surprise',
+    titleLines: ['Make A', 'Wish'],
+    globeImage: cakeGlobe,
+    globeAlt: 'A birthday cake with glowing candles',
+    floatImage: floatCake,
+    floatClass: '',
+  },
+  christmas: {
+    style: 'envelope',
+    buttonLabel: 'Open Your Letter',
+    hint: 'Tap the seal to open your Christmas letter',
+    eyebrow: 'A Christmas Surprise',
+    titleLines: ['Merry', 'Christmas'],
+    globeImage: christmasScene,
+    globeAlt: 'A decorated Christmas tree with presents underneath',
+    floatImage: snowflake,
+    floatClass: 'is-snowflake',
+  },
+};
+
+interface RevealVariant {
+  /** 'gift': a present drops in and pops open. 'envelope': a sealed letter opens and its card slides out. */
+  style: 'gift' | 'envelope';
+  buttonLabel: string;
+  hint: string;
+  eyebrow: string;
+  titleLines: [string, string];
+  globeImage: string;
+  globeAlt: string;
+  floatImage: string;
+  floatClass: string;
+}
+
+/** A sealed envelope; the card inside rises out once the seal breaks and the flap opens. */
+function ChristmasEnvelope({ recipientName, image, onOpen, disabled }: {
+  recipientName?: string;
+  image: string;
+  onOpen: () => void;
+  disabled: boolean;
+}) {
+  return (
+    // The visible button below does the same for keyboard and screen-reader users.
+    // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
+    <div
+      className="reveal-envelope"
+      aria-hidden="true"
+      onClick={() => { if (!disabled) onOpen(); }}
+    >
+      <span className="reveal-envelope-back" />
+      <span className="reveal-envelope-card">
+        <img src={image} alt="" />
+        <span className="reveal-envelope-card-title">Merry Christmas</span>
+        {recipientName && <span className="reveal-envelope-card-name">For {recipientName}</span>}
+      </span>
+      <span className="reveal-envelope-front" />
+      <span className="reveal-envelope-flap" />
+      <span className="reveal-envelope-seal">❄</span>
+    </div>
+  );
+}
+
 interface BirthdayRevealProps {
+  /** The experience's occasion, which picks the reveal's wording and artwork. */
+  occasion?: string | null;
+  /** Written on the card inside the Christmas envelope. */
+  recipientName?: string;
   /** Palette/theme classes so the reveal follows the experience's chosen colour. */
   className?: string;
   /** The experience, kept hidden and inert until the present is opened. */
@@ -61,9 +134,19 @@ interface BirthdayRevealProps {
   onOpen?: () => void;
 }
 
-/** "Make A Wish" screen shown before a shared birthday experience, opened like a gift box. */
-export default function BirthdayReveal({ className = '', children, onOpen }: BirthdayRevealProps) {
+/**
+ * Screen shown before a shared experience: "Make A Wish" opened like a gift box for birthdays,
+ * or "Merry Christmas" opened like a sealed letter.
+ */
+export default function BirthdayReveal({ className = '', children, onOpen, occasion, recipientName }: BirthdayRevealProps) {
+  const occasionKey = (occasion ?? '').toLowerCase();
+  const variant = Object.hasOwn(REVEAL_VARIANTS, occasionKey) ? REVEAL_VARIANTS[occasionKey] : REVEAL_VARIANTS.birthday;
+  const isEnvelope = variant.style === 'envelope';
   const [phase, setPhase] = useState<RevealPhase>('closed');
+  const open = () => {
+    setPhase('unwrapping');
+    onOpen?.();
+  };
   const experienceRef = useRef<HTMLDivElement>(null);
   const reducedMotion = useRef(prefersReducedMotion());
 
@@ -81,13 +164,14 @@ export default function BirthdayReveal({ className = '', children, onOpen }: Bir
   const stopConfetti = useRef<() => void>(() => {});
   useEffect(() => () => stopConfetti.current(), []);
 
+  // Confetti bursts out of the gift box; a letter opens quietly.
   useEffect(() => {
-    if (phase !== 'unwrapping' || reducedMotion.current) return undefined;
+    if (phase !== 'unwrapping' || reducedMotion.current || isEnvelope) return undefined;
     const timer = window.setTimeout(() => {
       stopConfetti.current = burstConfetti();
     }, CONFETTI_AT_MS);
     return () => window.clearTimeout(timer);
-  }, [phase]);
+  }, [phase, isEnvelope]);
 
   useEffect(() => {
     if (phase !== 'unwrapping') return undefined;
@@ -119,8 +203,8 @@ export default function BirthdayReveal({ className = '', children, onOpen }: Bir
             {CAKES.map((cake) => (
               <img
                 key={`${cake.left}-${cake.top}`}
-                className="reveal-cake"
-                src={floatCake}
+                className={`reveal-cake ${variant.floatClass}`.trim()}
+                src={variant.floatImage}
                 alt=""
                 style={{
                   left: `${cake.left}%`,
@@ -132,37 +216,45 @@ export default function BirthdayReveal({ className = '', children, onOpen }: Bir
             ))}
           </div>
 
-          <div className="reveal-content">
-            <p className="reveal-eyebrow">A Special Surprise</p>
+          <div className={`reveal-content ${isEnvelope ? 'is-envelope' : ''}`.trim()}>
+            <p className="reveal-eyebrow">{variant.eyebrow}</p>
             <h1 id="birthday-reveal-title" className="reveal-title">
-              Make A<br />Wish
+              {variant.titleLines[0]}{isEnvelope ? ' ' : <br />}{variant.titleLines[1]}
             </h1>
-            <div className="reveal-globe">
-              <img src={cakeGlobe} alt="A birthday cake with glowing candles" />
-            </div>
+            {isEnvelope ? (
+              <ChristmasEnvelope
+                recipientName={recipientName}
+                image={variant.globeImage}
+                onOpen={open}
+                disabled={phase !== 'closed'}
+              />
+            ) : (
+              <div className="reveal-globe">
+                <img src={variant.globeImage} alt={variant.globeAlt} />
+              </div>
+            )}
             <button
               type="button"
               className="reveal-open-button"
-              onClick={() => {
-                setPhase('unwrapping');
-                onOpen?.();
-              }}
+              onClick={open}
               disabled={phase !== 'closed'}
             >
-              Open Your Present
+              {variant.buttonLabel}
             </button>
-            <p className="reveal-hint">Tap to unwrap your digital gift</p>
+            <p className="reveal-hint">{variant.hint}</p>
           </div>
 
-          <div className="reveal-gift" aria-hidden="true">
-            <span className="reveal-gift-glow" />
-            <GiftBox />
-            <span className="reveal-gift-sparkles">
-              {Array.from({ length: 8 }, (_, index) => (
-                <i key={index} style={{ ['--spark-angle' as string]: `${index * 45}deg` }} />
-              ))}
-            </span>
-          </div>
+          {!isEnvelope && (
+            <div className="reveal-gift" aria-hidden="true">
+              <span className="reveal-gift-glow" />
+              <GiftBox />
+              <span className="reveal-gift-sparkles">
+                {Array.from({ length: 8 }, (_, index) => (
+                  <i key={index} style={{ ['--spark-angle' as string]: `${index * 45}deg` }} />
+                ))}
+              </span>
+            </div>
+          )}
         </section>
       )}
     </div>

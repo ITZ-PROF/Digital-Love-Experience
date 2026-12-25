@@ -122,7 +122,7 @@ test('previews the filled birthday experience before showing payment details', (
 
   expect(document.querySelector('.template-cards-grid')).toBeInTheDocument();
   const image = new File(['birthday photo'], 'birthday.png', { type: 'image/png' });
-  fireEvent.change(screen.getByLabelText('Upload a birthday photo'), {
+  fireEvent.change(screen.getByLabelText('Upload a photo'), {
     target: { files: [image] },
   });
   expect(screen.getByAltText('Selected for Sam Recipient')).toHaveAttribute('src', 'blob:experience-photo');
@@ -142,13 +142,13 @@ test('previews the filled birthday experience before showing payment details', (
   const preview = screen.getByRole('dialog', { name: 'Your birthday experience' });
   expect(preview.querySelector('.birthday-template-container')).toHaveClass('experience-color-green', 'experience-theme-light');
   expect(preview.querySelector('.hero-image-frame')).toHaveClass('is-photo');
-  expect(preview.querySelector('.hero-image')).toHaveAttribute('alt', 'Birthday celebration for Sam Recipient');
+  expect(preview.querySelector('.hero-image')).toHaveAttribute('alt', 'Birthday photo for Sam Recipient');
   expect(preview.querySelector('.hero-image')).toHaveAttribute('src', 'blob:experience-photo');
   expect(preview).toHaveTextContent(/With all my love,\s*Alex Creator/);
   expect(preview).not.toHaveTextContent('A personal DLE celebration made to honor the people and moments you love.');
   expect(screen.getByText('Happy birthday, Sam!', { selector: '.letter-content p' })).toBeInTheDocument();
   expect(screen.getByText('Wishing you a wonderful year.', { selector: '.letter-content p' })).toBeInTheDocument();
-  expect(screen.getByLabelText('A birthday letter for Sam Recipient')).toHaveTextContent('Dear Sam Recipient,');
+  expect(screen.getByLabelText('A letter for Sam Recipient')).toHaveTextContent('Dear Sam Recipient,');
   expect(screen.getByRole('button', { name: 'Continue to payment details' })).toBeInTheDocument();
 
   fireEvent.click(screen.getByRole('button', { name: 'Continue to payment details' }));
@@ -278,4 +278,20 @@ test('a direct visit to the templates page goes back to the form without leaving
   expect(screen.getByText(/choose an occasion in your experience first/i)).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: /back to your experience/i }));
   expect(mockNavigate).toHaveBeenCalledWith('/form', { replace: true });
+});
+
+test('Christmas shows its own templates and skips the birthday-only questions', () => {
+  window.localStorage.setItem('dle.experienceFormDraft.creator-id', JSON.stringify({
+    ...STEP_3_DRAFT,
+    occasion: 'christmas',
+  }));
+  renderForm();
+
+  expect(templateCardNames()).toEqual(['Christmas Eve', 'Paper Winter']);
+  expect(screen.getByText('Choose a christmas template')).toBeInTheDocument();
+  // No Christmas track yet, so the music question is left out.
+  expect(screen.queryByText('Add background music?')).not.toBeInTheDocument();
+
+  fireEvent.click(screen.getByRole('button', { name: 'Go to step 2: Recipient Info' }));
+  expect(screen.queryByLabelText(/Milestone/)).not.toBeInTheDocument();
 });

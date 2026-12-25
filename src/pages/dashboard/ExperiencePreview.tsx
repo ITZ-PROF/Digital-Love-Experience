@@ -1,5 +1,5 @@
 import { useNavigate, useParams } from 'react-router-dom';
-import { getBirthdayTemplate } from '../../components/templates/birthdayTemplates';
+import { getOccasionTemplate } from '../../occasions/occasionTemplates';
 import LoadingPage from '../../components/loadingpage/loader';
 import { useExperience } from '../../hooks/use-experiences';
 import { getApiErrorMessage } from '../../utils/apiError';
@@ -50,7 +50,7 @@ export default function ExperiencePreview() {
         );
     }
 
-    const template = experience.occasion === 'birthday' ? getBirthdayTemplate(experience.templateKey) : undefined;
+    const template = getOccasionTemplate(experience.occasion, experience.templateKey);
     if (!template) {
         return (
             <main className="dashboard-page">

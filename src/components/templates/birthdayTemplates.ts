@@ -7,13 +7,14 @@ import letterThumbnail from '../../assets/templateimage.svg';
 import elegantThumbnail from '../../assets/template-thumbnails/elegant.svg';
 import romanticThumbnail from '../../assets/template-thumbnails/romantic.svg';
 import memoryBookThumbnail from '../../assets/template-thumbnails/memory-book.svg';
-import { BirthdayTemplateKey, DEFAULT_BIRTHDAY_TEMPLATE_KEY } from './birthdayTemplateKeys';
+import { DEFAULT_BIRTHDAY_TEMPLATE_KEY } from './birthdayTemplateKeys';
 
 export { DEFAULT_BIRTHDAY_TEMPLATE_KEY, isBirthdayTemplateKey } from './birthdayTemplateKeys';
 
+/** A template the builder offers, for any occasion. */
 export interface BirthdayTemplateOption {
   /** Stored on the experience as `templateKey`. */
-  id: BirthdayTemplateKey;
+  id: string;
   name: string;
   description: string;
   thumbnail: string;

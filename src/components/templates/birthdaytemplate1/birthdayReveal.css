@@ -355,3 +355,198 @@
     animation: none;
   }
 }
+
+/* Christmas: small drifting snowflakes in place of the outline cakes. */
+.reveal-cake.is-snowflake {
+  width: clamp(36px, 5vw, 96px);
+  opacity: 0.55;
+}
+
+/* ---------- Christmas: sealed envelope ----------
+ * Opening timeline (same 2.6s as the gift box):
+ *   0.00–0.45s  words and button fade, the wax seal breaks
+ *   0.30–0.90s  the flap folds open
+ *   0.90–1.50s  the card rises out of the envelope
+ *   1.50–1.95s  the envelope falls away and the card grows to fill the screen
+ *   1.90–2.60s  the wrapping fades, uncovering the experience page
+ */
+
+.reveal-content.is-envelope .reveal-title {
+  margin-top: 2vh;
+  font-size: clamp(36px, 6vh, 76px);
+}
+
+.reveal-envelope {
+  position: relative;
+  width: min(78vw, 46vh, 400px);
+  aspect-ratio: 4 / 3;
+  margin: 7vh 0 5.5vh;
+  cursor: pointer;
+  perspective: 1200px;
+  filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.28));
+  animation: reveal-envelope-bob 3.2s ease-in-out infinite;
+}
+
+.reveal-envelope > span {
+  position: absolute;
+}
+
+.reveal-envelope-back {
+  inset: 0;
+  border-radius: 8px;
+  background: #e6d6bb;
+}
+
+.reveal-envelope-card {
+  z-index: 1;
+  top: 5%;
+  right: 7%;
+  left: 7%;
+  height: 90%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4%;
+  padding: 6%;
+  border-radius: 6px;
+  background: #fffdf8;
+  color: #841d1d;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+  text-align: center;
+}
+
+.reveal-envelope-card img {
+  width: 38%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.reveal-envelope-card-title {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(16px, 2.6vh, 26px);
+  font-style: italic;
+  line-height: 1.1;
+}
+
+.reveal-envelope-card-name {
+  color: #766e68;
+  font-size: clamp(11px, 1.5vh, 15px);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* The pocket: the front of the envelope with a V cut into its top edge. */
+.reveal-envelope-front {
+  z-index: 2;
+  inset: 0;
+  border-radius: 8px;
+  background: linear-gradient(160deg, #f6ecdb, #ecdcc2);
+  clip-path: polygon(0 0, 50% 52%, 100% 0, 100% 100%, 0 100%);
+}
+
+.reveal-envelope-flap {
+  z-index: 3;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 60%;
+  background: linear-gradient(180deg, #e9d8bb, #dcc6a3);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform-origin: 50% 0;
+}
+
+.reveal-envelope-seal {
+  z-index: 4;
+  top: 60%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: clamp(48px, 8vh, 68px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #b83a3a, #7d1717 70%);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3), inset 0 0 0 4px rgba(0, 0, 0, 0.12);
+  color: #f3d9a4;
+  font-size: clamp(22px, 3.6vh, 32px);
+  line-height: 1;
+  transform: translate(-50%, -50%);
+}
+
+/* Opening: the words go, the envelope stays and opens. */
+.birthday-reveal-root[data-phase='unwrapping'] .reveal-content.is-envelope {
+  animation: none;
+}
+
+.birthday-reveal-root[data-phase='unwrapping'] .reveal-content.is-envelope > :not(.reveal-envelope) {
+  animation: reveal-content-away 450ms ease both;
+}
+
+.birthday-reveal-root[data-phase='unwrapping'] .reveal-envelope {
+  animation: none;
+  cursor: default;
+}
+
+.birthday-reveal-root[data-phase='unwrapping'] .reveal-envelope-seal {
+  animation: reveal-seal-break 420ms ease-in both;
+}
+
+.birthday-reveal-root[data-phase='unwrapping'] .reveal-envelope-flap {
+  animation:
+    reveal-flap-open 600ms cubic-bezier(0.4, 0, 0.2, 1) 300ms both,
+    reveal-flap-behind 1ms linear 600ms both,
+    reveal-envelope-away 450ms ease-in 1500ms forwards;
+}
+
+.birthday-reveal-root[data-phase='unwrapping'] .reveal-envelope-back,
+.birthday-reveal-root[data-phase='unwrapping'] .reveal-envelope-front {
+  animation: reveal-envelope-away 450ms ease-in 1500ms forwards;
+}
+
+.birthday-reveal-root[data-phase='unwrapping'] .reveal-envelope-card {
+  animation:
+    reveal-card-rise 600ms cubic-bezier(0.2, 0.8, 0.2, 1) 900ms both,
+    reveal-card-grow 450ms cubic-bezier(0.5, 0, 0.75, 0) 1500ms forwards;
+}
+
+.birthday-reveal-root.is-reduced-motion .reveal-envelope,
+.birthday-reveal-root.is-reduced-motion[data-phase='unwrapping'] .reveal-envelope *,
+.birthday-reveal-root.is-reduced-motion[data-phase='unwrapping'] .reveal-content.is-envelope > * {
+  animation: none;
+}
+
+@keyframes reveal-envelope-bob {
+  0%, 100% { transform: translateY(0) rotate(-1deg); }
+  50% { transform: translateY(-10px) rotate(1deg); }
+}
+
+@keyframes reveal-seal-break {
+  40% { opacity: 1; transform: translate(-50%, -50%) scale(1.2); }
+  to { opacity: 0; transform: translate(-50%, -50%) scale(0.4) rotate(25deg); }
+}
+
+@keyframes reveal-flap-open {
+  from { transform: rotateX(0deg); }
+  to { transform: rotateX(180deg); }
+}
+
+/* Once folded back, the flap sits behind the card so the card can rise past it. */
+@keyframes reveal-flap-behind {
+  to { z-index: 0; }
+}
+
+@keyframes reveal-card-rise {
+  from { transform: translateY(0); }
+  to { transform: translateY(-58%); }
+}
+
+@keyframes reveal-card-grow {
+  from { z-index: 5; transform: translateY(-58%) scale(1); }
+  to { z-index: 5; opacity: 0.2; transform: translateY(-20%) scale(4); }
+}
+
+@keyframes reveal-envelope-away {
+  to { opacity: 0; translate: 0 40vh; }
+}
