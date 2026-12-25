@@ -1,5 +1,5 @@
 import { MAX_LETTER_LINE_LENGTH } from '../../utils/letterPresets';
-import { isBirthdayTemplateKey } from '../../components/templates/birthdayTemplateKeys';
+import { getOccasionConfig, isTemplateKeyForOccasion } from '../../occasions/occasionConfig';
 
 export interface ExperienceFormValues {
     creatorName: string;
@@ -57,8 +57,8 @@ export function validateExperienceFormStep(
             errors.creatorName = `Your name must be between 2 and ${MAX_NAME_LENGTH} characters.`;
         }
 
-        if (values.occasion !== 'birthday') {
-            errors.occasion = 'Select Birthday to continue.';
+        if (!getOccasionConfig(values.occasion)) {
+            errors.occasion = 'Select an occasion to continue.';
         }
     }
 
@@ -102,8 +102,9 @@ export function validateExperienceFormStep(
         if (values.quoteText.length > MAX_QUOTE_LENGTH) {
             errors.quoteText = `The quote must be no more than ${MAX_QUOTE_LENGTH} characters.`;
         }
-        if (!isBirthdayTemplateKey(values.templateKey)) {
-            errors.templateKey = 'Preview and select a birthday template to continue.';
+        if (!isTemplateKeyForOccasion(values.occasion, values.templateKey)) {
+            const occasionLabel = getOccasionConfig(values.occasion)?.label.toLowerCase();
+            errors.templateKey = `Preview and select a ${occasionLabel ? `${occasionLabel} ` : ''}template to continue.`;
         }
         if (values.heroImageFile) {
             const imageError = validateExperienceImage(values.heroImageFile);

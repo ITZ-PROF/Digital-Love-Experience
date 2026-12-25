@@ -154,7 +154,8 @@ export default function BirthdayMemoryBook({
             <div className="memory-page memory-page-right">
               <p className="memory-page-text">{letterSignoff}</p>
               <p className="memory-page-signature">{senderName}</p>
-              <p className="memory-page-kicker">Happy birthday, {recipientName}</p>
+              {/* The occasion's greeting, e.g. "Happy Birthday, Eleanor!" or "Merry Christmas, Ama!". */}
+              <p className="memory-page-kicker">{title}</p>
             </div>
           </>
         );

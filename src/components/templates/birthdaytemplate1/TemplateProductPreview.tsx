@@ -7,6 +7,8 @@ import balloons from '../../../assets/sample-gallery/balloons.jpg';
 import cake from '../../../assets/sample-gallery/cake.jpg';
 import friends from '../../../assets/sample-gallery/friends.jpg';
 import candles from '../../../assets/sample-gallery/candles.jpg';
+import cabin from '../../../assets/christmas/sample-cabin.svg';
+import cocoa from '../../../assets/christmas/sample-cocoa.svg';
 
 /** CC0 sample photos (see assets/sample-gallery/CREDITS.md) so the preview shows a real collage. */
 const SAMPLE_GALLERY = [
@@ -14,6 +16,13 @@ const SAMPLE_GALLERY = [
   { url: cake, alt: 'A birthday cake with lit candles' },
   { url: friends, alt: 'Friends celebrating at sunset' },
   { url: candles, alt: 'Candles spelling birthday' },
+];
+
+/** Christmas previews leave out the cake and candles. */
+const CHRISTMAS_SAMPLE_GALLERY = [
+  { url: friends, alt: 'Friends celebrating together' },
+  { url: cabin, alt: 'A snowy cabin under the moon' },
+  { url: cocoa, alt: 'A mug of hot cocoa with marshmallows' },
 ];
 
 interface TemplateProductPreviewProps {
@@ -43,7 +52,7 @@ export default function TemplateProductPreview({
       <Template
         className={`template-picker-full-preview ${className}`}
         data={{
-          galleryImages: SAMPLE_GALLERY,
+          galleryImages: occasion.toLowerCase() === 'christmas' ? CHRISTMAS_SAMPLE_GALLERY : SAMPLE_GALLERY,
           // Match what a real experience shows: no quote author, and the real footer line.
           quoteAuthor: '',
           copyright: ['Made with love for Eleanor.'],

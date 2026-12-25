@@ -191,7 +191,7 @@ function BirthdayTemplate1({
         </div>
       </section>
 
-      <section className="letter-section" id="birthday-letter" aria-label={`A birthday letter for ${recipientName}`}>
+      <section className="letter-section" id="birthday-letter" aria-label={`A letter for ${recipientName}`}>
         <article className="letter-card" data-reveal>
           <span className="letter-seal" aria-hidden="true">{senderInitial}</span>
           <header className="letter-meta">

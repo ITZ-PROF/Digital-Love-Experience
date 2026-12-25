@@ -1,7 +1,7 @@
 {
   "files": {
-    "main.css": "/static/css/main.188b8257.css",
-    "main.js": "/static/js/main.682d54f8.js",
+    "main.css": "/static/css/main.2e0e4d18.css",
+    "main.js": "/static/js/main.f1a71892.js",
     "static/js/453.6bf26d2e.chunk.js": "/static/js/453.6bf26d2e.chunk.js",
     "static/media/floral-background.jpg": "/static/media/floral-background.e9b9c62138a844f22508.jpg",
     "static/media/birthday-joyfully-loop.mp3": "/static/media/birthday-joyfully-loop.0b1652ca2148bc9292aa.mp3",
@@ -23,6 +23,9 @@
     "static/media/share.svg": "/static/media/share.e9c19d2b05989448d95ac5bae8553653.svg",
     "static/media/full-logo.svg": "/static/media/full-logo.06701ba162add8c636a5f95bb7f03abb.svg",
     "static/media/logo_variant_2.svg": "/static/media/logo_variant_2.2d974d2d6c977db3da7959fc785a7514.svg",
+    "static/media/christmas-hero.svg": "/static/media/christmas-hero.a0ed7b02f65af0288c16120c16412e53.svg",
+    "static/media/thumb-christmas-eve.svg": "/static/media/thumb-christmas-eve.b44b70d6c7c63b13f519df710c185d40.svg",
+    "static/media/thumb-paper-winter.svg": "/static/media/thumb-paper-winter.4af7bea1ed25835df183534f8259a2c2.svg",
     "static/media/memory-book.svg": "/static/media/memory-book.4a1c94834d544cc04efc70751d603816.svg",
     "static/media/logo.svg": "/static/media/logo.580c7ce7b5138385fd9b5d4832d2f234.svg",
     "static/media/romantic.svg": "/static/media/romantic.261b197a73ca58f82e1fe2b35156fce1.svg",
@@ -33,18 +36,21 @@
     "static/media/envelope.svg": "/static/media/envelope.ea33d7f695f11daae070b90a9d11ad7d.svg",
     "static/media/family.svg": "/static/media/family.97f5263d346411a8aeca5849cc7c8d16.svg",
     "static/media/x.svg": "/static/media/x.15e0f09205bb9071b5684ed3f51f9e96.svg",
+    "static/media/sample-cocoa.svg": "/static/media/sample-cocoa.c216b5d49fe3040af98ec1ee66dcfa7e.svg",
     "static/media/fb.svg": "/static/media/fb.49d9437ebcd1ae44a2f5d59d99529972.svg",
+    "static/media/sample-cabin.svg": "/static/media/sample-cabin.8c673cc7614030acd9cfae8f13208434.svg",
     "static/media/give.svg": "/static/media/give.846ce0a23dfdd5251ef18ad532b690b2.svg",
     "static/media/logo_variant_1.svg": "/static/media/logo_variant_1.5fc345f597fa6a4366199640a6c00f99.svg",
     "static/media/profileLogo.svg": "/static/media/profileLogo.96c1ea5cde7d3381f7a9bc90059079d3.svg",
     "static/media/person.svg": "/static/media/person.f2d8a1cff0d60074d26a96ac699f9ed8.svg",
     "static/media/heart.svg": "/static/media/heart.800d22e24566c83cbb768804b60d69b8.svg",
-    "main.188b8257.css.map": "/static/css/main.188b8257.css.map",
-    "main.682d54f8.js.map": "/static/js/main.682d54f8.js.map",
+    "static/media/snowflake.svg": "/static/media/snowflake.6d7964ec20b787a684c765d217804c9d.svg",
+    "main.2e0e4d18.css.map": "/static/css/main.2e0e4d18.css.map",
+    "main.f1a71892.js.map": "/static/js/main.f1a71892.js.map",
     "453.6bf26d2e.chunk.js.map": "/static/js/453.6bf26d2e.chunk.js.map"
   },
   "entrypoints": [
-    "static/css/main.188b8257.css",
-    "static/js/main.682d54f8.js"
+    "static/css/main.2e0e4d18.css",
+    "static/js/main.f1a71892.js"
   ]
 }

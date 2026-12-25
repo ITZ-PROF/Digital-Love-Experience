@@ -79,7 +79,7 @@ export default function BirthdayElegant({
         </figure>
       </section>
 
-      <section className="elegant-letter" id="birthday-letter" aria-label={`A birthday letter for ${recipientName}`}>
+      <section className="elegant-letter" id="birthday-letter" aria-label={`A letter for ${recipientName}`}>
         <div className="elegant-letter-inner" data-reveal>
           <aside className="elegant-letter-aside">
             <p className="elegant-letter-label">A letter for you</p>
