@@ -9,6 +9,7 @@ type ExperienceTemplateSource = Pick<
     | 'creatorName'
     | 'occasion'
     | 'milestone'
+    | 'togetherSince'
     | 'heroImageUrl'
     | 'galleryImageUrls'
     | 'heartfeltMessage'
@@ -64,6 +65,9 @@ export function toBirthdayTemplateData(
             url,
             alt: `Memory ${index + 1} with ${recipientName}`,
         })),
+        // Stored as midnight UTC; only the calendar date matters. '' (not undefined) so a
+        // template's sample date never stands in for a date the creator left out.
+        togetherSince: experience.togetherSince ? experience.togetherSince.slice(0, 10) : '',
         quoteText: experience.quoteText || '',
         quoteAuthor: '',
         closingTitle: `A special moment made for ${recipientName}.`,

@@ -1,0 +1,6 @@
+/* Shared by every anniversary template. */
+
+.anniversary-template {
+  /* .App is a centred flex column; without this the page shrinks to its content width. */
+  width: 100%;
+}

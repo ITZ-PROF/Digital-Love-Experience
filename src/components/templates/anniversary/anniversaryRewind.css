@@ -1,0 +1,740 @@
+/* "Rewind" anniversary template: a darkroom and a reel of film. Builds on the shared base in
+   birthdayTemplate1.css (tokens, back button, tail) and restyles it.
+   Light theme: a contact sheet on warm paper. Dark theme: the darkroom under its amber safelight.
+   The film strip stays dark in both. --birthday-red (the chosen colour) paints the rewind button. */
+
+.birthday-template-container.ar-rewind {
+  --birthday-paper: #f3ece1;
+  --birthday-card: #fffaf2;
+  --birthday-rule: #e2d6c4;
+  --birthday-soft: #ebe1d2;
+  --birthday-ink: #211915;
+  --birthday-body: #4d4039;
+  --birthday-muted: #6f625a;
+  --birthday-footnote: #7a6c63;
+  --birthday-gold: #c98a3d;
+  --birthday-letter-paper: #fffaf2;
+  --ar-film: #1b1411;
+  --ar-film-edge: #2b211c;
+  --ar-sprocket: #f3ece1;
+  --ar-reel-ink: #f6e9da;
+  --ar-reel-muted: #c9b6a3;
+  --ar-safelight: #b4561a;
+  --ar-amber: #ffb866;
+  --ar-glow: rgba(224, 120, 47, 0.22);
+  --ar-flash: #fff5e1;
+  --ar-letter-ink: #2a201b;
+  --ar-letter-body: #4d4039;
+  --ar-on-accent: #ffffff;
+  --ar-shadow: rgba(40, 25, 15, 0.28);
+  /* On the film strip, which is dark in both themes. */
+  --ar-film-shadow: rgba(0, 0, 0, 0.5);
+}
+
+.birthday-template-container.ar-rewind.experience-theme-dark {
+  --birthday-paper: #110c0a;
+  --birthday-card: #1c1512;
+  --birthday-rule: #33271f;
+  --birthday-soft: #18110e;
+  --birthday-ink: #f6e9da;
+  --birthday-body: #d8c7b6;
+  --birthday-muted: #b0a090;
+  --birthday-footnote: #9a8a7b;
+  --birthday-letter-paper: #f6ecdf;
+  --ar-film: #070504;
+  --ar-film-edge: #1a120e;
+  --ar-sprocket: #110c0a;
+  --ar-safelight: #f0a060;
+  --ar-glow: rgba(224, 120, 47, 0.34);
+  --ar-shadow: rgba(0, 0, 0, 0.6);
+}
+
+/* ---------- Now (hero) ---------- */
+
+.ar-rewind .ar-now {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  align-items: center;
+  gap: clamp(28px, 5vw, 80px);
+  width: 100%;
+  min-height: min(100svh, 880px);
+  padding: clamp(96px, 10vw, 140px) clamp(20px, 7vw, 112px) clamp(64px, 8vw, 110px);
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 55% 50% at 78% 45%, var(--ar-glow), transparent 70%),
+    var(--birthday-paper);
+}
+
+/* Film grain over the hero: a faint, still noise of dots. */
+.ar-rewind .ar-grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.35;
+  background-image:
+    radial-gradient(circle at 20% 30%, var(--birthday-rule) 0.6px, transparent 1px),
+    radial-gradient(circle at 70% 80%, var(--birthday-rule) 0.6px, transparent 1px);
+  background-size: 7px 7px, 11px 11px;
+  pointer-events: none;
+}
+
+.ar-rewind .hero-back-button {
+  z-index: 3;
+  top: 72px;
+  left: clamp(20px, 7vw, 112px);
+}
+
+.ar-rewind .ar-now-copy {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.ar-rewind .ar-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 18px;
+  color: var(--ar-safelight);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  animation: ar-rise 0.8s ease both;
+}
+
+/* A recording light, like a camera that is still rolling. */
+.ar-rewind .ar-rec {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--ar-safelight);
+  box-shadow: 0 0 0 4px var(--ar-glow);
+  animation: ar-blink 1.6s steps(1) infinite;
+}
+
+.ar-rewind .ar-title {
+  margin: 0;
+  color: var(--birthday-ink);
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+}
+
+.ar-rewind .ar-title-lead {
+  display: block;
+  font-size: clamp(30px, 4vw, 52px);
+  font-style: italic;
+  font-weight: 300;
+  animation: ar-rise 0.8s ease 0.1s both;
+}
+
+.ar-rewind .ar-title-name {
+  display: block;
+  color: var(--birthday-accent);
+  font-size: clamp(54px, 8vw, 112px);
+  animation: ar-rise 0.8s ease 0.2s both;
+}
+
+.ar-rewind .ar-byline {
+  margin: 18px 0 0;
+  color: var(--birthday-body);
+  font-size: 16px;
+  animation: ar-rise 0.8s ease 0.3s both;
+}
+
+.ar-rewind .ar-byline strong {
+  color: var(--birthday-ink);
+  font-weight: 600;
+}
+
+/* The live counter: the time together, ticking. */
+.ar-rewind .ar-clock {
+  margin-top: clamp(28px, 4vw, 40px);
+  padding: 18px 24px 16px;
+  border-radius: 14px;
+  background: var(--ar-film);
+  box-shadow: 0 18px 40px var(--ar-shadow);
+  color: var(--ar-reel-ink);
+  animation: ar-rise 0.8s ease 0.4s both;
+}
+
+.ar-rewind .ar-clock-label {
+  margin: 0 0 6px;
+  color: var(--ar-reel-muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.ar-rewind .ar-clock-value {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(20px, 2.2vw, 26px);
+}
+
+.ar-rewind .ar-clock-value strong {
+  color: var(--ar-amber);
+  font-size: 1.5em;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.ar-rewind .ar-clock-ticker {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+  margin: 6px 0 0;
+  color: var(--ar-amber);
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}
+
+.ar-rewind .ar-clock-ticker em {
+  margin-left: 10px;
+  color: var(--ar-reel-muted);
+  font-family: var(--font-primary);
+  font-size: 12px;
+  font-style: normal;
+  letter-spacing: 0.08em;
+}
+
+.ar-rewind .ar-rewind-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  margin-top: 28px;
+  padding: 0 28px;
+  border-radius: 999px;
+  background: var(--birthday-red);
+  color: var(--ar-on-accent);
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background-color 180ms ease, transform 180ms ease;
+  animation: ar-rise 0.8s ease 0.5s both;
+}
+
+.ar-rewind .ar-rewind-button:hover {
+  background: color-mix(in srgb, var(--birthday-red) 80%, #000);
+  transform: translateY(-2px);
+}
+
+.ar-rewind .ar-rewind-button:hover .ar-rewind-icon {
+  animation: ar-scrub 0.6s ease;
+}
+
+.ar-rewind .ar-rewind-button:focus-visible {
+  outline: 3px solid var(--ar-safelight);
+  outline-offset: 4px;
+}
+
+.ar-rewind .ar-rewind-icon {
+  display: inline-block;
+  font-size: 12px;
+  letter-spacing: -0.2em;
+}
+
+/* ---------- Film frames (hero photo and the reel) ---------- */
+
+.ar-rewind .ar-hero-frame,
+.ar-rewind .ar-film-frame {
+  position: relative;
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) 24px;
+  align-items: stretch;
+  margin: 0;
+  padding: 14px 0;
+  background: var(--ar-film);
+}
+
+.ar-rewind .ar-hero-frame {
+  z-index: 1;
+  justify-self: center;
+  width: min(100%, 470px);
+  padding-bottom: 34px;
+  box-shadow: 0 30px 60px var(--ar-shadow);
+  transform: rotate(2deg);
+  animation: ar-rise 1s ease 0.2s both;
+}
+
+.ar-rewind .ar-hero-frame img,
+.ar-rewind .ar-film-frame img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+}
+
+/* The photo develops: a negative that slowly becomes the picture. */
+.ar-rewind .ar-hero-frame img {
+  animation: ar-develop 3.6s ease-out 0.6s both;
+}
+
+.ar-rewind .ar-frame-edge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-around;
+}
+
+.ar-rewind .ar-frame-edge i {
+  width: 11px;
+  height: 15px;
+  border-radius: 3px;
+  background: var(--ar-sprocket);
+}
+
+.ar-rewind .ar-frame-caption {
+  position: absolute;
+  right: 30px;
+  bottom: 10px;
+  color: var(--ar-amber);
+  font-size: 11px;
+  letter-spacing: 0.24em;
+}
+
+/* ---------- The reel ---------- */
+
+.ar-rewind .ar-reel {
+  position: relative;
+  width: 100%;
+  padding: clamp(72px, 9vw, 120px) clamp(20px, 7vw, 112px) clamp(56px, 7vw, 96px);
+  background: var(--ar-film);
+  color: var(--ar-reel-ink);
+}
+
+/* A row of sprocket holes where the reel begins. */
+.ar-rewind .ar-reel::before {
+  position: absolute;
+  top: 10px;
+  right: 0;
+  left: 0;
+  height: 14px;
+  background: repeating-linear-gradient(90deg, var(--ar-sprocket) 0 14px, transparent 14px 34px);
+  opacity: 0.85;
+  content: '';
+}
+
+.ar-rewind .ar-reel-head {
+  text-align: center;
+}
+
+.ar-rewind .ar-kicker {
+  margin: 0 0 10px;
+  color: var(--ar-safelight);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+
+.ar-rewind .ar-reel .ar-kicker {
+  color: var(--ar-amber);
+}
+
+.ar-rewind .ar-section-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(30px, 4.2vw, 54px);
+  font-weight: 400;
+  line-height: 1.08;
+}
+
+.ar-rewind .ar-reel .ar-section-title {
+  color: var(--ar-reel-ink);
+}
+
+/* Stays at the top of the screen while the reel runs, rolling back to Day 1. */
+.ar-rewind .ar-odometer {
+  position: sticky;
+  z-index: 2;
+  top: 16px;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 12px;
+  width: max-content;
+  margin: 36px auto 40px;
+  padding: 12px 26px;
+  border: 1px solid color-mix(in srgb, var(--ar-amber) 45%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ar-film) 88%, transparent);
+  box-shadow: 0 10px 30px var(--ar-film-shadow);
+  backdrop-filter: blur(6px);
+}
+
+.ar-rewind .ar-odometer-icon {
+  color: var(--ar-amber);
+  font-size: 12px;
+  letter-spacing: -0.2em;
+  animation: ar-blink 1.2s steps(1) infinite;
+}
+
+.ar-rewind .ar-odometer-label {
+  color: var(--ar-reel-muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+
+.ar-rewind .ar-odometer-value {
+  min-width: 5ch;
+  color: var(--ar-amber);
+  font-family: var(--font-display);
+  font-size: clamp(28px, 3.4vw, 40px);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  text-align: right;
+}
+
+.ar-rewind .ar-strip {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(36px, 6vw, 64px);
+  width: min(100%, 460px);
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+
+.ar-rewind .ar-film-frame {
+  padding-bottom: 30px;
+  background: var(--ar-film-edge);
+  box-shadow: 0 24px 50px var(--ar-film-shadow);
+}
+
+.ar-rewind .ar-film-frame:nth-child(odd) {
+  transform: translateX(-6%) rotate(-1.5deg);
+}
+
+.ar-rewind .ar-film-frame:nth-child(even) {
+  transform: translateX(6%) rotate(1.5deg);
+}
+
+.ar-rewind .ar-film-frame .ar-frame-edge i {
+  background: var(--ar-film);
+}
+
+.ar-rewind .ar-frame-number {
+  position: absolute;
+  right: 30px;
+  bottom: 8px;
+  color: var(--ar-amber);
+  font-size: 11px;
+  letter-spacing: 0.24em;
+}
+
+/* No photos: each frame is a slate with the year on it. */
+.ar-rewind .ar-slate {
+  display: grid;
+  place-content: center;
+  gap: 6px;
+  aspect-ratio: 4 / 3;
+  background: var(--ar-film);
+  text-align: center;
+}
+
+.ar-rewind .ar-slate-year {
+  color: var(--ar-amber);
+  font-family: var(--font-display);
+  font-size: clamp(48px, 7vw, 80px);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.ar-rewind .ar-slate-note {
+  color: var(--ar-reel-muted);
+  font-size: 12px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.ar-rewind.has-scroll-reveals .ar-reel-head,
+.ar-rewind.has-scroll-reveals .ar-film-frame {
+  transition: opacity 0.8s ease, translate 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Frames slide in from above: the film is running backwards. */
+.ar-rewind.has-scroll-reveals .ar-reel-head:not(.is-visible),
+.ar-rewind.has-scroll-reveals .ar-film-frame:not(.is-visible) {
+  opacity: 0;
+  translate: 0 -40px;
+}
+
+/* ---------- Day 1 and the letter ---------- */
+
+.ar-rewind .ar-day-one {
+  position: relative;
+  width: 100%;
+  padding: clamp(72px, 9vw, 120px) clamp(20px, 7vw, 112px) clamp(48px, 6vw, 80px);
+  /* Dark while Day 1 is announced, then back to paper for the letter. */
+  background: linear-gradient(180deg, var(--ar-film) 0, var(--ar-film) 440px, var(--birthday-paper) 700px);
+}
+
+.ar-rewind .ar-day-one-stamp {
+  position: relative;
+  margin: 0 auto clamp(36px, 5vw, 56px);
+  text-align: center;
+}
+
+.ar-rewind .ar-day-one-stamp .ar-kicker {
+  margin: 0;
+  color: var(--ar-amber);
+  font-family: var(--font-display);
+  font-size: clamp(64px, 10vw, 128px);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  text-transform: none;
+}
+
+.ar-rewind .ar-day-one-date {
+  margin: 12px 0 0;
+  color: var(--ar-reel-ink);
+  font-size: 16px;
+  letter-spacing: 0.04em;
+}
+
+.ar-rewind .ar-day-one-date time {
+  font-family: var(--font-display);
+  font-style: italic;
+}
+
+/* The flash of the first frame: a burst of warm light as Day 1 comes into view. */
+.ar-rewind .ar-flash {
+  position: absolute;
+  inset: -40% -20%;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--ar-flash), transparent 65%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ar-rewind .ar-day-one-stamp.is-visible .ar-flash {
+  animation: ar-flash 1.4s ease-out 0.2s both;
+}
+
+.ar-rewind .ar-letter {
+  position: relative;
+  width: min(100%, 700px);
+  margin: 0 auto;
+  padding: clamp(32px, 5vw, 56px) clamp(24px, 5vw, 64px);
+  border-radius: 6px;
+  background: var(--birthday-letter-paper);
+  box-shadow: 0 24px 60px var(--ar-shadow);
+  color: var(--ar-letter-body);
+}
+
+.ar-rewind .ar-letter-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  padding-bottom: 14px;
+  border-bottom: 1px dashed var(--birthday-rule);
+  color: var(--ar-letter-body);
+  font-size: 13px;
+  letter-spacing: 0.06em;
+}
+
+/* A little film reel drawn with two rings. */
+.ar-rewind .ar-letter-reel {
+  width: 30px;
+  height: 30px;
+  border: 3px solid var(--ar-safelight);
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--ar-safelight) 0 3px, transparent 4px);
+}
+
+.ar-rewind .ar-greeting {
+  margin: 0 0 16px;
+  color: var(--ar-letter-ink);
+  font-family: var(--font-handwritten);
+  font-size: clamp(28px, 3vw, 36px);
+  line-height: 1.2;
+}
+
+.ar-rewind .ar-paragraph {
+  margin: 0 0 16px;
+  font-size: 17px;
+  line-height: 1.75;
+}
+
+.ar-rewind .ar-signoff {
+  display: flex;
+  flex-direction: column;
+  margin: 28px 0 0;
+  font-size: 16px;
+}
+
+.ar-rewind .ar-signoff strong {
+  color: var(--ar-letter-ink);
+  font-family: var(--font-handwritten);
+  font-size: 34px;
+  font-weight: 600;
+}
+
+.ar-rewind.has-scroll-reveals .ar-day-one-stamp,
+.ar-rewind.has-scroll-reveals .ar-letter,
+.ar-rewind.has-scroll-reveals .ar-forward {
+  transition: opacity 0.9s ease, translate 0.9s ease;
+}
+
+.ar-rewind.has-scroll-reveals .ar-day-one-stamp:not(.is-visible),
+.ar-rewind.has-scroll-reveals .ar-letter:not(.is-visible),
+.ar-rewind.has-scroll-reveals .ar-forward:not(.is-visible) {
+  opacity: 0;
+  translate: 0 30px;
+}
+
+/* ---------- Fast-forward ---------- */
+
+.ar-rewind .ar-forward {
+  width: 100%;
+  padding: clamp(56px, 8vw, 104px) clamp(20px, 7vw, 112px);
+  color: var(--birthday-ink);
+  text-align: center;
+}
+
+.ar-rewind .ar-forward-day {
+  color: var(--birthday-accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.ar-rewind .ar-forward-note {
+  margin: 14px 0 0;
+  color: var(--birthday-muted);
+  font-size: 16px;
+}
+
+/* ---------- Shared tail, restyled ---------- */
+
+.birthday-template-container.ar-rewind .quote-index {
+  background: var(--ar-safelight);
+}
+
+.birthday-template-container.ar-rewind .quote-section blockquote > p {
+  color: var(--birthday-ink);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 300;
+}
+
+.birthday-template-container.ar-rewind .quote-attribution span {
+  background: var(--ar-safelight);
+}
+
+.birthday-template-container.ar-rewind .birthday-footer {
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 0, var(--ar-glow), transparent 70%),
+    var(--birthday-soft);
+}
+
+.birthday-template-container.ar-rewind .footer-kicker {
+  color: var(--ar-safelight);
+}
+
+.birthday-template-container.ar-rewind .btn-primary:hover {
+  background: color-mix(in srgb, var(--birthday-red) 80%, #000);
+}
+
+/* ---------- Small screens ---------- */
+
+@media (max-width: 760px) {
+  .ar-rewind .ar-now {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+    padding-top: 112px;
+    text-align: center;
+  }
+
+  .ar-rewind .hero-back-button {
+    top: 64px;
+  }
+
+  .ar-rewind .ar-now-copy {
+    align-items: center;
+  }
+
+  .ar-rewind .ar-clock-value,
+  .ar-rewind .ar-clock-ticker {
+    justify-content: center;
+  }
+
+  .ar-rewind .ar-hero-frame {
+    grid-row: 1;
+    width: min(72vw, 320px);
+  }
+
+  .ar-rewind .ar-film-frame:nth-child(odd),
+  .ar-rewind .ar-film-frame:nth-child(even) {
+    transform: none;
+  }
+}
+
+/* ---------- Motion ---------- */
+
+@keyframes ar-rise {
+  from { opacity: 0; transform: translateY(16px); }
+}
+
+@keyframes ar-blink {
+  50% { opacity: 0.25; }
+}
+
+@keyframes ar-scrub {
+  50% { transform: translateX(-6px); }
+}
+
+@keyframes ar-develop {
+  from {
+    filter: invert(1) sepia(0.6) hue-rotate(160deg) contrast(0.7) brightness(1.2);
+    opacity: 0.55;
+  }
+  60% {
+    filter: sepia(0.5) contrast(0.85) brightness(1.05);
+    opacity: 0.9;
+  }
+}
+
+@keyframes ar-flash {
+  0% { opacity: 0; transform: scale(0.6); }
+  25% { opacity: 0.9; }
+  100% { opacity: 0; transform: scale(1.3); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ar-rewind .ar-eyebrow,
+  .ar-rewind .ar-rec,
+  .ar-rewind .ar-title-lead,
+  .ar-rewind .ar-title-name,
+  .ar-rewind .ar-byline,
+  .ar-rewind .ar-clock,
+  .ar-rewind .ar-rewind-button,
+  .ar-rewind .ar-rewind-button:hover .ar-rewind-icon,
+  .ar-rewind .ar-hero-frame,
+  .ar-rewind .ar-hero-frame img,
+  .ar-rewind .ar-odometer-icon,
+  .ar-rewind .ar-day-one-stamp.is-visible .ar-flash {
+    animation: none;
+  }
+
+  .ar-rewind .ar-rewind-button {
+    transition: none;
+  }
+
+  .ar-rewind .ar-rewind-button:hover {
+    transform: none;
+  }
+}

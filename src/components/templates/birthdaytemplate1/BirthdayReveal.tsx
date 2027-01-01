@@ -3,6 +3,8 @@ import cakeGlobe from '../../../assets/reveal_page/cake-globe.jpg';
 import floatCake from '../../../assets/reveal_page/Float_cake.svg';
 import christmasScene from '../../../assets/christmas/christmas-hero.svg';
 import snowflake from '../../../assets/christmas/snowflake.svg';
+import anniversaryScene from '../../../assets/anniversary/anniversary-hero.svg';
+import heart from '../../../assets/loaderIcons/heart.svg';
 import { burstConfetti } from './confettiBurst';
 import './birthdayReveal.css';
 
@@ -77,6 +79,21 @@ const REVEAL_VARIANTS: Record<string, RevealVariant> = {
     globeAlt: 'A decorated Christmas tree with presents underneath',
     floatImage: snowflake,
     floatClass: 'is-snowflake',
+    cardTitle: 'Merry Christmas',
+    seal: '❄',
+  },
+  anniversary: {
+    style: 'envelope',
+    buttonLabel: 'Open Your Letter',
+    hint: 'Tap the seal to open your anniversary letter',
+    eyebrow: 'An Anniversary Surprise',
+    titleLines: ['Happy', 'Anniversary'],
+    globeImage: anniversaryScene,
+    globeAlt: 'Two golden rings linked together under a crescent moon',
+    floatImage: heart,
+    floatClass: 'is-heart',
+    cardTitle: 'Happy Anniversary',
+    seal: '♥',
   },
 };
 
@@ -91,12 +108,17 @@ interface RevealVariant {
   globeAlt: string;
   floatImage: string;
   floatClass: string;
+  /** Envelope only: written on the card inside, and on the wax seal. */
+  cardTitle?: string;
+  seal?: string;
 }
 
 /** A sealed envelope; the card inside rises out once the seal breaks and the flap opens. */
-function ChristmasEnvelope({ recipientName, image, onOpen, disabled }: {
+function RevealEnvelope({ recipientName, image, cardTitle, seal, onOpen, disabled }: {
   recipientName?: string;
   image: string;
+  cardTitle: string;
+  seal: string;
   onOpen: () => void;
   disabled: boolean;
 }) {
@@ -111,12 +133,12 @@ function ChristmasEnvelope({ recipientName, image, onOpen, disabled }: {
       <span className="reveal-envelope-back" />
       <span className="reveal-envelope-card">
         <img src={image} alt="" />
-        <span className="reveal-envelope-card-title">Merry Christmas</span>
+        <span className="reveal-envelope-card-title">{cardTitle}</span>
         {recipientName && <span className="reveal-envelope-card-name">For {recipientName}</span>}
       </span>
       <span className="reveal-envelope-front" />
       <span className="reveal-envelope-flap" />
-      <span className="reveal-envelope-seal">❄</span>
+      <span className="reveal-envelope-seal">{seal}</span>
     </div>
   );
 }
@@ -124,7 +146,7 @@ function ChristmasEnvelope({ recipientName, image, onOpen, disabled }: {
 interface BirthdayRevealProps {
   /** The experience's occasion, which picks the reveal's wording and artwork. */
   occasion?: string | null;
-  /** Written on the card inside the Christmas envelope. */
+  /** Written on the card inside the envelope (Christmas, anniversary). */
   recipientName?: string;
   /** Palette/theme classes so the reveal follows the experience's chosen colour. */
   className?: string;
@@ -136,7 +158,7 @@ interface BirthdayRevealProps {
 
 /**
  * Screen shown before a shared experience: "Make A Wish" opened like a gift box for birthdays,
- * or "Merry Christmas" opened like a sealed letter.
+ * or "Merry Christmas" and "Happy Anniversary" opened like a sealed letter.
  */
 export default function BirthdayReveal({ className = '', children, onOpen, occasion, recipientName }: BirthdayRevealProps) {
   const occasionKey = (occasion ?? '').toLowerCase();
@@ -222,9 +244,11 @@ export default function BirthdayReveal({ className = '', children, onOpen, occas
               {variant.titleLines[0]}{isEnvelope ? ' ' : <br />}{variant.titleLines[1]}
             </h1>
             {isEnvelope ? (
-              <ChristmasEnvelope
+              <RevealEnvelope
                 recipientName={recipientName}
                 image={variant.globeImage}
+                cardTitle={variant.cardTitle ?? variant.titleLines.join(' ')}
+                seal={variant.seal ?? '♥'}
                 onOpen={open}
                 disabled={phase !== 'closed'}
               />

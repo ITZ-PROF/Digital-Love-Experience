@@ -13,6 +13,9 @@ interface inputProps {
     error?: string;
     required?: boolean;
     maxLength?: number;
+    /** Date fields: the earliest and latest date allowed (YYYY-MM-DD). */
+    min?: string;
+    max?: string;
 }
 
 
@@ -27,6 +30,8 @@ const InputField = ({
   error,
   required = false,
   maxLength,
+  min,
+  max,
 }: inputProps) => {
   const fieldId = useId();
   const errorId = `${fieldId}-error`;
@@ -43,7 +48,8 @@ const InputField = ({
 
   // Determine if the label should float to the top
   const currentValue = value ?? internalValue;
-  const isFloating = isFocused || currentValue.length > 0;
+  // A date field always shows its own dd/mm/yyyy placeholder, so its label stays above it.
+  const isFloating = isFocused || currentValue.length > 0 || type === 'date';
 
   return (
     <div className={`input-container ${multiline ? 'multiline' : ''} ${error ? 'has-error' : ''} ${type === 'password' ? 'has-password-toggle' : ''}`}>
@@ -69,6 +75,8 @@ const InputField = ({
           value={currentValue}
           required={required}
           maxLength={maxLength}
+          min={min}
+          max={max}
           aria-invalid={Boolean(error)}
           aria-describedby={error ? errorId : undefined}
           onChange={handleChange}

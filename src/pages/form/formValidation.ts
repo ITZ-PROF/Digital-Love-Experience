@@ -5,6 +5,8 @@ export interface ExperienceFormValues {
     creatorName: string;
     occasion: string;
     milestone: string;
+    /** Anniversaries: YYYY-MM-DD, or '' when left out. */
+    togetherSince?: string;
     recipientName: string;
     recipientRelationship: string;
     heartfeltMessage: string;
@@ -27,6 +29,13 @@ const MAX_QUOTE_LENGTH = 1000;
 const MAX_RELATIONSHIP_LENGTH = 120;
 const MAX_MILESTONE_LENGTH = 60;
 export const MAX_GALLERY_IMAGES = 6;
+export const EARLIEST_TOGETHER_SINCE = '1900-01-01';
+
+/** Today as YYYY-MM-DD on the creator's own calendar: the latest "together since" date. */
+export function todayIsoDate(now: Date = new Date()): string {
+    const pad = (value: number) => String(value).padStart(2, '0');
+    return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
 export const MAX_EXPERIENCE_IMAGE_BYTES = 5 * 1024 * 1024;
 const ALLOWED_EXPERIENCE_IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 
@@ -87,6 +96,17 @@ export function validateExperienceFormStep(
             errors.milestone = `Use no more than ${MAX_MILESTONE_LENGTH} characters.`;
         }
 
+        const togetherSince = values.togetherSince?.trim() ?? '';
+        if (togetherSince) {
+            const date = new Date(`${togetherSince}T00:00:00Z`);
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(togetherSince) || Number.isNaN(date.getTime())
+                || date.toISOString().slice(0, 10) !== togetherSince || togetherSince < EARLIEST_TOGETHER_SINCE) {
+                errors.togetherSince = 'Enter a valid date.';
+            } else if (togetherSince > todayIsoDate()) {
+                errors.togetherSince = 'Choose a date that is not in the future.';
+            }
+        }
+
         if (values.recipientRelationship.length > MAX_RELATIONSHIP_LENGTH) {
             errors.recipientRelationship = `Use no more than ${MAX_RELATIONSHIP_LENGTH} characters.`;
         }
@@ -104,7 +124,8 @@ export function validateExperienceFormStep(
         }
         if (!isTemplateKeyForOccasion(values.occasion, values.templateKey)) {
             const occasionLabel = getOccasionConfig(values.occasion)?.label.toLowerCase();
-            errors.templateKey = `Preview and select a ${occasionLabel ? `${occasionLabel} ` : ''}template to continue.`;
+            const article = occasionLabel && /^[aeiou]/.test(occasionLabel) ? 'an' : 'a';
+            errors.templateKey = `Preview and select ${article} ${occasionLabel ? `${occasionLabel} ` : ''}template to continue.`;
         }
         if (values.heroImageFile) {
             const imageError = validateExperienceImage(values.heroImageFile);

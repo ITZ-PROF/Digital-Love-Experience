@@ -1,7 +1,7 @@
 {
   "files": {
-    "main.css": "/static/css/main.2e0e4d18.css",
-    "main.js": "/static/js/main.f1a71892.js",
+    "main.css": "/static/css/main.f643710a.css",
+    "main.js": "/static/js/main.09790c33.js",
     "static/js/453.6bf26d2e.chunk.js": "/static/js/453.6bf26d2e.chunk.js",
     "static/media/floral-background.jpg": "/static/media/floral-background.e9b9c62138a844f22508.jpg",
     "static/media/birthday-joyfully-loop.mp3": "/static/media/birthday-joyfully-loop.0b1652ca2148bc9292aa.mp3",
@@ -32,25 +32,33 @@
     "static/media/quotes.svg": "/static/media/quotes.3c806311d9c30a7c82c4f1d6e982057c.svg",
     "static/media/Float_cake.svg": "/static/media/Float_cake.fe52852e390ed142020baba010afad6a.svg",
     "static/media/ig.svg": "/static/media/ig.bcccfeb0c0ed936da24e9c655b3451f6.svg",
+    "static/media/thumb-rewind.svg": "/static/media/thumb-rewind.9f81826cfc33082f66e8afcc0dc860c6.svg",
     "static/media/elegant.svg": "/static/media/elegant.4c5d5ddae4945ad46d466f97db7d6fda.svg",
     "static/media/envelope.svg": "/static/media/envelope.ea33d7f695f11daae070b90a9d11ad7d.svg",
+    "static/media/anniversary-hero.svg": "/static/media/anniversary-hero.c973eaf71ee7a892fd635c3d8be89534.svg",
     "static/media/family.svg": "/static/media/family.97f5263d346411a8aeca5849cc7c8d16.svg",
     "static/media/x.svg": "/static/media/x.15e0f09205bb9071b5684ed3f51f9e96.svg",
+    "static/media/thumb-stars.svg": "/static/media/thumb-stars.8ef5a11c78bb6d5c9d074d4ee6d4315d.svg",
+    "static/media/thumb-two-lines.svg": "/static/media/thumb-two-lines.67c167f26f3c4c78b1666ff32905e247.svg",
     "static/media/sample-cocoa.svg": "/static/media/sample-cocoa.c216b5d49fe3040af98ec1ee66dcfa7e.svg",
     "static/media/fb.svg": "/static/media/fb.49d9437ebcd1ae44a2f5d59d99529972.svg",
     "static/media/sample-cabin.svg": "/static/media/sample-cabin.8c673cc7614030acd9cfae8f13208434.svg",
+    "static/media/memory-lights.svg": "/static/media/memory-lights.6b96436da1c00641a2f215aa4ad6feab.svg",
     "static/media/give.svg": "/static/media/give.846ce0a23dfdd5251ef18ad532b690b2.svg",
     "static/media/logo_variant_1.svg": "/static/media/logo_variant_1.5fc345f597fa6a4366199640a6c00f99.svg",
+    "static/media/memory-beach.svg": "/static/media/memory-beach.0be9521aa989e1ad7a26b8c09a968519.svg",
+    "static/media/memory-coffee.svg": "/static/media/memory-coffee.8866de1d1a162b2bc8876755aba905d4.svg",
     "static/media/profileLogo.svg": "/static/media/profileLogo.96c1ea5cde7d3381f7a9bc90059079d3.svg",
     "static/media/person.svg": "/static/media/person.f2d8a1cff0d60074d26a96ac699f9ed8.svg",
+    "static/media/memory-home.svg": "/static/media/memory-home.6fcb4a715b0af5232812ee3c494b52c2.svg",
     "static/media/heart.svg": "/static/media/heart.800d22e24566c83cbb768804b60d69b8.svg",
     "static/media/snowflake.svg": "/static/media/snowflake.6d7964ec20b787a684c765d217804c9d.svg",
-    "main.2e0e4d18.css.map": "/static/css/main.2e0e4d18.css.map",
-    "main.f1a71892.js.map": "/static/js/main.f1a71892.js.map",
+    "main.f643710a.css.map": "/static/css/main.f643710a.css.map",
+    "main.09790c33.js.map": "/static/js/main.09790c33.js.map",
     "453.6bf26d2e.chunk.js.map": "/static/js/453.6bf26d2e.chunk.js.map"
   },
   "entrypoints": [
-    "static/css/main.2e0e4d18.css",
-    "static/js/main.f1a71892.js"
+    "static/css/main.f643710a.css",
+    "static/js/main.09790c33.js"
   ]
 }
