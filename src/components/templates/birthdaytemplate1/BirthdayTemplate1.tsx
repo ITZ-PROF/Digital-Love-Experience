@@ -39,6 +39,8 @@ export interface BirthdayTemplateData {
   letterSignoff: string;
   /** Extra "Our moments" photos shown after the letter; empty hides the section. */
   galleryImages: GalleryImage[];
+  /** Anniversaries: the day the couple got together (YYYY-MM-DD). Other templates ignore it. */
+  togetherSince?: string;
   quoteText: string;
   quoteAuthor: string;
   closingKicker: string;

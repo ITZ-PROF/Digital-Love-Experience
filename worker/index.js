@@ -70,6 +70,9 @@ const SHARE_PREVIEWS = {
     christmas: {
         title: (recipient) => `A Christmas surprise for ${recipient} 🎄`,
     },
+    anniversary: {
+        title: (recipient) => `An anniversary surprise for ${recipient} 💞`,
+    },
 };
 
 /** Fetches the public shared experience, cached briefly so repeated unfurls don't hit the backend. */

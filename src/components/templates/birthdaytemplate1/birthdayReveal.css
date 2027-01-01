@@ -362,7 +362,12 @@
   opacity: 0.55;
 }
 
-/* ---------- Christmas: sealed envelope ----------
+.reveal-cake.is-heart {
+  width: clamp(28px, 4vw, 72px);
+  opacity: 0.45;
+}
+
+/* ---------- Sealed envelope (Christmas, anniversary) ----------
  * Opening timeline (same 2.6s as the gift box):
  *   0.00–0.45s  words and button fade, the wax seal breaks
  *   0.30–0.90s  the flap folds open

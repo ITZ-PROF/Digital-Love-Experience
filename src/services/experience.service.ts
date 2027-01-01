@@ -11,6 +11,8 @@ export interface Experience {
     occasion: string;
     /** Optional, e.g. "Thirty years", shown as "CELEBRATING THIRTY YEARS". */
     milestone?: string | null;
+    /** Anniversaries: the date the couple got together, as an ISO date-time at midnight UTC. */
+    togetherSince?: string | null;
     templateKey: string;
     heroImagePath: string | null;
     heroImageUrl?: string;
@@ -50,6 +52,7 @@ export type SharedExperience = Pick<
     | 'recipientName'
     | 'occasion'
     | 'milestone'
+    | 'togetherSince'
     | 'templateKey'
     | 'heroImageUrl'
     | 'galleryImageUrls'
@@ -88,6 +91,8 @@ export type ExperienceDraftInput = Pick<
     | 'paymentProvider'
 > & {
     milestone?: string;
+    /** YYYY-MM-DD, or '' to clear it. */
+    togetherSince?: string;
     letterGreeting?: string;
     letterSignoff?: string;
     musicKey?: string;

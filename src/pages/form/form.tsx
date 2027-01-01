@@ -24,8 +24,10 @@ import {
 import { getOccasionConfig, OCCASION_CONFIGS } from '../../occasions/occasionConfig';
 import { getOccasionTemplate, getOccasionTemplates } from '../../occasions/occasionTemplates';
 import {
+  EARLIEST_TOGETHER_SINCE,
   ExperienceFormErrors,
   ExperienceFormValues,
+  todayIsoDate,
   validateExperienceImage,
   validateExperienceFormStep,
 } from './formValidation';
@@ -84,6 +86,7 @@ interface PersistedFormDraft {
   paymentProvider: string;
   occasion: string;
   milestone: string;
+  togetherSince: string;
   recipientName: string;
   recipientRelationship: string;
   heartfeltMessage: string;
@@ -140,6 +143,8 @@ function readFormDraft(creatorId: string): PersistedFormDraft | null {
       occasion: draft.occasion,
       // Drafts saved before the milestone field existed don't have it.
       milestone: typeof draft.milestone === 'string' ? draft.milestone : '',
+      // Nor the anniversary date.
+      togetherSince: typeof draft.togetherSince === 'string' ? draft.togetherSince : '',
       recipientName: draft.recipientName,
       recipientRelationship: draft.recipientRelationship,
       heartfeltMessage: draft.heartfeltMessage,
@@ -172,6 +177,9 @@ export default function Form() {
   const [paymentProvider, setPaymentProvider] = useState(paymentReturn?.experience.paymentProvider ?? restoredDraft?.paymentProvider ?? '');
   const [occasion, setOccasion] = useState<string>(paymentReturn?.experience.occasion ?? restoredDraft?.occasion ?? '');
   const [milestone, setMilestone] = useState(paymentReturn?.experience.milestone ?? restoredDraft?.milestone ?? '');
+  const [togetherSince, setTogetherSince] = useState(
+    paymentReturn?.experience.togetherSince?.slice(0, 10) ?? restoredDraft?.togetherSince ?? ''
+  );
   const [recipientName, setRecipientName] = useState(paymentReturn?.experience.recipientName ?? restoredDraft?.recipientName ?? '');
   const [recipientWhatsapp, setRecipientWhatsapp] = useState(paymentReturn?.experience.recipientRelationship ?? restoredDraft?.recipientRelationship ?? '');
   const [heartfeltMessage, setHeartfeltMessage] = useState(paymentReturn?.experience.heartfeltMessage ?? restoredDraft?.heartfeltMessage ?? '');
@@ -218,6 +226,7 @@ export default function Form() {
     paymentProvider,
     occasion,
     milestone,
+    togetherSince,
     recipientName,
     recipientRelationship: recipientWhatsapp,
     heartfeltMessage,
@@ -259,6 +268,7 @@ export default function Form() {
         paymentProvider,
         occasion,
         milestone,
+        togetherSince,
         recipientName,
         recipientRelationship: recipientWhatsapp,
         heartfeltMessage,
@@ -286,6 +296,7 @@ export default function Form() {
     letterGreeting,
     letterSignoff,
     milestone,
+    togetherSince,
     addMusic,
     occasion,
     paymentProvider,
@@ -384,6 +395,7 @@ export default function Form() {
       recipientRelationship: recipientWhatsapp,
       occasion,
       milestone,
+      togetherSince,
       templateKey,
       heartfeltMessage,
       letterGreeting,
@@ -426,6 +438,7 @@ export default function Form() {
       creatorName,
       occasion,
       milestone,
+      togetherSince,
       heroImageUrl: heroImagePreviewUrl || undefined,
       galleryImageUrls: galleryPhotos.map((photo) => photo.previewUrl),
       heartfeltMessage,
@@ -716,6 +729,8 @@ export default function Form() {
                         setTemplateKey('');
                         // A milestone ("Thirty years") only makes sense for some occasions.
                         if (!getOccasionConfig(event.target.value)?.hasMilestone) setMilestone('');
+                        // So does the date a couple got together.
+                        if (!getOccasionConfig(event.target.value)?.hasTogetherSince) setTogetherSince('');
                         clearFieldError('occasion');
                         clearFieldError('templateKey');
                       }}
@@ -756,6 +771,21 @@ export default function Form() {
                       onChange={(event) => {
                         setMilestone(event.target.value);
                         clearFieldError('milestone');
+                      }}
+                    />
+                  )}
+                  {occasionConfig?.hasTogetherSince && (
+                    <InputField
+                      label="Together since (optional)"
+                      multiline={false}
+                      type="date"
+                      value={togetherSince}
+                      min={EARLIEST_TOGETHER_SINCE}
+                      max={todayIsoDate()}
+                      error={fieldErrors.togetherSince}
+                      onChange={(event) => {
+                        setTogetherSince(event.target.value);
+                        clearFieldError('togetherSince');
                       }}
                     />
                   )}

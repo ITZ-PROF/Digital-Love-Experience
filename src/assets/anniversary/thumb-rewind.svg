@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" fill="none">
+  <rect width="400" height="300" fill="#17110f"/>
+  <rect x="0" y="0" width="400" height="300" fill="#e8893a" opacity=".08"/>
+  <g fill="#2a201c"><rect x="120" y="0" width="160" height="300"/></g>
+  <g fill="#17110f">
+    <rect x="128" y="14" width="12" height="16" rx="2"/><rect x="128" y="54" width="12" height="16" rx="2"/><rect x="128" y="94" width="12" height="16" rx="2"/><rect x="128" y="134" width="12" height="16" rx="2"/><rect x="128" y="174" width="12" height="16" rx="2"/><rect x="128" y="214" width="12" height="16" rx="2"/><rect x="128" y="254" width="12" height="16" rx="2"/>
+    <rect x="260" y="14" width="12" height="16" rx="2"/><rect x="260" y="54" width="12" height="16" rx="2"/><rect x="260" y="94" width="12" height="16" rx="2"/><rect x="260" y="134" width="12" height="16" rx="2"/><rect x="260" y="174" width="12" height="16" rx="2"/><rect x="260" y="214" width="12" height="16" rx="2"/><rect x="260" y="254" width="12" height="16" rx="2"/>
+  </g>
+  <rect x="150" y="26" width="100" height="74" fill="#c98b5f"/>
+  <rect x="150" y="116" width="100" height="74" fill="#7f9bb0"/>
+  <rect x="150" y="206" width="100" height="74" fill="#d8a7a0"/>
+  <rect x="14" y="122" width="96" height="56" rx="8" fill="#0d0a09" stroke="#e8893a" stroke-width="2"/>
+  <text x="62" y="148" text-anchor="middle" fill="#f6d7a7" font-family="Georgia, serif" font-size="11" letter-spacing="2">DAY</text>
+  <text x="62" y="168" text-anchor="middle" fill="#ffb366" font-family="'Courier New', monospace" font-weight="700" font-size="18">1,938</text>
+  <path d="M316 140l-18 10 18 10zm22 0-18 10 18 10z" fill="#ffb366"/>
+  <text x="330" y="186" text-anchor="middle" fill="#f6d7a7" font-family="Georgia, serif" font-style="italic" font-size="16">Rewind</text>
+</svg>
