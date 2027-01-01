@@ -2,14 +2,23 @@ import { useEffect, useState } from 'react';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/** "2021-02-14" -> that day at local midnight; null for anything missing, invalid or in the future. */
+/**
+ * Local calendar dates differ by up to two days between the earliest and latest time zones, so a
+ * date the creator chose as "today" can still be ahead for the reader. It counts as Day 1.
+ */
+const TIME_ZONE_SLACK_DAYS = 2;
+
+/**
+ * "2021-02-14" -> that day at local midnight; null for anything missing or invalid, or further in
+ * the future than a time zone apart.
+ */
 export function parseTogetherSince(value: string | null | undefined, now: Date = new Date()): Date | null {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value ?? '');
   if (!match) return null;
   const [year, month, day] = [Number(match[1]), Number(match[2]) - 1, Number(match[3])];
   const date = new Date(year, month, day);
   if (date.getFullYear() !== year || date.getMonth() !== month || date.getDate() !== day) return null;
-  return date.getTime() > now.getTime() ? null : date;
+  return daysBetween(now, date) > TIME_ZONE_SLACK_DAYS ? null : date;
 }
 
 /** Whole calendar days from one date to another, ignoring clock changes. */

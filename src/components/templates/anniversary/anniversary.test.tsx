@@ -75,6 +75,11 @@ test('only a real, past date counts; the milestone stands in without one', () =>
   expect(parseTogetherSince('')).toBeNull();
   expect(parseTogetherSince('2021-02-30')).toBeNull();
   expect(parseTogetherSince('2999-01-01')).toBeNull();
+  // A creator ahead of the reader's time zone can pick the reader's tomorrow: it is still Day 1.
+  const tomorrow = parseTogetherSince('2027-01-02', new Date(2026, 11, 31, 21))!;
+  expect(tomorrow).not.toBeNull();
+  expect(getTogetherSpan(tomorrow, new Date(2026, 11, 31, 21))).toMatchObject({ years: 0, totalDays: 0, dayNumber: 1 });
+  expect(parseTogetherSince('2027-01-05', new Date(2026, 11, 31, 21))).toBeNull();
   expect(milestoneFromLabel('CELEBRATING FIVE YEARS')).toBe('Five years');
   expect(milestoneFromLabel('OUR LOVE STORY')).toBeNull();
 });
