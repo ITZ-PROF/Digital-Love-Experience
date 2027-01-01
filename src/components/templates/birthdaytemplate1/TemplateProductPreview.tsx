@@ -9,6 +9,7 @@ import friends from '../../../assets/sample-gallery/friends.jpg';
 import candles from '../../../assets/sample-gallery/candles.jpg';
 import cabin from '../../../assets/christmas/sample-cabin.svg';
 import cocoa from '../../../assets/christmas/sample-cocoa.svg';
+import { ANNIVERSARY_SAMPLE_DATA } from '../anniversary/anniversarySample';
 
 /** CC0 sample photos (see assets/sample-gallery/CREDITS.md) so the preview shows a real collage. */
 const SAMPLE_GALLERY = [
@@ -24,6 +25,12 @@ const CHRISTMAS_SAMPLE_GALLERY = [
   { url: cabin, alt: 'A snowy cabin under the moon' },
   { url: cocoa, alt: 'A mug of hot cocoa with marshmallows' },
 ];
+
+/** Each occasion's own sample photos; birthday's are the default. */
+const SAMPLE_GALLERIES: Record<string, { url: string; alt: string }[]> = {
+  christmas: CHRISTMAS_SAMPLE_GALLERY,
+  anniversary: ANNIVERSARY_SAMPLE_DATA.galleryImages ?? [],
+};
 
 interface TemplateProductPreviewProps {
   /** The template to show; defaults to the original birthday letter. */
@@ -52,7 +59,7 @@ export default function TemplateProductPreview({
       <Template
         className={`template-picker-full-preview ${className}`}
         data={{
-          galleryImages: occasion.toLowerCase() === 'christmas' ? CHRISTMAS_SAMPLE_GALLERY : SAMPLE_GALLERY,
+          galleryImages: SAMPLE_GALLERIES[occasion.toLowerCase()] ?? SAMPLE_GALLERY,
           // Match what a real experience shows: no quote author, and the real footer line.
           quoteAuthor: '',
           copyright: ['Made with love for Eleanor.'],

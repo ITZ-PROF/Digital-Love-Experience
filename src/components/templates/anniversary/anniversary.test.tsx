@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ANNIVERSARY_TEMPLATES } from './anniversaryTemplates';
 import {
   getTogetherSpan,
@@ -7,6 +8,7 @@ import {
   parseTogetherSince,
 } from './togetherTime';
 import BirthdayReveal from '../birthdaytemplate1/BirthdayReveal';
+import TemplateProductPreview from '../birthdaytemplate1/TemplateProductPreview';
 import { getOccasionConfig, ANNIVERSARY_TEMPLATE_KEYS } from '../../../occasions/occasionConfig';
 import { getOccasionTemplate } from '../../../occasions/occasionTemplates';
 import { toBirthdayTemplateData } from '../../../utils/experienceTemplateData';
@@ -208,4 +210,19 @@ test('Christmas keeps its own card title and snowflake seal', () => {
   const { container } = render(<BirthdayReveal occasion="christmas"><p>Experience</p></BirthdayReveal>);
   expect(container.querySelector('.reveal-envelope-card-title')).toHaveTextContent('Merry Christmas');
   expect(container.querySelector('.reveal-envelope-seal')).toHaveTextContent('❄');
+});
+
+test('the builder previews anniversary templates with anniversary photos, not birthday ones', () => {
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <TemplateProductPreview
+        template={template('anniversary-two-lines')}
+        className="experience-color-purple"
+        occasion="anniversary"
+        musicEnabled={false}
+      />
+    </QueryClientProvider>,
+  );
+  expect(screen.getByAltText(/two coffee cups on a café table/)).toBeInTheDocument();
+  expect(screen.queryByAltText(/birthday cake/i)).not.toBeInTheDocument();
 });
