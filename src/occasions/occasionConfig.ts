@@ -11,6 +11,12 @@ export const CHRISTMAS_TEMPLATE_KEYS = [
     'christmas-paper-winter',
 ] as const;
 
+export const ANNIVERSARY_TEMPLATE_KEYS = [
+    'anniversary-rewind',
+    'anniversary-stars',
+    'anniversary-two-lines',
+] as const;
+
 export interface OccasionConfig {
     id: string;
     /** Shown in the occasion dropdown and headings, e.g. "Christmas". */
@@ -22,6 +28,8 @@ export interface OccasionConfig {
     celebrationLabel: string;
     /** Whether the form asks for a milestone ("Thirty years"). */
     hasMilestone: boolean;
+    /** Whether the form asks when the couple got together (anniversaries). */
+    hasTogetherSince?: boolean;
 }
 
 export const OCCASION_CONFIGS: OccasionConfig[] = [
@@ -40,6 +48,15 @@ export const OCCASION_CONFIGS: OccasionConfig[] = [
         title: (name) => `Merry Christmas, ${name}!`,
         celebrationLabel: 'SEASON’S GREETINGS',
         hasMilestone: false,
+    },
+    {
+        id: 'anniversary',
+        label: 'Anniversary',
+        templateKeys: ANNIVERSARY_TEMPLATE_KEYS,
+        title: (name) => `Happy Anniversary, ${name}!`,
+        celebrationLabel: 'OUR LOVE STORY',
+        hasMilestone: true,
+        hasTogetherSince: true,
     },
 ];
 

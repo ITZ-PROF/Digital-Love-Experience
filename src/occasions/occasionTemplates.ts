@@ -1,10 +1,12 @@
 import { BIRTHDAY_TEMPLATES, BirthdayTemplateOption } from '../components/templates/birthdayTemplates';
 import { CHRISTMAS_TEMPLATES } from '../components/templates/christmas/christmasTemplates';
+import { ANNIVERSARY_TEMPLATES } from '../components/templates/anniversary/anniversaryTemplates';
 
 /** The templates for each occasion in occasionConfig.ts, in the order the builder shows them. */
 const TEMPLATES_BY_OCCASION: Record<string, BirthdayTemplateOption[]> = {
     birthday: BIRTHDAY_TEMPLATES,
     christmas: CHRISTMAS_TEMPLATES,
+    anniversary: ANNIVERSARY_TEMPLATES,
 };
 
 export function getOccasionTemplates(occasion: string | null | undefined): BirthdayTemplateOption[] {
