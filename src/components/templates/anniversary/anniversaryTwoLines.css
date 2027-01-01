@@ -1,0 +1,575 @@
+/* "Two Lines" anniversary template: ink on paper, two lines that cross and braid down the page.
+   Builds on the shared base in birthdayTemplate1.css (tokens, back button, tail) and restyles it.
+   Light theme: cream paper. Dark theme: the same drawing on dark paper.
+   The recipient's line is drawn in --birthday-red (the chosen colour); the sender's in ink blue. */
+
+.birthday-template-container.tl-lines {
+  --birthday-paper: #faf5ec;
+  --birthday-card: #fffdf8;
+  --birthday-rule: #e7dccb;
+  --birthday-soft: #f1e9dc;
+  --birthday-ink: #1f1a17;
+  --birthday-body: #4a423c;
+  --birthday-muted: #6e655e;
+  --birthday-footnote: #776d65;
+  --tl-you: var(--birthday-red);
+  --tl-me: #2f4f7f;
+  --tl-letter-paper: #fffdf8;
+  --tl-print: #ffffff;
+  --tl-tape: rgba(230, 210, 170, 0.75);
+  --tl-shadow: rgba(50, 35, 20, 0.2);
+  --tl-row: clamp(300px, 38vw, 420px);
+}
+
+.birthday-template-container.tl-lines.experience-theme-dark {
+  --birthday-paper: #14110f;
+  --birthday-card: #1f1b18;
+  --birthday-rule: #342d27;
+  --birthday-soft: #1a1613;
+  --birthday-ink: #f5eee4;
+  --birthday-body: #d6cdc2;
+  --birthday-muted: #b3a99e;
+  --birthday-footnote: #9e948a;
+  /* The chosen colour's light tint: the deep tones don't show on dark paper. */
+  --tl-you: var(--birthday-accent);
+  --tl-me: #93b4e6;
+  --tl-letter-paper: #1f1b18;
+  --tl-print: #f4efe8;
+  --tl-tape: rgba(200, 180, 140, 0.5);
+  --tl-shadow: rgba(0, 0, 0, 0.55);
+}
+
+/* ---------- The lines ---------- */
+
+.tl-lines .tl-line {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 3px;
+  vector-effect: non-scaling-stroke;
+}
+
+.tl-lines .tl-line.is-you {
+  stroke: var(--tl-you);
+}
+
+.tl-lines .tl-line.is-me {
+  stroke: var(--tl-me);
+}
+
+/* ---------- Hero ---------- */
+
+.tl-lines .tl-hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  align-items: center;
+  gap: clamp(28px, 5vw, 80px);
+  width: 100%;
+  min-height: min(100svh, 880px);
+  padding: clamp(110px, 11vw, 150px) clamp(20px, 7vw, 112px) clamp(72px, 9vw, 120px);
+  overflow: hidden;
+  background: var(--birthday-paper);
+}
+
+.tl-lines .tl-hero-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.tl-lines .tl-hero-lines {
+  animation: tl-reveal 2.4s ease-out 0.3s both;
+}
+
+.tl-lines .tl-name {
+  position: absolute;
+  top: 18px;
+  font-family: var(--font-handwritten);
+  font-size: clamp(22px, 2.4vw, 30px);
+  line-height: 1;
+  animation: tl-rise 0.8s ease 0.2s both;
+}
+
+.tl-lines .tl-name.is-you {
+  left: clamp(40px, 6vw, 88px);
+  color: var(--tl-you);
+}
+
+.tl-lines .tl-name.is-me {
+  right: clamp(40px, 6vw, 88px);
+  color: var(--tl-me);
+}
+
+.tl-lines .hero-back-button {
+  z-index: 3;
+  top: 72px;
+  left: clamp(20px, 7vw, 112px);
+}
+
+.tl-lines .tl-hero-copy {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.tl-lines .tl-eyebrow {
+  margin: 0 0 18px;
+  color: var(--tl-me);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  animation: tl-rise 0.8s ease both;
+}
+
+.tl-lines .tl-title {
+  margin: 0;
+  color: var(--birthday-ink);
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+}
+
+.tl-lines .tl-title-lead {
+  display: block;
+  font-size: clamp(30px, 4vw, 52px);
+  font-style: italic;
+  font-weight: 300;
+  animation: tl-rise 0.8s ease 0.1s both;
+}
+
+.tl-lines .tl-title-name {
+  display: block;
+  color: var(--tl-you);
+  font-size: clamp(54px, 8vw, 112px);
+  animation: tl-rise 0.8s ease 0.2s both;
+}
+
+.tl-lines .tl-byline {
+  margin: 18px 0 0;
+  color: var(--birthday-body);
+  font-size: 16px;
+  animation: tl-rise 0.8s ease 0.3s both;
+}
+
+.tl-lines .tl-byline strong {
+  color: var(--birthday-ink);
+  font-weight: 600;
+}
+
+.tl-lines .tl-print {
+  position: relative;
+  z-index: 1;
+  justify-self: center;
+  width: min(100%, 420px);
+  margin: 0;
+  padding: 14px 14px 46px;
+  background: var(--tl-print);
+  box-shadow: 0 26px 50px var(--tl-shadow);
+  transform: rotate(-3deg);
+  animation: tl-rise 1s ease 0.3s both;
+}
+
+.tl-lines .tl-print img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+
+.tl-lines .tl-tape {
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  width: 110px;
+  height: 30px;
+  margin-left: -55px;
+  background: var(--tl-tape);
+  transform: rotate(4deg);
+}
+
+/* ---------- The path ---------- */
+
+.tl-lines .tl-path {
+  position: relative;
+  width: 100%;
+  padding: clamp(56px, 7vw, 96px) clamp(20px, 7vw, 112px) 0;
+  background: var(--birthday-paper);
+}
+
+.tl-lines .tl-path-head {
+  margin-bottom: clamp(24px, 4vw, 48px);
+  text-align: center;
+}
+
+.tl-lines .tl-kicker {
+  margin: 0 0 10px;
+  color: var(--tl-me);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+
+.tl-lines .tl-section-title {
+  margin: 0;
+  color: var(--birthday-ink);
+  font-family: var(--font-display);
+  font-size: clamp(30px, 4.2vw, 54px);
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.tl-lines .tl-braid {
+  position: relative;
+  width: min(100%, 980px);
+  margin: 0 auto;
+}
+
+/* Stretched over every row; the lines cross in the middle of each one. */
+.tl-lines .tl-braid-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.tl-lines .tl-knots {
+  position: relative;
+  display: grid;
+  grid-auto-rows: var(--tl-row);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tl-lines .tl-knot {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+}
+
+/* Where the lines cross: a small ring drawn over them. */
+.tl-lines .tl-cross {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 50%;
+  width: 16px;
+  height: 16px;
+  margin: -8px 0 0 -8px;
+  border: 2px solid var(--birthday-ink);
+  border-radius: 50%;
+  background: var(--birthday-paper);
+}
+
+.tl-lines .tl-knot > :not(.tl-cross) {
+  max-width: min(100%, 340px);
+}
+
+.tl-lines .tl-knot.is-left > :not(.tl-cross) {
+  grid-column: 1;
+  justify-self: end;
+  margin-right: clamp(36px, 8vw, 110px);
+}
+
+.tl-lines .tl-knot.is-right > :not(.tl-cross) {
+  grid-column: 2;
+  justify-self: start;
+  margin-left: clamp(36px, 8vw, 110px);
+}
+
+.tl-lines .tl-photo {
+  width: 100%;
+  margin: 0;
+  padding: 10px 10px 30px;
+  background: var(--tl-print);
+  box-shadow: 0 18px 40px var(--tl-shadow);
+}
+
+.tl-lines .tl-knot.is-left .tl-photo {
+  transform: rotate(-3deg);
+}
+
+.tl-lines .tl-knot.is-right .tl-photo {
+  transform: rotate(3deg);
+}
+
+.tl-lines .tl-photo img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.tl-lines .tl-knot-card {
+  text-align: left;
+}
+
+.tl-lines .tl-knot.is-left .tl-knot-card {
+  text-align: right;
+}
+
+.tl-lines .tl-knot-kicker {
+  margin: 0 0 8px;
+  color: var(--tl-you);
+  font-family: var(--font-handwritten);
+  font-size: clamp(22px, 2.4vw, 28px);
+  line-height: 1.1;
+}
+
+.tl-lines .tl-knot-date {
+  margin: 0;
+  color: var(--birthday-ink);
+  font-family: var(--font-display);
+  font-size: clamp(24px, 3vw, 38px);
+  font-style: italic;
+  line-height: 1.15;
+}
+
+.tl-lines .tl-knot-note {
+  color: var(--birthday-muted);
+  font-size: 0.6em;
+}
+
+.tl-lines.has-scroll-reveals .tl-path-head,
+.tl-lines.has-scroll-reveals .tl-knot > :not(.tl-cross) {
+  transition: opacity 0.8s ease, translate 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.tl-lines.has-scroll-reveals .tl-path-head:not(.is-visible) {
+  opacity: 0;
+  translate: 0 24px;
+}
+
+.tl-lines.has-scroll-reveals .tl-knot.is-left:not(.is-visible) > :not(.tl-cross) {
+  opacity: 0;
+  translate: -30px 0;
+}
+
+.tl-lines.has-scroll-reveals .tl-knot.is-right:not(.is-visible) > :not(.tl-cross) {
+  opacity: 0;
+  translate: 30px 0;
+}
+
+/* ---------- The knot and the letter ---------- */
+
+.tl-lines .tl-letter-section {
+  width: 100%;
+  padding: 0 clamp(20px, 7vw, 112px) clamp(48px, 6vw, 80px);
+  background: var(--birthday-paper);
+  text-align: center;
+}
+
+.tl-lines .tl-knot-tie {
+  display: block;
+  width: 150px;
+  height: auto;
+  margin: 0 auto 18px;
+  overflow: visible;
+}
+
+/* The knot keeps its proportions, so it can be drawn in with a dash. */
+.tl-lines .tl-knot-tie .tl-line {
+  stroke-dasharray: 1;
+  stroke-width: 3;
+  vector-effect: none;
+}
+
+.tl-lines.has-scroll-reveals .tl-knot-tie .tl-line {
+  stroke-dashoffset: 1;
+}
+
+.tl-lines.has-scroll-reveals .tl-knot-tie.is-visible .tl-line {
+  animation: tl-draw 1.6s ease-out both;
+}
+
+.tl-lines .tl-letter {
+  position: relative;
+  width: min(100%, 700px);
+  margin: 0 auto;
+  padding: clamp(32px, 5vw, 56px) clamp(24px, 5vw, 64px);
+  border-radius: 4px;
+  background: var(--tl-letter-paper);
+  /* Two hand-drawn borders, one in each line's colour. */
+  box-shadow:
+    0 0 0 2px var(--tl-you),
+    0 0 0 8px var(--tl-letter-paper),
+    0 0 0 10px var(--tl-me),
+    0 30px 60px var(--tl-shadow);
+  color: var(--birthday-body);
+  text-align: left;
+}
+
+.tl-lines .tl-letter-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 24px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--birthday-rule);
+  color: var(--birthday-muted);
+  font-size: 13px;
+  letter-spacing: 0.06em;
+}
+
+.tl-lines .tl-letter-names {
+  color: var(--birthday-muted);
+  font-family: var(--font-handwritten);
+  font-size: 24px;
+  letter-spacing: 0;
+}
+
+.tl-lines .tl-letter-names .is-you {
+  color: var(--tl-you);
+}
+
+.tl-lines .tl-letter-names .is-me {
+  color: var(--tl-me);
+}
+
+.tl-lines .tl-greeting {
+  margin: 0 0 16px;
+  color: var(--birthday-ink);
+  font-family: var(--font-handwritten);
+  font-size: clamp(28px, 3vw, 36px);
+  line-height: 1.2;
+}
+
+.tl-lines .tl-paragraph {
+  margin: 0 0 16px;
+  font-size: 17px;
+  line-height: 1.75;
+}
+
+.tl-lines .tl-signoff {
+  display: flex;
+  flex-direction: column;
+  margin: 28px 0 0;
+  font-size: 16px;
+}
+
+.tl-lines .tl-signoff strong {
+  color: var(--tl-me);
+  font-family: var(--font-handwritten);
+  font-size: 34px;
+  font-weight: 600;
+}
+
+.tl-lines.has-scroll-reveals .tl-letter {
+  transition: opacity 0.9s ease, translate 0.9s ease;
+}
+
+.tl-lines.has-scroll-reveals .tl-letter:not(.is-visible) {
+  opacity: 0;
+  translate: 0 30px;
+}
+
+/* ---------- Shared tail, restyled ---------- */
+
+.birthday-template-container.tl-lines .quote-index {
+  background: var(--tl-me);
+}
+
+.birthday-template-container.tl-lines .quote-section blockquote > p {
+  color: var(--birthday-ink);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 300;
+}
+
+.birthday-template-container.tl-lines .quote-attribution span {
+  background: var(--tl-you);
+}
+
+.birthday-template-container.tl-lines .footer-kicker {
+  color: var(--tl-me);
+}
+
+.birthday-template-container.tl-lines .btn-primary:hover {
+  background: color-mix(in srgb, var(--birthday-red) 80%, #000);
+}
+
+/* ---------- Small screens ---------- */
+
+@media (max-width: 760px) {
+  .tl-lines .tl-hero {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+    padding-top: 120px;
+    text-align: center;
+  }
+
+  .tl-lines .hero-back-button {
+    top: 64px;
+  }
+
+  .tl-lines .tl-hero-copy {
+    align-items: center;
+  }
+
+  .tl-lines .tl-print {
+    grid-row: 1;
+    width: min(64vw, 280px);
+  }
+
+  .birthday-template-container.tl-lines {
+    --tl-row: clamp(220px, 62vw, 300px);
+  }
+
+  /* The braid keeps to the middle half, so its swings pass beside the words and photos, not through them. */
+  .tl-lines .tl-braid-lines {
+    left: 25%;
+    right: 25%;
+    width: 50%;
+  }
+
+  .tl-lines .tl-knot.is-left > :not(.tl-cross) {
+    margin-right: 32px;
+  }
+
+  .tl-lines .tl-knot.is-right > :not(.tl-cross) {
+    margin-left: 32px;
+  }
+
+  .tl-lines .tl-knot-date {
+    font-size: 20px;
+  }
+}
+
+/* ---------- Motion ---------- */
+
+@keyframes tl-rise {
+  from { opacity: 0; transform: translateY(16px); }
+}
+
+@keyframes tl-reveal {
+  from { clip-path: inset(0 0 100% 0); }
+}
+
+@keyframes tl-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tl-lines .tl-hero-lines,
+  .tl-lines .tl-name,
+  .tl-lines .tl-eyebrow,
+  .tl-lines .tl-title-lead,
+  .tl-lines .tl-title-name,
+  .tl-lines .tl-byline,
+  .tl-lines .tl-print,
+  .tl-lines.has-scroll-reveals .tl-knot-tie.is-visible .tl-line {
+    animation: none;
+  }
+}
