@@ -53,14 +53,17 @@ async function proxyToBackend(request, env) {
     return response;
 }
 
-// ---------- Personalised link previews for shared birthday experiences ----------
+// ---------- Personalised link previews for shared experiences ----------
 // Link unfurlers (WhatsApp, iMessage, Slack...) don't run JavaScript, so /share/:token pages get
-// their og:/twitter: tags rewritten here with the recipient's name and the "Make A Wish" image.
+// their og:/twitter: tags rewritten here with the recipient's name and the occasion's own image.
 
 const SHARE_PATH = /^\/share\/([A-Za-z0-9_-]{1,200})\/?$/;
 const SHARE_LOOKUP_TIMEOUT_MS = 2500;
 const SHARE_LOOKUP_CACHE_SECONDS = 600;
-/** Link-preview wording (and image, if the occasion has one) for each occasion. */
+/**
+ * Link-preview wording (and image, if the occasion has one) for each occasion. An occasion without
+ * its own description says "Tap to open your present".
+ */
 const SHARE_PREVIEWS = {
     birthday: {
         title: (recipient) => `A birthday surprise for ${recipient} 🎁`,
@@ -72,6 +75,9 @@ const SHARE_PREVIEWS = {
     },
     anniversary: {
         title: (recipient) => `An anniversary surprise for ${recipient} 💞`,
+        description: (sender) => `${sender} wrote you an anniversary letter. Tap to open it.`,
+        image: '/og-anniversary.png?v=1',
+        imageAlt: 'Happy Anniversary: a sealed letter with a heart seal, waiting to be opened',
     },
 };
 
@@ -127,7 +133,9 @@ async function serveSharePage(request, env, ctx, token) {
     const recipient = String(experience.recipientName || '').trim().slice(0, 80) || 'someone special';
     const sender = String(experience.creatorName || '').trim().slice(0, 80);
     const title = preview.title(recipient);
-    const description = `${sender || 'Someone'} made something special for you. Tap to open your present.`;
+    const description = preview.description
+        ? preview.description(sender || 'Someone')
+        : `${sender || 'Someone'} made something special for you. Tap to open your present.`;
     const pageUrl = `${url.origin}${url.pathname}`;
 
     let rewriter = new HTMLRewriter()
