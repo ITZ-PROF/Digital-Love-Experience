@@ -5,7 +5,13 @@ import logo from '../../assets/logo_variant_2.svg'
 import { useLocation, useNavigate } from 'react-router-dom';
 import LoadingPage from '../../components/loadingpage/loader';
 import { Experience } from '../../services/experience.service';
-import { useSaveExperienceDraft, useStartExperiencePayment } from '../../hooks/use-experiences';
+import {
+  EditedPhoto,
+  useExperience,
+  useSaveExperienceDraft,
+  useStartExperiencePayment,
+  useUpdateExperience,
+} from '../../hooks/use-experiences';
 import { getApiErrorMessage, isAlreadyPaidError } from '../../utils/apiError';
 import { useAuth } from '../../stores/authstore';
 import { toBirthdayTemplateData } from '../../utils/experienceTemplateData';
@@ -13,7 +19,8 @@ import { GREETING_PRESETS, SIGNOFF_PRESETS } from '../../utils/letterPresets';
 import LetterLinePicker from './LetterLinePicker';
 import TemplateProductPreview from '../../components/templates/birthdaytemplate1/TemplateProductPreview';
 import { getOccasionTrack, toMusicKey } from '../../utils/occasionMusic';
-import GalleryPicker, { GalleryPhoto } from './GalleryPicker';
+import GalleryPicker, { GalleryPhoto, releaseGalleryPhoto } from './GalleryPicker';
+import '../dashboard/dashboard.css';
 import TemplateCard from './TemplateCard';
 import TemplateGallery from './TemplateGallery';
 import { BirthdayTemplateData } from '../../components/templates/birthdaytemplate1/BirthdayTemplate1';
@@ -105,6 +112,19 @@ interface PersistedFormDraft {
 /** Identifies a chosen photo without its contents (Files can't be stored). */
 const describePhoto = (file: File | null) => (file ? `${file.name}:${file.size}:${file.lastModified}` : '');
 
+/** The saved "Our moments" photos of an experience being edited, with their view links. */
+const toSavedGalleryPhotos = (experience?: Experience): GalleryPhoto[] => (
+  (experience?.galleryImagePaths ?? []).map((storedPath, index) => ({
+    id: `saved-${index}`,
+    storedPath,
+    previewUrl: experience?.galleryImageUrls?.[index] ?? '',
+  }))
+);
+
+const toEditedPhoto = (photo: GalleryPhoto): EditedPhoto => (
+  photo.file ? { file: photo.file } : { storedPath: photo.storedPath }
+);
+
 const getFormDraftStorageKey = (creatorId: string) => `dle.experienceFormDraft.${creatorId}`;
 
 function readFormDraft(creatorId: string): PersistedFormDraft | null {
@@ -166,48 +186,132 @@ function readFormDraft(creatorId: string): PersistedFormDraft | null {
   }
 }
 
+/**
+ * The builder. `/form?edit=<id>` opens one of the creator's experiences in it instead of a new one.
+ * The id is kept while the templates page (/form/templates, which drops the query) is open.
+ */
 export default function Form() {
   const location = useLocation();
   const isTemplateGallery = (location.pathname ?? '').replace(/\/+$/, '') === TEMPLATE_GALLERY_PATH;
+  const editParam = new URLSearchParams(location.search).get('edit') ?? '';
+  const [editId, setEditId] = useState(editParam);
+  if (!isTemplateGallery && editParam !== editId) setEditId(editParam);
+
+  // A fresh builder for each experience opened, and for a new one.
+  return editId ? <EditExperienceForm key={editId} id={editId} /> : <ExperienceForm key="new" />;
+}
+
+function EditExperienceForm({ id }: { id: string }) {
+  const navigate = useNavigate();
+  const { data: experience, isPending, error, refetch } = useExperience(id);
+  // Filled in once: refreshing the experience after a save must not reset what is on screen.
+  const [loaded, setLoaded] = useState<Experience | null>(null);
+  if (!loaded && experience && experience.status !== 'EXPIRED') setLoaded(experience);
+
+  if (loaded) return <ExperienceForm editExperience={loaded} />;
+  if (isPending) return <LoadingPage />;
+
+  if (experience?.status === 'EXPIRED') {
+    return (
+      <main className="dashboard-page">
+        <section className="dashboard-preview-error" role="status">
+          <h1>This experience has expired</h1>
+          <p>Expired experiences can no longer be edited.</p>
+          <button type="button" className="dashboard-preview-back" onClick={() => navigate('/dashboard')}>
+            Back to your experiences
+          </button>
+        </section>
+      </main>
+    );
+  }
+
+  return (
+    <main className="dashboard-page">
+      <section className="dashboard-preview-error" role="alert">
+        <h1>We could not open this experience for editing</h1>
+        <p>
+          {error
+            ? getApiErrorMessage(error, 'We could not load this experience. Please try again.')
+            : 'This experience could not be found.'}
+        </p>
+        <div className="dashboard-preview-actions">
+          <button type="button" className="dashboard-create button-primary" onClick={() => refetch()}>
+            Try again
+          </button>
+          <button type="button" className="dashboard-preview-back" onClick={() => navigate('/dashboard')}>
+            Back to your experiences
+          </button>
+        </div>
+      </section>
+    </main>
+  );
+}
+
+function ExperienceForm({ editExperience }: { editExperience?: Experience }) {
+  const location = useLocation();
+  const isTemplateGallery = (location.pathname ?? '').replace(/\/+$/, '') === TEMPLATE_GALLERY_PATH;
   const paymentReturn = (location.state as PaymentReturnLocationState | null)?.paymentReturn;
+  // Editing an experience, or back from checkout: the builder starts from that experience.
+  const initial = editExperience ?? paymentReturn?.experience;
+  const isEditing = Boolean(editExperience);
+  // Once published, the payment step is done and the recipient's name and occasion are locked.
+  const isEditingPublished = editExperience?.status === 'ACTIVE';
+  const steps = isEditingPublished ? STEPS.slice(0, 3) : STEPS;
+  // Paid for at least once (live, or being paid for again): the recipient and occasion stay as they were.
+  const isLocked = isEditingPublished || Boolean(editExperience?.activatedAt);
+  const lockedNotice = isLocked && (
+    <div className="payment-notice" role="status">
+      <strong>{isEditingPublished ? 'Editing a published experience' : 'This experience was paid for before'}</strong>
+      <p>
+        {isEditingPublished && 'Changes go live on the same link when you save. '}
+        The recipient's name and occasion can't be changed.
+      </p>
+    </div>
+  );
   const creatorId = useAuth((state) => state.user?.id);
-  const [restoredDraft] = useState(() => creatorId && !paymentReturn ? readFormDraft(creatorId) : null);
+  const [restoredDraft] = useState(() => creatorId && !initial ? readFormDraft(creatorId) : null);
   const [activeStep, setActiveStep] = useState<number>(paymentReturn ? 4 : restoredDraft?.activeStep ?? 1);
-  const [creatorName, setCreatorName] = useState(paymentReturn?.experience.creatorName ?? restoredDraft?.creatorName ?? '');
-  const [paymentProvider, setPaymentProvider] = useState(paymentReturn?.experience.paymentProvider ?? restoredDraft?.paymentProvider ?? '');
-  const [occasion, setOccasion] = useState<string>(paymentReturn?.experience.occasion ?? restoredDraft?.occasion ?? '');
-  const [milestone, setMilestone] = useState(paymentReturn?.experience.milestone ?? restoredDraft?.milestone ?? '');
+  const [creatorName, setCreatorName] = useState(initial?.creatorName ?? restoredDraft?.creatorName ?? '');
+  const [paymentProvider, setPaymentProvider] = useState(initial?.paymentProvider ?? restoredDraft?.paymentProvider ?? '');
+  const [occasion, setOccasion] = useState<string>(initial?.occasion ?? restoredDraft?.occasion ?? '');
+  const [milestone, setMilestone] = useState(initial?.milestone ?? restoredDraft?.milestone ?? '');
   const [togetherSince, setTogetherSince] = useState(
-    paymentReturn?.experience.togetherSince?.slice(0, 10) ?? restoredDraft?.togetherSince ?? ''
+    initial?.togetherSince?.slice(0, 10) ?? restoredDraft?.togetherSince ?? ''
   );
-  const [recipientName, setRecipientName] = useState(paymentReturn?.experience.recipientName ?? restoredDraft?.recipientName ?? '');
-  const [recipientWhatsapp, setRecipientWhatsapp] = useState(paymentReturn?.experience.recipientRelationship ?? restoredDraft?.recipientRelationship ?? '');
-  const [heartfeltMessage, setHeartfeltMessage] = useState(paymentReturn?.experience.heartfeltMessage ?? restoredDraft?.heartfeltMessage ?? '');
-  const [letterGreeting, setLetterGreeting] = useState(paymentReturn?.experience.letterGreeting ?? restoredDraft?.letterGreeting ?? '');
-  const [letterSignoff, setLetterSignoff] = useState(paymentReturn?.experience.letterSignoff ?? restoredDraft?.letterSignoff ?? '');
+  const [recipientName, setRecipientName] = useState(initial?.recipientName ?? restoredDraft?.recipientName ?? '');
+  const [recipientWhatsapp, setRecipientWhatsapp] = useState(initial?.recipientRelationship ?? restoredDraft?.recipientRelationship ?? '');
+  const [heartfeltMessage, setHeartfeltMessage] = useState(initial?.heartfeltMessage ?? restoredDraft?.heartfeltMessage ?? '');
+  const [letterGreeting, setLetterGreeting] = useState(initial?.letterGreeting ?? restoredDraft?.letterGreeting ?? '');
+  const [letterSignoff, setLetterSignoff] = useState(initial?.letterSignoff ?? restoredDraft?.letterSignoff ?? '');
   const [addMusic, setAddMusic] = useState(
-    paymentReturn ? Boolean(paymentReturn.experience.musicKey) : restoredDraft?.addMusic ?? true
+    initial ? Boolean(initial.musicKey) : restoredDraft?.addMusic ?? true
   );
-  const [songLink, setSongLink] = useState(paymentReturn?.experience.quoteText ?? restoredDraft?.quoteText ?? '');
-  const [templateKey, setTemplateKey] = useState(paymentReturn?.experience.templateKey ?? restoredDraft?.templateKey ?? '');
+  const [songLink, setSongLink] = useState(initial?.quoteText ?? restoredDraft?.quoteText ?? '');
+  const [templateKey, setTemplateKey] = useState(initial?.templateKey ?? restoredDraft?.templateKey ?? '');
   const [templateBeingPreviewed, setTemplateBeingPreviewed] = useState('');
-  const [selectedColor, setSelectedColor] = useState(paymentReturn?.experience.selectedColor ?? restoredDraft?.selectedColor ?? 'purple');
-  const [themeMode, setThemeMode] = useState(paymentReturn?.experience.themeMode ?? restoredDraft?.themeMode ?? 'dark');
+  const [selectedColor, setSelectedColor] = useState(initial?.selectedColor ?? restoredDraft?.selectedColor ?? 'purple');
+  const [themeMode, setThemeMode] = useState(initial?.themeMode ?? restoredDraft?.themeMode ?? 'dark');
   const [heroImageFile, setHeroImageFile] = useState<File | null>(null);
-  const [galleryPhotos, setGalleryPhotos] = useState<GalleryPhoto[]>([]);
+  // The saved top photo of an experience being edited, kept until it is removed or replaced.
+  const [savedHeroImagePath, setSavedHeroImagePath] = useState(editExperience?.heroImagePath ?? '');
+  const [galleryPhotos, setGalleryPhotos] = useState<GalleryPhoto[]>(() => toSavedGalleryPhotos(editExperience));
   const galleryPhotosRef = useRef<GalleryPhoto[]>([]);
   galleryPhotosRef.current = galleryPhotos;
-  const [heroImagePreviewUrl, setHeroImagePreviewUrl] = useState(paymentReturn?.experience.heroImageUrl ?? '');
+  const [heroImagePreviewUrl, setHeroImagePreviewUrl] = useState(initial?.heroImageUrl ?? '');
   const [fieldErrors, setFieldErrors] = useState<ExperienceFormErrors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showTemplatePreview, setShowTemplatePreview] = useState(false);
   const [showExperiencePreview, setShowExperiencePreview] = useState(false);
   const [showSuccessModal, setShowSuccessModal] = useState(Boolean(paymentReturn));
   const [isPaymentComplete, setIsPaymentComplete] = useState(Boolean(paymentReturn));
-  const [shareUrl, setShareUrl] = useState(paymentReturn?.shareUrl ?? '');
-  const [shareToken, setShareToken] = useState(paymentReturn?.experience.shareToken ?? '');
+  const [shareUrl, setShareUrl] = useState(paymentReturn?.shareUrl ?? (
+    isEditingPublished && editExperience?.shareToken
+      ? `${window.location.origin}/share/${encodeURIComponent(editExperience.shareToken)}`
+      : ''
+  ));
+  const [shareToken, setShareToken] = useState(initial?.shareToken ?? '');
   const [previewUrl, setPreviewUrl] = useState('');
-  const [savedExperienceId, setSavedExperienceId] = useState(paymentReturn?.experience.id ?? restoredDraft?.savedExperienceId ?? '');
+  const [savedExperienceId, setSavedExperienceId] = useState(initial?.id ?? restoredDraft?.savedExperienceId ?? '');
   const [savedDraftSignature, setSavedDraftSignature] = useState(restoredDraft?.savedDraftSignature ?? '');
   const [linkCopied, setLinkCopied] = useState(false);
   const [copyError, setCopyError] = useState('');
@@ -220,6 +324,7 @@ export default function Form() {
   const experiencePreviewRef = useRef<HTMLDialogElement>(null);
   const heroImageInputRef = useRef<HTMLInputElement>(null);
   const { mutateAsync: saveExperienceDraft } = useSaveExperienceDraft();
+  const { mutateAsync: updateExperience } = useUpdateExperience();
   const { mutateAsync: startExperiencePayment } = useStartExperiencePayment();
   const formValues: ExperienceFormValues = {
     creatorName,
@@ -237,8 +342,10 @@ export default function Form() {
     selectedColor,
     themeMode,
     heroImageFile,
-    galleryImageFiles: galleryPhotos.map((photo) => photo.file),
+    galleryImageFiles: galleryPhotos.flatMap((photo) => (photo.file ? [photo.file] : [])),
   };
+  // After checkout, or after saving changes to a published experience, the link is live.
+  const showsLiveLink = isPaymentComplete || isEditingPublished;
   const occasionConfig = getOccasionConfig(occasion);
   const availableTemplates = getOccasionTemplates(occasion);
   const inlineTemplates = getInlineTemplates(availableTemplates, templateKey);
@@ -252,7 +359,8 @@ export default function Form() {
   ).component;
 
   useEffect(() => {
-    if (!creatorId) return;
+    // The device keeps one new experience in progress; editing a saved one leaves it alone.
+    if (!creatorId || isEditing) return;
 
     const storageKey = getFormDraftStorageKey(creatorId);
     try {
@@ -293,6 +401,7 @@ export default function Form() {
     creatorId,
     creatorName,
     heartfeltMessage,
+    isEditing,
     letterGreeting,
     letterSignoff,
     milestone,
@@ -313,11 +422,12 @@ export default function Form() {
 
   // Free the gallery thumbnails' object URLs when leaving the form.
   useEffect(() => () => {
-    galleryPhotosRef.current.forEach((photo) => URL.revokeObjectURL(photo.previewUrl));
+    galleryPhotosRef.current.forEach(releaseGalleryPhoto);
   }, []);
 
   useEffect(() => {
-    if (!heroImagePreviewUrl) return;
+    // Only a photo picked here has an object URL to free; a saved photo's is a view link.
+    if (!heroImagePreviewUrl.startsWith('blob:')) return;
     return () => URL.revokeObjectURL(heroImagePreviewUrl);
   }, [heroImagePreviewUrl]);
 
@@ -386,7 +496,8 @@ export default function Form() {
   /**
    * Saves the experience as it is now and returns its ID. The last saved experience is reused
    * only while nothing has changed since; otherwise (or with `forceNew`) a new one is saved, so
-   * checkout always charges for exactly what the creator sees.
+   * checkout always charges for exactly what the creator sees. An experience being edited is
+   * updated in place instead.
    */
   const ensureDraftSaved = async ({ forceNew = false } = {}) => {
     const draft = {
@@ -406,13 +517,27 @@ export default function Form() {
       themeMode,
       paymentProvider,
     };
-    const galleryImageFiles = galleryPhotos.map((photo) => photo.file);
     const signature = JSON.stringify({
       draft,
-      photos: [heroImageFile, ...galleryImageFiles].map(describePhoto),
+      photos: [
+        heroImageFile ? describePhoto(heroImageFile) : savedHeroImagePath,
+        ...galleryPhotos.map((photo) => (photo.file ? describePhoto(photo.file) : photo.storedPath)),
+      ],
     });
     if (!forceNew && savedExperienceId && savedDraftSignature === signature) return savedExperienceId;
 
+    if (editExperience) {
+      const experience = await updateExperience({
+        id: editExperience.id,
+        draft,
+        heroImage: heroImageFile ? { file: heroImageFile } : savedHeroImagePath ? { storedPath: savedHeroImagePath } : null,
+        galleryImages: galleryPhotos.map(toEditedPhoto),
+      });
+      setSavedDraftSignature(signature);
+      return experience.id;
+    }
+
+    const galleryImageFiles = galleryPhotos.flatMap((photo) => (photo.file ? [photo.file] : []));
     const experience = await saveExperienceDraft({ draft, heroImageFile, galleryImageFiles });
     setSavedExperienceId(experience.id);
     setSavedDraftSignature(signature);
@@ -420,7 +545,7 @@ export default function Form() {
   };
 
   const handleNext = () => {
-    if (activeStep < STEPS.length && validateSteps([activeStep])) {
+    if (activeStep < steps.length && validateSteps([activeStep])) {
       setActiveStep((prev) => prev + 1);
     }
   };
@@ -448,7 +573,7 @@ export default function Form() {
       createdAt: new Date().toISOString(),
     });
     // Without a photo the template shows its own artwork, so keep that artwork's description.
-    if (heroImageFile) {
+    if (heroImageFile || savedHeroImagePath) {
       data.heroImageAlt = `${occasionLabel || 'Celebration'} photo for ${recipientName}`;
     } else {
       delete data.heroImageAlt;
@@ -489,7 +614,7 @@ export default function Form() {
 
         setActiveStep((prev) => prev - 1)
     }else{
-        navigate('/')
+        navigate(isEditing ? '/dashboard' : '/')
     }
   };
 
@@ -533,7 +658,8 @@ export default function Form() {
       } catch (error) {
         // The remembered experience was already paid for (e.g. checkout finished in another tab
         // or the return from Paystack never reached this page). Save these details as a new one.
-        if (!isAlreadyPaidError(error)) throw error;
+        // An experience being edited shares its saved photos, so it is never copied.
+        if (!isAlreadyPaidError(error) || isEditing) throw error;
         await startExperiencePayment(await ensureDraftSaved({ forceNew: true }));
       }
     } catch (error) {
@@ -546,9 +672,32 @@ export default function Form() {
     }
   };
 
+  /** Published experiences: saves the changes, which go live on the same link. */
+  const handleSaveChanges = async () => {
+    if (isSubmitting) return;
+    if (!validateSteps([1, 2, 3])) {
+      setShowExperiencePreview(false);
+      return;
+    }
+
+    setShowExperiencePreview(false);
+    setSubmitError('');
+    setCopyError('');
+    setLinkCopied(false);
+    setIsSubmitting(true);
+    try {
+      await ensureDraftSaved();
+      setShowSuccessModal(true);
+    } catch (error) {
+      setSubmitError(getApiErrorMessage(error, 'We could not save your changes. Please try again.'));
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   const handleCopyLink = async () => {
     try {
-      await navigator.clipboard.writeText(isPaymentComplete ? shareUrl : previewUrl);
+      await navigator.clipboard.writeText(showsLiveLink ? shareUrl : previewUrl);
       setLinkCopied(true);
       setCopyError('');
     } catch (error) {
@@ -559,6 +708,11 @@ export default function Form() {
   };
 
   const handleCreateAnother = () => {
+    // Leaves the experience being edited for a new, empty builder.
+    if (isEditing) {
+      navigate('/form');
+      return;
+    }
     setShowSuccessModal(false);
     setIsPaymentComplete(false);
     setShareUrl('');
@@ -581,7 +735,7 @@ export default function Form() {
     setThemeMode('dark');
     setHeroImageFile(null);
     setHeroImagePreviewUrl('');
-    galleryPhotos.forEach((photo) => URL.revokeObjectURL(photo.previewUrl));
+    galleryPhotos.forEach(releaseGalleryPhoto);
     setGalleryPhotos([]);
     setFieldErrors({});
     setSavedExperienceId('');
@@ -645,7 +799,7 @@ export default function Form() {
           </div>
 
           <nav className="steps-list" aria-label="Progress tracker">
-            {STEPS.map((step) => {
+            {steps.map((step) => {
               const isActive = step.id === activeStep;
               const isCompleted = step.id < activeStep;
               
@@ -679,7 +833,9 @@ export default function Form() {
             <header className="workspace-header-heading">
               <div className="workspace-header-tools">
                 <p className={`form-persistence-status ${persistenceError ? 'is-error' : ''}`} role={persistenceError ? 'alert' : 'status'}>
-                  {persistenceError || 'Your progress saves automatically'}
+                  {persistenceError || (isEditingPublished
+                    ? 'Editing your published experience'
+                    : isEditing ? 'Editing your saved draft' : 'Your progress saves automatically')}
                 </p>
                 <nav className="form-quick-navigation" aria-label="Form navigation">
                   <button type="button" aria-label="Go to home page" onClick={() => navigate('/')}>
@@ -697,12 +853,13 @@ export default function Form() {
                 </nav>
               </div>
               <h1>Everything You Need for Any Special Moment</h1>
-              <h2>{STEPS[activeStep - 1].title}</h2>
+              <h2>{steps[activeStep - 1].title}</h2>
             </header>
 
             <section className="workspace-form-body-panel">
               {activeStep === 1 && (
                 <div className="step-form-fade-in">
+                  {lockedNotice}
                   <InputField
                     label="Full Name"
                     multiline={false}
@@ -717,11 +874,12 @@ export default function Form() {
                   />
                   
                   {/* Select Occasion Input Field Dropdown */}
-                  <div className="dropdown-select-container">
+                  <div className={`dropdown-select-container ${isLocked ? 'is-disabled' : ''}`}>
                     <select 
                       className={`custom-select-element ${occasion ? 'has-value' : ''}`}
                       value={occasion}
                       required
+                      disabled={isLocked}
                       aria-invalid={Boolean(fieldErrors.occasion)}
                       aria-describedby={fieldErrors.occasion ? 'occasion-error' : undefined}
                       onChange={(event) => {
@@ -749,11 +907,13 @@ export default function Form() {
 
               {activeStep === 2 && (
                 <div className="step-form-fade-in form-fields-stack">
+                  {lockedNotice}
                   <InputField
                     label="Recipient Full Name"
                     multiline={false}
                     value={recipientName}
                     required
+                    disabled={isLocked}
                     maxLength={120}
                     error={fieldErrors.recipientName}
                     onChange={(event) => {
@@ -867,6 +1027,7 @@ export default function Form() {
                         }
 
                         setHeroImageFile(file);
+                        setSavedHeroImagePath('');
                         setHeroImagePreviewUrl(URL.createObjectURL(file));
                         clearFieldError('heroImageFile');
                       }}
@@ -876,16 +1037,17 @@ export default function Form() {
                         {fieldErrors.heroImageFile}
                       </p>
                     )}
-                    {heroImageFile && heroImagePreviewUrl && (
+                    {(heroImageFile || savedHeroImagePath) && heroImagePreviewUrl && (
                       <div className="experience-image-selected">
-                      <img src={heroImagePreviewUrl} alt={`Selected for ${recipientName}`} />
+                        <img src={heroImagePreviewUrl} alt={`Selected for ${recipientName}`} />
                         <div>
-                          <span className="experience-image-filename">{heroImageFile.name}</span>
+                          <span className="experience-image-filename">{heroImageFile?.name ?? 'Current photo'}</span>
                           <button
                             type="button"
                             className="experience-image-remove"
                             onClick={() => {
                               setHeroImageFile(null);
+                              setSavedHeroImagePath('');
                               setHeroImagePreviewUrl('');
                               clearFieldError('heroImageFile');
                               if (heroImageInputRef.current) heroImageInputRef.current.value = '';
@@ -1078,7 +1240,7 @@ export default function Form() {
               >
                 <span>Back</span>
               </button>
-              {activeStep === STEPS.length && !isPaymentComplete && (
+              {activeStep === 4 && !isPaymentComplete && (
                 <button
                   type="button"
                   className="action-link-btn save-draft"
@@ -1101,7 +1263,7 @@ export default function Form() {
                   type="button"
                   className="action-link-btn next"
                   onClick={
-                    activeStep === STEPS.length
+                    activeStep === 4
                       ? handleProceedToPaystack
                       : activeStep === 3
                         ? handleProceedToPreview
@@ -1110,7 +1272,7 @@ export default function Form() {
                   disabled={isSubmitting}
                 >
                   <span>
-                    {activeStep === STEPS.length
+                    {activeStep === 4
                       ? 'Continue to Paystack'
                       : activeStep === 3 ? 'Proceed To Preview' : 'Next'}
                   </span>
@@ -1183,11 +1345,21 @@ export default function Form() {
           <footer className="template-preview-footer">
             <div>
               <h2 id="experience-preview-title">Your {occasionLabel ? occasionLabel.toLowerCase() : ''} experience</h2>
-              <p>Review your message and design before continuing to payment details.</p>
+              <p>
+                {isEditingPublished
+                  ? 'Review your changes. They go live on your link as soon as you save.'
+                  : 'Review your message and design before continuing to payment details.'}
+              </p>
             </div>
-            <button type="button" className="template-select-button" onClick={continueToPaymentDetails}>
-              Continue to payment details
-            </button>
+            {isEditingPublished ? (
+              <button type="button" className="template-select-button" onClick={() => void handleSaveChanges()}>
+                Save changes
+              </button>
+            ) : (
+              <button type="button" className="template-select-button" onClick={continueToPaymentDetails}>
+                Continue to payment details
+              </button>
+            )}
           </footer>
         </dialog>
       )}
@@ -1218,40 +1390,50 @@ export default function Form() {
 
             <div className="success-confetti-art" aria-hidden="true" />
             <h2 id="experience-success-title">
-              {isPaymentComplete ? 'Your experience is ready to share' : 'Draft saved'}
+              {isPaymentComplete
+                ? 'Your experience is ready to share'
+                : isEditingPublished ? 'Your changes are live' : 'Draft saved'}
             </h2>
             <p className="experience-success-copy">
               {isPaymentComplete
                 ? 'Payment confirmed. Your experience is live and anyone with this link can view it.'
+                : isEditingPublished
+                  ? 'Anyone with your link sees the new version now.'
                 : 'Your draft is saved privately. You can continue to Paystack checkout from your dashboard whenever you’re ready.'}
             </p>
 
             <div className="experience-share-row">
-              <span className="experience-share-link" title={isPaymentComplete ? shareUrl : previewUrl}>
+              <span className="experience-share-link" title={showsLiveLink ? shareUrl : previewUrl}>
                 <span aria-hidden="true">↗</span>
-                {isPaymentComplete ? shareUrl : previewUrl}
+                {showsLiveLink ? shareUrl : previewUrl}
               </span>
               <button
                 type="button"
                 className="experience-copy-button"
                 onClick={handleCopyLink}
                 aria-label={linkCopied
-                  ? (isPaymentComplete ? 'Share link copied' : 'Preview link copied')
-                  : (isPaymentComplete ? 'Copy share link' : 'Copy preview link')}
+                  ? (showsLiveLink ? 'Share link copied' : 'Preview link copied')
+                  : (showsLiveLink ? 'Copy share link' : 'Copy preview link')}
               >
                 {linkCopied ? '✓' : '▢'}
               </button>
             </div>
             <p className={`experience-copy-status ${copyError ? 'is-error' : ''}`} aria-live="polite">
               {copyError || (linkCopied
-                ? (isPaymentComplete ? 'Public share link copied' : 'Private preview link copied')
-                : (isPaymentComplete ? 'Anyone with the link can view this experience' : 'Only you can open this preview'))}
+                ? (showsLiveLink ? 'Public share link copied' : 'Private preview link copied')
+                : (showsLiveLink ? 'Anyone with the link can view this experience' : 'Only you can open this preview'))}
             </p>
 
-            <button type="button" className="experience-create-new" onClick={handleCreateAnother}>
-              Create A New Experience
-            </button>
-            {isPaymentComplete ? (
+            {isEditingPublished ? (
+              <button type="button" className="experience-create-new" onClick={() => navigate('/dashboard')}>
+                Back to dashboard
+              </button>
+            ) : (
+              <button type="button" className="experience-create-new" onClick={handleCreateAnother}>
+                Create A New Experience
+              </button>
+            )}
+            {showsLiveLink ? (
               <button
                 type="button"
                 className="experience-view-button"

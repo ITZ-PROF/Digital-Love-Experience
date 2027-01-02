@@ -13,6 +13,8 @@ jest.mock('react-router-dom', () => ({
 jest.mock('../../hooks/use-experiences', () => ({
   useSaveExperienceDraft: () => ({ mutateAsync: mockSaveDraft }),
   useStartExperiencePayment: () => ({ mutateAsync: mockStartPayment }),
+  useUpdateExperience: () => ({ mutateAsync: jest.fn() }),
+  useExperience: () => ({ data: undefined, isPending: false, error: null, refetch: jest.fn() }),
 }));
 
 /** A finished form, on the payment step. */

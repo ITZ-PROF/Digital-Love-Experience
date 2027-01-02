@@ -1699,3 +1699,12 @@
   grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
   gap: 20px;
 }
+
+/* Editing a paid experience: the occasion is shown but locked, with its label and arrow. */
+.dropdown-select-container.is-disabled {
+  opacity: 0.5;
+}
+
+.custom-select-element:disabled {
+  cursor: not-allowed;
+}
