@@ -135,10 +135,15 @@ test('Rewind counts the time together and rewinds to Day 1', () => {
       showCreateCta={false}
     />
   );
-  expect(container.querySelector('.ar-clock')).toHaveTextContent(/Together for\s*\d+\s*years?/);
+  // Every counter is the same count: whole days from the date to today.
+  const days = getTogetherSpan(parseTogetherSince('2021-02-14')!).totalDays;
+  expect(container.querySelector('.ar-clock-value')).toHaveTextContent(`${days.toLocaleString()} days`);
+  expect(container.querySelector('.ar-clock-value')).not.toHaveTextContent(/year/);
+  expect(container.querySelector('.ar-odometer')).toHaveTextContent(`${days.toLocaleString()}Days`);
+  expect(screen.getByText(`${days.toLocaleString()} days together, rewinding to the very first.`)).toBeInTheDocument();
   expect(screen.getByRole('img', { name: 'First photo' })).toBeInTheDocument();
   expect(screen.getByRole('region', { name: 'A letter for Ama' })).toHaveTextContent(/It all started on/);
-  expect(screen.getByRole('heading', { name: /Here’s to day/ })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: `Here’s to ${(days + 1).toLocaleString()} days` })).toBeInTheDocument();
 });
 
 test('Rewind without a date or photos shows the milestone and one slate where it began', () => {
