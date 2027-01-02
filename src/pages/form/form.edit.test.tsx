@@ -172,3 +172,32 @@ test('a failed load offers to try again', () => {
   fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
   expect(mockRefetch).toHaveBeenCalled();
 });
+
+test('a live experience whose payment was only simulated still goes through checkout', async () => {
+  mockLoaded = { data: savedExperience({ isPaymentSimulated: true }), isPending: false, error: null };
+  mockUpdate.mockResolvedValueOnce(savedExperience({ isPaymentSimulated: true }));
+  render(<Form />);
+
+  expect(screen.getByText('Editing your saved draft')).toBeInTheDocument();
+  expect(screen.getByRole('combobox')).toBeDisabled();
+  fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+  await click('Proceed To Preview');
+  expect(screen.getByRole('button', { name: 'Continue to payment details' })).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Save changes' })).not.toBeInTheDocument();
+});
+
+test('a saved photo without a working link can still be removed, and the templates page keeps the edit', () => {
+  mockLoaded = { data: savedExperience({ heroImageUrl: undefined }), isPending: false, error: null };
+  render(<Form />);
+
+  fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+  expect(screen.getByText('Current photo')).toBeInTheDocument();
+  expect(screen.queryByAltText('Selected for Sam Recipient')).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Remove photo' }));
+  expect(screen.queryByText('Current photo')).not.toBeInTheDocument();
+
+  fireEvent.click(screen.getByRole('button', { name: 'View more templates' }));
+  expect(mockNavigate).toHaveBeenCalledWith('/form/templates?edit=exp-1', { state: { fromForm: true } });
+});
