@@ -203,13 +203,13 @@ export default function Form() {
 
 function EditExperienceForm({ id }: { id: string }) {
   const navigate = useNavigate();
-  const { data: experience, isPending, error, refetch } = useExperience(id);
+  const { data: experience, isPending, isFetching, error, refetch } = useExperience(id);
   // Filled in once: refreshing the experience after a save must not reset what is on screen.
   const [loaded, setLoaded] = useState<Experience | null>(null);
-  if (!loaded && experience && experience.status !== 'EXPIRED') setLoaded(experience);
+  if (!loaded && !isFetching && experience && experience.status !== 'EXPIRED') setLoaded(experience);
 
   if (loaded) return <ExperienceForm editExperience={loaded} />;
-  if (isPending) return <LoadingPage />;
+  if (isPending || (isFetching && !loaded)) return <LoadingPage />;
 
   if (experience?.status === 'EXPIRED') {
     return (
@@ -255,10 +255,11 @@ function ExperienceForm({ editExperience }: { editExperience?: Experience }) {
   const initial = editExperience ?? paymentReturn?.experience;
   const isEditing = Boolean(editExperience);
   // Once published, the payment step is done and the recipient's name and occasion are locked.
-  const isEditingPublished = editExperience?.status === 'ACTIVE';
+  const isEditingPublished = editExperience?.status === 'ACTIVE'
+    && !editExperience.isPaymentSimulated && Boolean(editExperience.shareToken);
   const steps = isEditingPublished ? STEPS.slice(0, 3) : STEPS;
   // Paid for at least once (live, or being paid for again): the recipient and occasion stay as they were.
-  const isLocked = isEditingPublished || Boolean(editExperience?.activatedAt);
+  const isLocked = editExperience?.status === 'ACTIVE' || Boolean(editExperience?.activatedAt);
   const lockedNotice = isLocked && (
     <div className="payment-notice" role="status">
       <strong>{isEditingPublished ? 'Editing a published experience' : 'This experience was paid for before'}</strong>
@@ -750,9 +751,12 @@ function ExperienceForm({ editExperience }: { editExperience?: Experience }) {
     setShowTemplatePreview(true);
   };
 
+  // Kept on the templates page's address, so a refresh there stays on this experience.
+  const editQuery = editExperience ? `?edit=${encodeURIComponent(editExperience.id)}` : '';
+
   const openTemplateGallery = () => {
     const state: TemplateGalleryLocationState = { fromForm: true };
-    navigate(TEMPLATE_GALLERY_PATH, { state });
+    navigate(`${TEMPLATE_GALLERY_PATH}${editQuery}`, { state });
   };
 
   const closeTemplateGallery = () => {
@@ -761,7 +765,7 @@ function ExperienceForm({ editExperience }: { editExperience?: Experience }) {
     if ((location.state as TemplateGalleryLocationState | null)?.fromForm) {
       navigate(-1);
     } else {
-      navigate('/form', { replace: true });
+      navigate(`/form${editQuery}`, { replace: true });
     }
   };
 
@@ -1037,9 +1041,9 @@ function ExperienceForm({ editExperience }: { editExperience?: Experience }) {
                         {fieldErrors.heroImageFile}
                       </p>
                     )}
-                    {(heroImageFile || savedHeroImagePath) && heroImagePreviewUrl && (
+                    {(heroImageFile || savedHeroImagePath) && (heroImagePreviewUrl || savedHeroImagePath) && (
                       <div className="experience-image-selected">
-                        <img src={heroImagePreviewUrl} alt={`Selected for ${recipientName}`} />
+                        {heroImagePreviewUrl && <img src={heroImagePreviewUrl} alt={`Selected for ${recipientName}`} />}
                         <div>
                           <span className="experience-image-filename">{heroImageFile?.name ?? 'Current photo'}</span>
                           <button

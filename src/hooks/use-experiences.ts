@@ -1,3 +1,4 @@
+import axios from 'axios';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
     createExperienceDraft,
@@ -138,13 +139,17 @@ export const useUpdateExperience = () => {
                 }
                 return await updateExperienceDraft(id, { ...draft, heroImagePath, galleryImagePaths });
             } catch (error) {
-                await Promise.all(uploadedPaths.map(async (path) => {
-                    try {
-                        await deleteExperienceImage(path);
-                    } catch (cleanupError) {
-                        console.error('Unable to remove the unreferenced experience image:', cleanupError);
-                    }
-                }));
+                // With no answer (a timeout, a dropped connection) the save may have gone through:
+                // the new photos may already be on the live page, so they are kept.
+                if (!axios.isAxiosError(error) || error.response) {
+                    await Promise.all(uploadedPaths.map(async (path) => {
+                        try {
+                            await deleteExperienceImage(path);
+                        } catch (cleanupError) {
+                            console.error('Unable to remove the unreferenced experience image:', cleanupError);
+                        }
+                    }));
+                }
                 throw error;
             }
         },
