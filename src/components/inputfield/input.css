@@ -86,11 +86,11 @@ textarea.custom-field {
 }
 
 /* 1. Hover State Animations */
-.input-container:hover .custom-field {
+.input-container:not(.is-disabled):hover .custom-field {
   background-color: #F1DDDD;
 }
 
-.input-container:not(.multiline):hover .custom-label:not(.floating) {
+.input-container:not(.multiline):not(.is-disabled):hover .custom-label:not(.floating) {
   top: 0;
   transform: translateY(-120%) ;
   left: 12px;
@@ -99,7 +99,7 @@ textarea.custom-field {
   color: var(--primary)
 
 }
-.input-container.multiline:hover .custom-label:not(.floating) {
+.input-container.multiline:not(.is-disabled):hover .custom-label:not(.floating) {
   top: 0;
   transform: translateY(-120%) ;
   left: 12px;
@@ -164,4 +164,13 @@ position: absolute;
 /* Extra alignment adjustment for active textarea */
 textarea.custom-field:focus {
   padding-top: 23px;
+}
+
+/* A detail shown but no longer editable: dimmed with its label, as the builder's disabled controls are. */
+.input-container.is-disabled {
+  opacity: 0.5;
+}
+
+.custom-field:disabled {
+  cursor: not-allowed;
 }
