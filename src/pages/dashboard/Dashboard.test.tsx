@@ -226,3 +226,21 @@ test('shows automatic 15-day expiry, icon-only share and delete actions, and no 
   expect(await screen.findByText('For Taylor')).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Delete Birthday experience for Taylor' })).toBeInTheDocument();
 });
+
+test('drafts and live experiences can be edited; expired ones cannot', async () => {
+  jest.spyOn(experienceService, 'listExperienceDrafts')
+    .mockResolvedValueOnce([activeExperience, draftExperience, expiredExperience]);
+
+  renderDashboard();
+
+  const editLive = await screen.findByRole('link', { name: 'Edit Birthday experience for Sam' });
+  expect(editLive).toHaveAttribute('href', '/form?edit=exp-active');
+  expect(editLive).toHaveClass('experience-card-icon-action', 'experience-card-edit-action');
+  expect(editLive.textContent).toBe('');
+  expect(screen.getByRole('link', { name: `Edit Birthday experience for ${draftExperience.recipientName}` }))
+    .toHaveAttribute('href', `/form?edit=${draftExperience.id}`);
+
+  fireEvent.click(screen.getByRole('button', { name: /Expired Experiences/i }));
+  expect(await screen.findByText('For Taylor')).toBeInTheDocument();
+  expect(screen.queryByRole('link', { name: 'Edit Birthday experience for Taylor' })).not.toBeInTheDocument();
+});

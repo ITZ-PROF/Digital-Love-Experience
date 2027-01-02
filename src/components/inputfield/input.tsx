@@ -16,6 +16,8 @@ interface inputProps {
     /** Date fields: the earliest and latest date allowed (YYYY-MM-DD). */
     min?: string;
     max?: string;
+    /** Shown but not editable, e.g. a detail that can't change any more. */
+    disabled?: boolean;
 }
 
 
@@ -32,6 +34,7 @@ const InputField = ({
   maxLength,
   min,
   max,
+  disabled = false,
 }: inputProps) => {
   const fieldId = useId();
   const errorId = `${fieldId}-error`;
@@ -52,7 +55,7 @@ const InputField = ({
   const isFloating = isFocused || currentValue.length > 0 || type === 'date';
 
   return (
-    <div className={`input-container ${multiline ? 'multiline' : ''} ${error ? 'has-error' : ''} ${type === 'password' ? 'has-password-toggle' : ''}`}>
+    <div className={`input-container ${multiline ? 'multiline' : ''} ${error ? 'has-error' : ''} ${type === 'password' ? 'has-password-toggle' : ''} ${disabled ? 'is-disabled' : ''}`}>
       {multiline ? (
         <textarea
           id={fieldId}
@@ -60,6 +63,7 @@ const InputField = ({
           value={currentValue}
           required={required}
           maxLength={maxLength}
+          disabled={disabled}
           aria-invalid={Boolean(error)}
           aria-describedby={error ? errorId : undefined}
           onChange={handleChange}
@@ -77,6 +81,7 @@ const InputField = ({
           maxLength={maxLength}
           min={min}
           max={max}
+          disabled={disabled}
           aria-invalid={Boolean(error)}
           aria-describedby={error ? errorId : undefined}
           onChange={handleChange}
