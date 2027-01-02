@@ -1,7 +1,7 @@
 {
   "files": {
     "main.css": "/static/css/main.d1f364e1.css",
-    "main.js": "/static/js/main.0b7f1ac7.js",
+    "main.js": "/static/js/main.3c0f4ead.js",
     "static/js/453.6bf26d2e.chunk.js": "/static/js/453.6bf26d2e.chunk.js",
     "static/media/floral-background.jpg": "/static/media/floral-background.e9b9c62138a844f22508.jpg",
     "static/media/birthday-joyfully-loop.mp3": "/static/media/birthday-joyfully-loop.0b1652ca2148bc9292aa.mp3",
@@ -54,11 +54,11 @@
     "static/media/heart.svg": "/static/media/heart.800d22e24566c83cbb768804b60d69b8.svg",
     "static/media/snowflake.svg": "/static/media/snowflake.6d7964ec20b787a684c765d217804c9d.svg",
     "main.d1f364e1.css.map": "/static/css/main.d1f364e1.css.map",
-    "main.0b7f1ac7.js.map": "/static/js/main.0b7f1ac7.js.map",
+    "main.3c0f4ead.js.map": "/static/js/main.3c0f4ead.js.map",
     "453.6bf26d2e.chunk.js.map": "/static/js/453.6bf26d2e.chunk.js.map"
   },
   "entrypoints": [
     "static/css/main.d1f364e1.css",
-    "static/js/main.0b7f1ac7.js"
+    "static/js/main.3c0f4ead.js"
   ]
 }
