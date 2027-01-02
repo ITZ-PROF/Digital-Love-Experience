@@ -719,18 +719,21 @@
   stroke-width: 1.9;
 }
 
-.experience-card-icon-action:disabled {
+.experience-card-icon-action:disabled,
+.experience-card-icon-action[aria-disabled='true'] {
   cursor: wait;
   opacity: 0.55;
 }
 
-.experience-card-share-action {
+.experience-card-share-action,
+.experience-card-edit-action {
   border: 1px solid var(--color-border-warm);
   background: #ffffff;
   color: var(--color-brand);
 }
 
-.experience-card-share-action:hover:not(:disabled) {
+.experience-card-share-action:hover:not(:disabled),
+.experience-card-edit-action:hover:not([aria-disabled='true']) {
   background: var(--color-background-warm);
   border-color: var(--color-brand);
 }
