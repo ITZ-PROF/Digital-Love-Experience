@@ -1,11 +1,17 @@
 import { useRef } from 'react';
 import { MAX_GALLERY_IMAGES as MAX_GALLERY_PHOTOS, validateExperienceImage } from './formValidation';
 
-export interface GalleryPhoto {
-  id: string;
-  file: File;
-  /** Object URL for the thumbnail; revoked when the photo is removed. */
-  previewUrl: string;
+/**
+ * A memory photo: one picked now (`file`, with an object URL for its thumbnail, revoked when it is
+ * removed) or one already saved on the experience being edited (`storedPath`, with a view link).
+ */
+export type GalleryPhoto =
+  | { id: string; file: File; storedPath?: undefined; previewUrl: string }
+  | { id: string; storedPath: string; file?: undefined; previewUrl: string };
+
+/** Frees a picked photo's thumbnail; a saved photo's view link has nothing to free. */
+export function releaseGalleryPhoto(photo: GalleryPhoto) {
+  if (photo.file) URL.revokeObjectURL(photo.previewUrl);
 }
 
 interface GalleryPickerProps {
@@ -44,7 +50,7 @@ export default function GalleryPicker({ photos, error, onChange, onError }: Gall
 
   const removePhoto = (id: string) => {
     const photo = photos.find((item) => item.id === id);
-    if (photo) URL.revokeObjectURL(photo.previewUrl);
+    if (photo) releaseGalleryPhoto(photo);
     onChange(photos.filter((item) => item.id !== id));
     onError(undefined);
   };

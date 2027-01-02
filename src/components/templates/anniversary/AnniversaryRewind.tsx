@@ -28,7 +28,7 @@ const SPROCKETS = Array.from({ length: 6 }, (_, index) => index);
 /**
  * "Rewind": the story told backwards. The page opens on now, with a live counter of the time
  * together; scrolling rewinds it day by day down a film strip of photos to Day 1, where the
- * letter waits. Then it fast-forwards back to today and on to tomorrow: "Here's to day N+1".
+ * letter waits. Then it fast-forwards back to today and on to tomorrow: "Here's to N+1 days".
  */
 export default function AnniversaryRewind({
   className = '',
@@ -75,16 +75,17 @@ export default function AnniversaryRewind({
   const reelHeadingId = useId();
   const forwardHeadingId = useId();
 
-  // The odometer rolls down from today's day number to Day 1 as the reel scrolls past.
+  // Every counter here is the same count: whole days from the day they got together to today.
+  // The odometer rolls it down to 0 as the reel scrolls past, arriving at Day 1.
   const reelRef = useRef<HTMLElement>(null);
   const reelProgress = useScrollProgress(reelRef, Boolean(span) && !reducedMotion);
-  const rewoundDay = span ? Math.max(1, Math.round(span.dayNumber - (span.dayNumber - 1) * reelProgress)) : 0;
+  const rewoundDays = span ? Math.max(0, Math.round(span.totalDays * (1 - reelProgress))) : 0;
 
-  // Then it spins back up past today to tomorrow.
+  // Then it spins back up past today to tomorrow's count.
   const forwardRef = useRef<HTMLElement>(null);
   const forwardSeen = useSeenOnce(forwardRef);
-  const tomorrow = span ? span.dayNumber + 1 : 0;
-  const forwardDay = useCountUp(1, tomorrow, forwardSeen, !reducedMotion && tomorrow > 1);
+  const tomorrow = span ? span.totalDays + 1 : 0;
+  const forwardDays = useCountUp(1, tomorrow, forwardSeen, !reducedMotion && tomorrow > 1);
 
   return (
     <div className="anniversary-template">
@@ -120,8 +121,7 @@ export default function AnniversaryRewind({
                 ) : span ? (
                   <>
                     <p className="ar-clock-value">
-                      {span.years > 0 && <span><strong>{span.years.toLocaleString()}</strong> {span.years === 1 ? 'year' : 'years'}</span>}
-                      <span><strong>{span.days.toLocaleString()}</strong> {span.days === 1 ? 'day' : 'days'}</span>
+                      <span><strong>{span.totalDays.toLocaleString()}</strong> {span.totalDays === 1 ? 'day' : 'days'}</span>
                     </p>
                     {/* Ticks every second, so it is hidden from screen readers; the line above says it. */}
                     {!reducedMotion && (
@@ -164,8 +164,8 @@ export default function AnniversaryRewind({
             <span className="ar-odometer-icon">◀◀</span>
             {span ? (
               <>
-                <span className="ar-odometer-label">Day</span>
-                <span className="ar-odometer-value">{rewoundDay.toLocaleString()}</span>
+                <span className="ar-odometer-value">{rewoundDays.toLocaleString()}</span>
+                <span className="ar-odometer-label">{rewoundDays === 1 ? 'Day' : 'Days'}</span>
               </>
             ) : (
               <span className="ar-odometer-label">Rewinding</span>
@@ -173,7 +173,7 @@ export default function AnniversaryRewind({
           </div>
           {span && (
             <p className="visually-hidden">
-              {`${plural(span.dayNumber, 'day')} together, rewinding to the very first.`}
+              {`${plural(span.totalDays, 'day')} together, rewinding to the very first.`}
             </p>
           )}
 
@@ -248,12 +248,13 @@ export default function AnniversaryRewind({
           <h2 id={forwardHeadingId} className="ar-section-title">
             {span ? (
               <>
-                Here’s to day{' '}
+                Here’s to{' '}
                 <span className="ar-forward-day">
                   {/* The count-up is decoration; the heading always reads the real number. */}
-                  <span aria-hidden="true">{forwardDay.toLocaleString()}</span>
+                  <span aria-hidden="true">{forwardDays.toLocaleString()}</span>
                   <span className="visually-hidden">{tomorrow.toLocaleString()}</span>
-                </span>
+                </span>{' '}
+                {tomorrow === 1 ? 'day' : 'days'}
               </>
             ) : (
               'Here’s to every day still to come'

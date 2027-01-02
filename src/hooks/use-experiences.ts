@@ -1,3 +1,4 @@
+import axios from 'axios';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
     createExperienceDraft,
@@ -11,6 +12,7 @@ import {
     savePendingPaystackContext,
     sendExperienceReply,
     SharedExperience,
+    updateExperienceDraft,
     uploadExperienceImage,
     verifyPaystackCallback,
 } from '../services/experience.service';
@@ -97,6 +99,68 @@ export const useSaveExperienceDraft = () => {
             }
         },
         onSuccess: () => queryClient.invalidateQueries({ queryKey: experienceKeys.all }),
+    });
+};
+
+/** A photo on an experience being edited: one already saved, or one picked now. */
+export type EditedPhoto = { storedPath: string } | { file: File };
+
+interface UpdateExperienceInput {
+    id: string;
+    draft: Omit<ExperienceDraftInput, 'heroImagePath' | 'galleryImagePaths'>;
+    /** The top photo, or null for none. */
+    heroImage: EditedPhoto | null;
+    /** "Our moments" photos, in order. */
+    galleryImages: EditedPhoto[];
+}
+
+/**
+ * Saves changes to an existing experience in place: uploads only the newly picked photos, keeps the
+ * saved ones, and updates it. If anything fails, the photos uploaded for this save are deleted
+ * again. The backend removes saved photos the update no longer uses.
+ */
+export const useUpdateExperience = () => {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: async ({ id, draft, heroImage, galleryImages }: UpdateExperienceInput) => {
+            const uploadedPaths: string[] = [];
+            const toPath = async (photo: EditedPhoto) => {
+                if ('storedPath' in photo) return photo.storedPath;
+                const path = await uploadExperienceImage(photo.file);
+                uploadedPaths.push(path);
+                return path;
+            };
+            try {
+                const heroImagePath = heroImage ? await toPath(heroImage) : '';
+                // One at a time keeps mobile uploads reliable and within the upload rate limit.
+                const galleryImagePaths: string[] = [];
+                for (const photo of galleryImages) {
+                    galleryImagePaths.push(await toPath(photo));
+                }
+                return await updateExperienceDraft(id, { ...draft, heroImagePath, galleryImagePaths });
+            } catch (error) {
+                // With no answer (a timeout, a dropped connection) the save may have gone through:
+                // the new photos may already be on the live page, so they are kept.
+                if (!axios.isAxiosError(error) || error.response) {
+                    await Promise.all(uploadedPaths.map(async (path) => {
+                        try {
+                            await deleteExperienceImage(path);
+                        } catch (cleanupError) {
+                            console.error('Unable to remove the unreferenced experience image:', cleanupError);
+                        }
+                    }));
+                }
+                throw error;
+            }
+        },
+        onSuccess: (experience) => Promise.all([
+            queryClient.invalidateQueries({ queryKey: experienceKeys.all }),
+            queryClient.invalidateQueries({ queryKey: experienceKeys.detail(experience.id) }),
+            // The recipient's page shows the new version too.
+            ...(experience.shareToken
+                ? [queryClient.invalidateQueries({ queryKey: experienceKeys.shared(experience.shareToken) })]
+                : []),
+        ]),
     });
 };
 

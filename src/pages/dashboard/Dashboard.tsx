@@ -240,6 +240,23 @@ function ExperienceCard({ experience }: ExperienceCardProps) {
               </svg>
             </button>
           )}
+          {['DRAFT', 'PENDING_PAYMENT', 'ACTIVE'].includes(experience.status) && (
+            <Link
+              className="experience-card-icon-action experience-card-edit-action"
+              to={`/form?edit=${encodeURIComponent(experience.id)}`}
+              // Locked with Share and Delete while a delete or checkout is running.
+              aria-disabled={isBusy || undefined}
+              tabIndex={isBusy ? -1 : undefined}
+              onClick={(event) => { if (isBusy) event.preventDefault(); }}
+              aria-label={`Edit ${occasion} experience for ${experience.recipientName || 'someone special'}`}
+              title="Edit experience"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M12 20h9" />
+                <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+              </svg>
+            </Link>
+          )}
           <button
             type="button"
             className="experience-card-icon-action experience-card-delete-action"
